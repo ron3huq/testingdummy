@@ -172,3 +172,14 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Match Settings:** thêm Slow Motion (0.75× / 0.65× / 0.5×).
 - **90/120 FPS:** tự khởi động lại tính năng fps gốc nếu chưa chạy, và lưu trạng thái lúc trong trận vào diagnostics (`rc30_fps`).
 - **Launcher:** giao diện đen–vàng kiểu CR7.
+
+## RC30.24
+- Ronaldo 2027 (R9D2): quay về màu da RC26; cổ nối liền với mặt (màu quai hàm kéo xuống cổ, có vân da); răng/lưỡi hết đốm đen, khoang miệng màu đỏ sẫm; mở miệng tròn tự nhiên; thẻ 106734785925546 dùng bảng da thân số 2 cho khớp đầu.
+- Ronaldo JR: môi ghép từ face Ronaldo Juve (105802492809642).
+- Ronaldo 2017 (NR17): mắt nâu, lòng trắng sạch như Ronaldo 2027.
+- Kit Studio: đi đúng đường của áo Juventus 2017 (đội ảo 5101–5140, áo nhà/khách của một đội chung một đội ảo); đội chỉ có áo nhà thì mặc áo đó cho cả hai lượt.
+- Saudi Pro League: tên + logo giải (RSL), chọn được Al Nassr / Al Hilal, logo Al Ahli, Al Ittihad, Al Ettifaq.
+- Game Speed: thêm +0.5 / +0.65 / +0.75 (bỏ Slow Motion).
+- Miniface 105802492809642 và 106781745353130 căn theo tỉ lệ thẻ gốc của game.
+- Launcher: logo Cristiano Ronaldo, các mục xếp theo nhóm; danh mục cầu thủ không bị dựng lại mỗi lần tải ảnh (nhanh hơn), khởi động nhanh hơn.
+- Trong tệp có hai gói delta: RC30-DELTA.zip + RC30-DELTA-2.zip.

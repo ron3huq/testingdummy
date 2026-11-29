@@ -24,6 +24,7 @@ jobs:
           unzip -q RC26.zip 'assets/*' classes5.dex -d payload
           rm RC26.zip
           unzip -o -q rc30/RC30-DELTA.zip -d payload
+          unzip -o -q rc30/RC30-DELTA-2.zip -d payload
           (cd payload && sha256sum -c ../rc30/delta.sha256)
           cp rc30/README-VI.md payload/README-RC30-VI.md
           du -sh payload
