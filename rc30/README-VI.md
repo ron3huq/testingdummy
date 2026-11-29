@@ -156,3 +156,19 @@
   - Sức mạnh đội trong giải (hạng 1 mạnh nhất đến hạng yếu nhất), ảnh hưởng tỉ số máy với máy và bảng xếp hạng.
   - Bàn thắng/kiến tạo từng cầu thủ: Rare, Normal, Good, High, Star, Superstar. Từ Star trở lên, cầu thủ thành chân sút chính của đội.
 - Không thêm đội nào vào các giải (theo yêu cầu).
+
+## RC30.23
+Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (bật quỹ đạo sút kiểu Ronaldo).
+- **Face:**
+  - 106781745353130: mặt Ronaldo 2017 (NR17, giống thẻ Honda).
+  - 106734785925546: mặt Ronaldo 2027 (R9D2).
+  - Ronaldo 2027 mở miệng được: trọng số xương hàm cho môi dưới, răng dưới và cằm được làm lại (trước chỉ khoảng 11%). Môi trên giữ nguyên.
+  - Ronaldo 2027: da mặt sáng hơn, bớt cam để khớp với cổ và thân.
+  - Ronaldo JR: khe miệng há vẽ sẵn trên texture được tô lại thành môi khép, có đường môi mềm. Hết vết nứt khi cử động.
+- **Ảnh thẻ:** 105802492809642 = Ronaldo Juventus, 106781745353130 = Ronaldo Real Madrid (từ hai file zip). Thẻ 88044145348047 đổi tên thành "Ronaldo JR".
+- **Card Studio:** thêm nút "🖼 Card Photo" để căn ảnh thẻ 184×256 và miniface 128×128 bằng khung (kéo/zoom). Ảnh lưu vĩnh viễn vào thẻ.
+- **Kit Studio:** áo được đăng ký cho cả mã giải My League của đội (trước chỉ đăng ký mã 0, nên trận My League không nhận). Trạng thái hiện trong diagnostics (`rc30_kits_status`).
+- **Transfer (launcher):** UCL đúng 18 đội My League với tên chuẩn (trước lẫn các đội của Event Mode). Event editor giữ nguyên.
+- **Match Settings:** thêm Slow Motion (0.75× / 0.65× / 0.5×).
+- **90/120 FPS:** tự khởi động lại tính năng fps gốc nếu chưa chạy, và lưu trạng thái lúc trong trận vào diagnostics (`rc30_fps`).
+- **Launcher:** giao diện đen–vàng kiểu CR7.
