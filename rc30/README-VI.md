@@ -147,3 +147,12 @@
   - Phong độ A–E cho toàn đội trong My League, hoặc Auto.
   - Lối chơi và độ ăn ý được ghi thẳng vào bảng Tactics/Coach trong bộ nhớ game, không sửa file game. Phong độ đi qua hook phong độ có sẵn. Có hiệu lực từ trận tiếp theo.
 - Chỉ thị nâng cao (advanced instructions) không có trong dữ liệu đội của game này, nên chưa làm.
+
+## RC30.22
+- **Thẻ 89138556572074:** trở lại mặt R9D2 "Ronaldo 2027" như RC26 gốc. Ảnh thẻ chép từ 89138288266704 vẫn giữ.
+- **Ronaldo 2027 (R9D2):** chỉnh texture da cả 4 biến thể. Da mặt bớt cam để cùng tông với da cổ và thân; vệt bóng tối vẽ sẵn dưới hàm được làm đều, nên chỗ nối cổ không còn bị ngấn. Môi, lưỡi, răng và mắt giữ nguyên.
+- **CR JR:** da chuyển về đúng tông của bản 105802492809642, các đốm sáng vẽ sẵn được nén lại nên mặt hết bóng loáng. Toàn bộ chuỗi mip được ghi lại.
+- **Team Tactics:** thêm hai phần:
+  - Sức mạnh đội trong giải (hạng 1 mạnh nhất đến hạng yếu nhất), ảnh hưởng tỉ số máy với máy và bảng xếp hạng.
+  - Bàn thắng/kiến tạo từng cầu thủ: Rare, Normal, Good, High, Star, Superstar. Từ Star trở lên, cầu thủ thành chân sút chính của đội.
+- Không thêm đội nào vào các giải (theo yêu cầu).
