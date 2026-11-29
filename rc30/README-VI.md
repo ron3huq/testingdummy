@@ -190,3 +190,13 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Ronaldo JR: môi của chính JR khép lại, tông môi nam; rig miệng mới (môi không bị kéo, chỉ cằm theo hàm) vì đầu GLB không có khoang miệng.
 - Logo Al Ittihad / Al Ahli: dùng huy hiệu riêng (id ảo 5150/5151) thay cho huy hiệu cũ trong dữ liệu game.
 - Miniface 2 thẻ Ronaldo Juve/Real: đầu thấp và lệch phải như thẻ gốc, nền phía nhãn CF/chỉ số dịu lại.
+
+## RC30.26
+- Ronaldo 2027 (R9D2): hàm mở theo trọng số của Ronaldo 2017 (đã làm mượt, không rách môi), tấm chắn trong miệng lùi ra sau răng, khoang miệng đỏ sẫm.
+- 106734785925546: đầu R9D2 + thân/tóc/chuyển động lấy theo 89138556572074 (bản Ronaldo 2027 thứ hai).
+- Ảnh thẻ 89138556572074: ảnh Al Nassr mới, nền xanh như RC26.
+- Player editor: nhóm lại (Looks / Abilities / Movement / Profile), chọn màu da có ô màu, Quick Abilities (99 hàng loạt).
+- Team Tactics: nâng chỉ số cả đội trong Transfer.
+- Tìm cầu thủ không dấu (Quinones → Quiñones).
+- Kit Studio: tuỳ chọn hiện/ẩn tên cầu thủ trên áo.
+- Saudi Pro League: tên cầu thủ thật cho 14 CLB (trừ Al Hilal, Al Nassr, Al Ahli, Al Ittihad).
