@@ -201,3 +201,9 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Kit Studio: tuỳ chọn hiện/ẩn tên cầu thủ trên áo.
 - Saudi Pro League: tên cầu thủ thật cho 14 CLB (trừ Al Hilal, Al Nassr, Al Ahli, Al Ittihad).
 - RC30.26b: 89138556572074 đi cùng đường đầu với 106734785925546 (cổ không lệch màu); tóc Ronaldo JR hết viền đen (nứt); launcher dựng sẵn danh sách cầu thủ và catalogue ngay khi mở app.
+
+## RC30.27
+- Ronaldo 2027: cổ (dưới hàm đến vai) dùng trọng số xương cổ/xương đòn của Ronaldo 2017, không xoay theo đầu nên không nứt ngang ở cổ áo.
+- Ảnh thẻ: Ronaldo Juve / Real Madrid trở lại ảnh DIY ban đầu; 89138556572074 trở lại ảnh thẻ gốc.
+- Logo Al Ahli / Al Ittihad: bỏ cách đổi id huy hiệu (làm mất logo), dùng lại huy hiệu riêng theo id thật.
+- Bản KNUCKLE: bóng lên cao hơn, cắm mạnh hơn, áp từ lực sút thấp.
