@@ -183,3 +183,10 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Miniface 105802492809642 và 106781745353130 căn theo tỉ lệ thẻ gốc của game.
 - Launcher: ảnh poster Ronaldo của anh (giữ nguyên, chân ảnh hòa vào nền tối), tiêu đề CRISTIANO RONALDO font League Gothic + "The Goat" nghiêng xám, icon số 7; các mục xếp theo nhóm; danh mục cầu thủ không bị dựng lại mỗi lần tải ảnh, ảnh thẻ tải song song, khởi động Python nhẹ hơn.
 - Trong tệp có hai gói delta: RC30-DELTA.zip + RC30-DELTA-2.zip.
+
+## RC30.25
+- Kit Studio: thêm đường native — hook áo của game (kit_hook) đổi đội có áo tự làm sang đội áo ảo (5101–5140) trước khi game lấy áo; Python không còn nhầm phía nhà/khách.
+- Ronaldo 2027: hàm mở vừa phải (không biến dạng khi điều khiển), răng trên hiện đủ thân răng, khe răng không còn lỗ đen; thân/cổ dùng bảng da 3 (một lần; chỉnh lại được ở Player editor).
+- Ronaldo JR: môi của chính JR khép lại, tông môi nam; rig miệng mới (môi không bị kéo, chỉ cằm theo hàm) vì đầu GLB không có khoang miệng.
+- Logo Al Ittihad / Al Ahli: dùng huy hiệu riêng (id ảo 5150/5151) thay cho huy hiệu cũ trong dữ liệu game.
+- Miniface 2 thẻ Ronaldo Juve/Real: đầu thấp và lệch phải như thẻ gốc, nền phía nhãn CF/chỉ số dịu lại.
