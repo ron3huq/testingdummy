@@ -200,3 +200,4 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Tìm cầu thủ không dấu (Quinones → Quiñones).
 - Kit Studio: tuỳ chọn hiện/ẩn tên cầu thủ trên áo.
 - Saudi Pro League: tên cầu thủ thật cho 14 CLB (trừ Al Hilal, Al Nassr, Al Ahli, Al Ittihad).
+- RC30.26b: 89138556572074 đi cùng đường đầu với 106734785925546 (cổ không lệch màu); tóc Ronaldo JR hết viền đen (nứt); launcher dựng sẵn danh sách cầu thủ và catalogue ngay khi mở app.
