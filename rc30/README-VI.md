@@ -181,5 +181,5 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Saudi Pro League: tên + logo giải (RSL), chọn được Al Nassr / Al Hilal, logo Al Ahli, Al Ittihad, Al Ettifaq.
 - Game Speed: thêm +0.5 / +0.65 / +0.75 (bỏ Slow Motion).
 - Miniface 105802492809642 và 106781745353130 căn theo tỉ lệ thẻ gốc của game.
-- Launcher: ảnh poster Ronaldo của anh (giữ nguyên, chân ảnh hòa vào nền tối), tiêu đề CRISTIANO RONALDO font League Gothic + "The Goat" nghiêng xám, icon mặt Ronaldo; các mục xếp theo nhóm; danh mục cầu thủ không bị dựng lại mỗi lần tải ảnh, ảnh thẻ tải song song, khởi động Python nhẹ hơn.
+- Launcher: ảnh poster Ronaldo của anh (giữ nguyên, chân ảnh hòa vào nền tối), tiêu đề CRISTIANO RONALDO font League Gothic + "The Goat" nghiêng xám, icon số 7; các mục xếp theo nhóm; danh mục cầu thủ không bị dựng lại mỗi lần tải ảnh, ảnh thẻ tải song song, khởi động Python nhẹ hơn.
 - Trong tệp có hai gói delta: RC30-DELTA.zip + RC30-DELTA-2.zip.
