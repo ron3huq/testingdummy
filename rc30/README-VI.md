@@ -215,3 +215,9 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Launcher: mở nhanh hơn (bỏ một lượt gọi dịch không cần thiết, gọi info song song).
 - Bản KNUCKLE: ghi chẩn đoán cú sút (10 lần/giây, 40 giây cuối: các trường thay đổi của quả bóng + sự kiện sút) vào rc30-ball-trace.json và báo cáo chẩn đoán.
 - My League > 20 đội: phần lịch thi đấu hỗ trợ (đã thử 22/24/26 đội: mỗi cặp gặp đúng 2 lần); cấu hình native được biên dịch sẵn và khoá hash nên chưa đổi số đội — cần thử trên máy trước.
+
+## RC30.29
+- Ronaldo 2027 — cổ: cả dải dưới cằm (z 150–161) dùng trọng số cổ/xương đòn của Ronaldo 2017 (trước đây chia đều cho 5 xương, có cả xương hàm, nên cổ bị kéo méo khi điều khiển cầu thủ); màu cổ lấy theo da cằm.
+- Ronaldo 2027 — miệng: mở hình bầu dục, khoé không còn vuông; hàng răng trên hiện rõ khi há như Ronaldo 2017; bỏ lớp răng phụ phía sau (gây gai nhọn), mặt trong môi trên đứng yên theo đầu; mỗi khối răng chuyển động liền một khối; lưỡi đỏ sẫm, không còn trông như hở lợi.
+- Ronaldo JR: da rám nắng như ảnh thật, lông mày dày, thẳng, đen đậm, đuôi thon; thân thẻ 88044145348047 mặc định tông da 3 (giữ nếu bạn đã tự chọn).
+- Bản KNUCKLE — chỉ knuckle và dipping: knuckle chỉ áp từ ~72 km/h (≈ 45 % lực) trở lên, bóng bốc lên lâu hơn rồi cắm mạnh; dipping lên cao hơn và chúi gắt hơn. Độ cao đỉnh 2,56–2,60 m chưa đo được trên máy — gửi rc30-ball-trace.json sau vài cú sút để chỉnh chính xác.
