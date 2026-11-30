@@ -250,7 +250,7 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - hai bên và phía sau tối hơn;
   - tối dần xuống cổ áo.
   - Lưu ý: cổ là một phần texture của đầu, nên đổi màu da trong palette chỉ đổi thân, không đổi cổ (Ronaldo 2017 cũng vậy).
-- **UCL My League — tên thật:** Liverpool, Paris Saint-Germain, Manchester United, AC Milan, Inter, AS Roma, Napoli, Galatasaray trước đây hiện tên giả như "Liverpool R". Giờ có tên và tên viết tắt thật trong trận và trong launcher.
+- **UCL My League — tên thật:** 8 đội (Liverpool, PSG, Man United, AC Milan, Inter, Roma, Napoli, Galatasaray) có tên thật trong trận qua bảng tên native. RC30.32b: sửa lỗi "native config differs from compiled v11" (bản RC30.32 đã đổi nhầm file cấu hình My League bị khoá hash; file đó vốn đã có tên thật).
 - **Transfer:** danh sách đội của mỗi giải chỉ gồm đúng các CLB My League của giải đó; các đội của cup Event không còn lẫn vào.
 - **Transfer > Edit team > Mass edit:**
   - Chọn cầu thủ: tất cả, bỏ chọn, chỉ thủ môn, chỉ cầu thủ ngoài sân, hoặc tích từng người.
