@@ -221,3 +221,8 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Ronaldo 2027 — miệng: mở hình bầu dục, khoé không còn vuông; hàng răng trên hiện rõ khi há như Ronaldo 2017; bỏ lớp răng phụ phía sau (gây gai nhọn), mặt trong môi trên đứng yên theo đầu; mỗi khối răng chuyển động liền một khối; lưỡi đỏ sẫm, không còn trông như hở lợi.
 - Ronaldo JR: da rám nắng như ảnh thật, lông mày dày, thẳng, đen đậm, đuôi thon; thân thẻ 88044145348047 mặc định tông da 3 (giữ nếu bạn đã tự chọn).
 - Bản KNUCKLE — chỉ knuckle và dipping: knuckle chỉ áp từ ~72 km/h (≈ 45 % lực) trở lên, bóng bốc lên lâu hơn rồi cắm mạnh; dipping lên cao hơn và chúi gắt hơn. Độ cao đỉnh 2,56–2,60 m chưa đo được trên máy — gửi rc30-ball-trace.json sau vài cú sút để chỉnh chính xác.
+
+## RC30.30
+- Ronaldo 2027 — kiểm tra lỗi "kéo dài khi điều khiển": khung xương và bảng xương 2 phần lưới khớp với Ronaldo 2017 (không có LOD lệch xương). 674 đỉnh môi/khoé/lông mày đang gắn vào xương mặt 9, 16–20 (Ronaldo 2017 không dùng) được chuyển sang xương đầu/hàm — loại một nguyên nhân nghi ngờ; cần thử trên máy để xác nhận. JR giữ nguyên (bạn xác nhận JR không lỗi).
+- Ronaldo 2027: răng trên gọn và ngắn hơn (chân răng rút 12 %), răng dưới hiện ra khi há như Ronaldo 2017, lợi đỏ sẫm (hết mảnh hồng), bỏ dải lưới kéo gai ở hai khoé; da cổ dưới mịn, cùng tông với da cằm (hết sọc kéo dãn).
+- Ronaldo JR: môi vẽ lại theo hình 3D (mỏng như ảnh thật, đường khép trùng chỗ tách khi há), ria mép nhạt tuổi 17, da rám, lông mày dày đen thẳng.
