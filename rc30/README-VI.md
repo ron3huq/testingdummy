@@ -207,3 +207,11 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Ảnh thẻ: Ronaldo Juve / Real Madrid trở lại ảnh DIY ban đầu; 89138556572074 trở lại ảnh thẻ gốc.
 - Logo Al Ahli / Al Ittihad: bỏ cách đổi id huy hiệu (làm mất logo), dùng lại huy hiệu riêng theo id thật.
 - Bản KNUCKLE: bóng lên cao hơn, cắm mạnh hơn, áp từ lực sút thấp.
+
+## RC30.28
+- Ronaldo JR: miệng mở thật như Ronaldo 2017 — khép kín khi không cử động; khi há: môi trên đứng yên, môi dưới + cằm theo hàm, góc miệng bo tròn, không rách/không giãn màng; răng trên hiện khi há (men răng sạch, chân răng màu lợi), răng dưới/lưỡi theo hàm; đường nối cằm–cổ không nứt. Ảnh kiểm tra: preview/jr_mouth_rc30_28.png.
+- Kit Studio (My League, Transfer): chỉnh cỡ tên và số áo (lưng, ngực, quần) bằng thanh trượt 60–108 %, xem trước bản vẽ theo tỉ lệ với chiều cao in tính bằng mm.
+- Saudi Pro League: tên thật cho TẤT CẢ cầu thủ của 14 CLB (trừ Al Hilal, Al Nassr, Al Ahli, Al Ittihad), theo đội hình hiện tại trên Wikipedia, khớp vị trí; tên bản RC30.26 được thay, tên bạn tự đặt được giữ.
+- Launcher: mở nhanh hơn (bỏ một lượt gọi dịch không cần thiết, gọi info song song).
+- Bản KNUCKLE: ghi chẩn đoán cú sút (10 lần/giây, 40 giây cuối: các trường thay đổi của quả bóng + sự kiện sút) vào rc30-ball-trace.json và báo cáo chẩn đoán.
+- My League > 20 đội: phần lịch thi đấu hỗ trợ (đã thử 22/24/26 đội: mỗi cặp gặp đúng 2 lần); cấu hình native được biên dịch sẵn và khoá hash nên chưa đổi số đội — cần thử trên máy trước.
