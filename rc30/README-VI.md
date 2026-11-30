@@ -233,3 +233,29 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Ronaldo JR: môi bớt đỏ (môi nam), răng màu ngà (hết trắng bệch và viền hồng ở mép răng), trong miệng tối (hết mảng đỏ dưới răng), sàn miệng theo hàm (không hở khi há to).
 - Edit Player > Card Background: thêm ô "Copy full card from player ID". Nhập ID bất kỳ rồi bấm nút: ảnh thẻ lớn, miniface và nền thẻ của cầu thủ đó được chép sang thẻ đang sửa (lấy từ file game, không có thì tải từ efootballhub). Mở lại app để thấy.
 - Logo Al Ittihad: hiện logo thật. Đội 17734 dùng huy hiệu của ô 351, một CLB gốc không hiển thị ở đâu. File huy hiệu mới (e_017734) game không nạp, nên trước đây hiện logo khác.
+
+## RC30.32
+- **Ronaldo JR — nguyên nhân "mắt, lông mày, môi, tóc như một lớp riêng":**
+  - Normal map của JR (từ bộ chuyển GLB) phẳng hoàn toàn.
+  - Map SRO gần như đen: độ nhám khoảng 0,1 làm da bóng như nhựa ướt, và kênh che sáng (AO) bằng 0.
+  - Vì vậy game chiếu sáng mặt như một tấm phẳng bóng, nét vẽ trên texture trông như dán lên.
+  - Bản này làm lại cả hai map theo chuẩn mặt legacy của game (giống Ronaldo 2017):
+    - da: S khoảng 40, độ nhám khoảng 175, AO khoảng 215;
+    - lông mày và chân tóc nhám hơn, môi hơi ẩm;
+    - AO lấy từ các hốc trên texture (hốc mắt, cánh mũi, khe môi, dưới cằm);
+    - trong miệng (răng, lợi, lưỡi) bị che tối như miệng thật;
+    - normal map có chi tiết nhỏ: lỗ chân lông, sợi lông mày, viền môi, nếp da.
+- **Ronaldo 2027 — cổ dưới:** màu cổ đã khớp với da má, nhưng cổ sáng đều như ống trụ còn mặt có bóng sẵn trong texture. Đã thêm bóng vào cổ:
+  - bóng hàm đổ xuống mặt trước cổ;
+  - hai bên và phía sau tối hơn;
+  - tối dần xuống cổ áo.
+  - Lưu ý: cổ là một phần texture của đầu, nên đổi màu da trong palette chỉ đổi thân, không đổi cổ (Ronaldo 2017 cũng vậy).
+- **UCL My League — tên thật:** Liverpool, Paris Saint-Germain, Manchester United, AC Milan, Inter, AS Roma, Napoli, Galatasaray trước đây hiện tên giả như "Liverpool R". Giờ có tên và tên viết tắt thật trong trận và trong launcher.
+- **Transfer:** danh sách đội của mỗi giải chỉ gồm đúng các CLB My League của giải đó; các đội của cup Event không còn lẫn vào.
+- **Transfer > Edit team > Mass edit:**
+  - Chọn cầu thủ: tất cả, bỏ chọn, chỉ thủ môn, chỉ cầu thủ ngoài sân, hoặc tích từng người.
+  - Chọn chỉ số: theo nhóm (Tất cả, Tấn công, Chuyền, Phòng ngự, Thể lực, Thủ môn) hoặc từng chỉ số.
+  - Chế độ: lên 99, +5, +10, hoặc đặt đúng một giá trị.
+  - Phong độ A–E (hoặc Auto) cho các cầu thủ đã chọn; ghi đè phong độ của đội, áp dụng từ trận sau.
+  - Phụ kiện (10 loại: Original / Off / On) và tay áo cho các cầu thủ đã chọn.
+- **Kit Studio:** áo Kit Studio của chính CLB giờ luôn được ưu tiên trong trận My League. Trước đây, nếu CLB từng được chọn mượn áo đội khác trong Transfer, áo Kit Studio bị bỏ qua (trường hợp Chelsea).
