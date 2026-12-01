@@ -259,3 +259,14 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Phong độ A–E (hoặc Auto) cho các cầu thủ đã chọn; ghi đè phong độ của đội, áp dụng từ trận sau.
   - Phụ kiện (10 loại: Original / Off / On) và tay áo cho các cầu thủ đã chọn.
 - **Kit Studio:** áo Kit Studio của chính CLB giờ luôn được ưu tiên trong trận My League. Trước đây, nếu CLB từng được chọn mượn áo đội khác trong Transfer, áo Kit Studio bị bỏ qua (trường hợp Chelsea).
+
+## RC30.33
+- **Ronaldo 2027 — vết cắt ngang cổ:**
+  - Nguyên nhân: đường nối giữa mảnh lưới mặt và mảnh lưới cổ có hai hàng đỉnh nằm sát nhau nhưng mang trọng số xương khác nhau. Khi đầu ngửa hoặc cúi, đường nối tách ra thành khe hở, đã kiểm chứng bằng mô phỏng ngửa đầu.
+  - Đã sửa:
+    - các đỉnh cách nhau dưới 0,06 cm dùng chung một bộ trọng số;
+    - trọng số cổ được làm mượt theo lưới, nên cổ cong đều chứ không gập thành đường kẻ;
+    - bỏ hai chấm sẫm dưới hàm.
+  - ID 106734785925546 dùng chung đúng đầu này (R9D2) với 89138556572074, nên hai thẻ giống hệt nhau.
+- **Chiến thuật (lối chơi, chemistry) — trước đây không hoạt động:** Android từ chối mở `/proc/self/mem`, nên bảng chiến thuật của game chưa bao giờ được tìm thấy (`applied: 0`). Giờ đọc ghi bằng `process_vm_readv` / `process_vm_writev` trên chính tiến trình game. Cần kiểm tra trên máy: log chẩn đoán phải hiện `tactics_table` khác null và `applied` lớn hơn 0.
+- **Knuckle / dipping — trước đây không hoạt động:** cùng nguyên nhân `/proc/self/mem`, nên quỹ đạo knuckle chưa từng được áp (`patched: []`). Đã chuyển sang cách đọc ghi mới (module `rc30_vm.py`).
