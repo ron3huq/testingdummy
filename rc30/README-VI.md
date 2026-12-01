@@ -273,3 +273,10 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 
 ## RC30.34
 - Ronaldo JR: đã thử dựng lại trên đầu Ronaldo 2017, nhưng không giống JR bằng bản GLB, nên bỏ. Giữ bản GLB (như RC30.33).
+
+## RC30.35 — Ronaldo JR dựng lại từ ảnh thật
+- Khung đầu: face mod Ronaldo 2017. Giữ nguyên lưới, răng trên/dưới, lưỡi, nhãn cầu, xương, LOD và material, nên miệng, mắt và cổ chuyển động như R2017.
+- Hình mặt: MediaPipe đo 468 điểm mặt trên 3 ảnh JR thật chính diện, rồi uốn lưới R2017 cho khớp. So với R2017, JR thật có hai mắt xa hơn khoảng 6%, miệng rộng hơn 14%, mũi rộng hơn 9%. Hình mặt được ép đối xứng trái phải.
+- Da mặt chiếu từ ảnh thật: lông mày, mí và lông mi, ria mỏng, nốt ruồi trên má. Ánh sáng trong ảnh được làm đều. Phần răng lộ ra trong ảnh được lấp bằng màu môi.
+- Tóc: da đầu vùng tóc nặn phồng thành khối tóc xoăn (cao khoảng 3,5 cm trên đỉnh, có mái, hai bên và gáy ngắn), phủ texture tóc xoăn đen. Lớp lọn tóc nằm sát mặt khối.
+- Ảnh kiểm tra: `preview/jr_rc30_35.png`.
