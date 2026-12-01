@@ -272,13 +272,4 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Knuckle / dipping — trước đây không hoạt động:** cùng nguyên nhân `/proc/self/mem`, nên quỹ đạo knuckle chưa từng được áp (`patched: []`). Đã chuyển sang cách đọc ghi mới (module `rc30_vm.py`).
 
 ## RC30.34
-- **Ronaldo JR làm lại hoàn toàn trên cấu trúc đầu Ronaldo 2017 của game:**
-  - Bỏ hẳn lưới GLB cũ (mặt chỉ 2.366 đỉnh, miệng thô).
-  - Lấy lưới đầu R2017: đủ khung miệng, môi, răng trên và dưới, lưỡi, mắt, mí mắt, cùng hệ xương và LOD chuẩn của game.
-  - Uốn lưới theo đúng khuôn mặt JR: 12 điểm mốc (mắt, mũi, khóe miệng, cằm, tai, đỉnh đầu, chân mày), rồi áp sát bề mặt mặt JR.
-  - Phần cổ giữ nguyên vị trí của R2017, để khớp với thân cầu thủ.
-  - Da, lông mày, ria và tóc xoăn của JR được chiếu sang bố cục texture của R2017.
-  - Môi dùng hình môi của R2017 (khớp khung miệng), đổi sang tông da và màu môi nam của JR.
-  - Normal map và SRO dùng của R2017, nên mặt có khối như cầu thủ thật.
-  - Lớp tóc ngắn của R2017 bị ẩn; tóc xoăn của JR nằm trên da đầu.
-- Đã kiểm tra: ID export đúng, bảng xương LOD0/LOD1 sạch. Mô phỏng há miệng có răng và lưỡi, không rách. Ảnh: `preview/jr_on_r2017_rc30_34.png`.
+- Ronaldo JR: đã thử dựng lại trên đầu Ronaldo 2017, nhưng không giống JR bằng bản GLB, nên bỏ. Giữ bản GLB (như RC30.33).
