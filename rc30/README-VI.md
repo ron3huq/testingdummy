@@ -280,3 +280,16 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Da mặt chiếu từ ảnh thật: lông mày, mí và lông mi, ria mỏng, nốt ruồi trên má. Ánh sáng trong ảnh được làm đều. Phần răng lộ ra trong ảnh được lấp bằng màu môi.
 - Tóc: da đầu vùng tóc nặn phồng thành khối tóc xoăn (cao khoảng 3,5 cm trên đỉnh, có mái, hai bên và gáy ngắn), phủ texture tóc xoăn đen. Lớp lọn tóc nằm sát mặt khối.
 - Ảnh kiểm tra: `preview/jr_rc30_35.png`.
+
+## RC30.36
+- Ronaldo JR: trở lại đầu GLB như RC30.34; bản dựng lại vẫn đang làm.
+- **Ronaldo 2027:**
+  - Cổ dưới:
+    - Da từ dưới hàm xuống cổ áo được vẽ lại liền một lớp theo vị trí 3D, không theo bố cục texture, nên không còn vết cắt hay bậc màu ở đường nối, và hết các vệt dọc do tam giác bị kéo dãn.
+    - Màu lấy theo da hai bên hàm, có bóng hàm đổ xuống, tối dần về hai bên và gáy, kèm vân da 3D.
+    - Đường nối giữa mảnh lưới mặt và mảnh lưới cổ được hàn lại: 103 cặp đỉnh dùng chung vị trí và pháp tuyến.
+  - Răng:
+    - Toàn bộ răng, lợi và lưỡi trước đây lệch sang trái 2,2 mm; giờ đã đặt đúng đường giữa mặt.
+    - Hai hàng răng được vẽ lại thành từng chiếc theo kích thước thật (răng cửa, răng nanh, răng hàm), có khe giữa các răng, màu ngà, mép cắn hơi trong, tối dần vào trong.
+    - Hàng răng dưới lộ vừa phải và ngả vào trong, không chĩa lên.
+- **Sút dipping (bản KNUCKLE):** chỉ áp cho dipping, ở mọi khoảng cách và mọi lực sút. Bóng bay lên lâu hơn (giảm tốc lên 0,25), qua tầm xà rồi cắm rất gắt (giảm tốc xuống 40). Knuckle trả về giá trị gốc của game.
