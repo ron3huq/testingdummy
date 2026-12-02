@@ -309,3 +309,20 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Đổi HLV của CLB.
   - Sửa hàng loạt.
   - Ghi vào dữ liệu game khi game đã nạp.
+
+## RC30.38
+- **R2027 (89138556572074, 106734785925546):**
+  - Hết vệt tối dọc giữa cổ (trước đây lấy nhầm màu râu dưới cằm). Cổ một tông da đều, có bóng mờ dần xuống cổ áo.
+  - Normal map của cổ có vân da như mặt, nên chất liệu khớp và ở chỗ tối không còn phẳng lì, dị dạng.
+  - Phần loe cổ dưới rộng hơn cổ R2017 2 đơn vị và sâu hơn 1,5 đơn vị, luôn nằm dưới cổ áo khi ngửa hoặc quay đầu; hết lỗ ở hai bên cổ áo.
+- **Ronaldo JR:** gỡ mặt GLB; thẻ 105773233344938 dùng mặt mặc định của game.
+- **Coaches > Link-up:** hiển thị dạng "Centre Piece → Key Man" (ví dụ Orchestrator → Prolific Winger, như Klopp). Sửa được lối chơi của Centre Piece và Key Man; thay đổi áp cho mọi HLV có link-up đó.
+- **Sân vận động My League:**
+  - Đội nào cũng có sân thật, không còn sân mặc định (gồm cả Saudi Pro League).
+  - Old Trafford chỉ cho Manchester United.
+  - Arsenal → Emirates, Barcelona → Camp Nou, Inter → Giuseppe Meazza, AC Milan → San Siro, Dortmund → Signal Iduna Park.
+  - Các đội khác chia đều 5 sân còn lại.
+- **Sút dipping (bản KNUCKLE):**
+  - Thêm lượt quét dự phòng để tìm bảng xoáy trong bộ nhớ game (bản trước không tìm thấy nên chưa có tác dụng).
+  - Áp cho mọi khoảng cách và mọi lực: bóng bay lên lâu (0,25) rồi cắm gắt (40).
+  - Trạng thái ở mục chẩn đoán: `APPLIED` hoặc `APPLIED_TOPSPIN`.
