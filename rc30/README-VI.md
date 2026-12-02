@@ -363,3 +363,8 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 ## RC30.43
 - **Sửa lỗi không vào được game ở RC30.41 / RC30.42:** gỡ hẳn đường áo qua `dt870` riêng của Kit Studio. Cơ chế kiểm tra `dt870` của gateway (module được bảo vệ) không chấp nhận bản `dt870` dựng lại. Đường đăng nhập giờ giống hệt RC30.40, bản đã vào game được.
 - Vẫn giữ: dipping ghi vào vùng dữ liệu bóng của engine (kèm `probe` trong chẩn đoán); cổ R2027 loe rộng hơn, sâu hơn, tối hơn.
+
+## RC30.44
+- **Sửa lỗi không vào được game** (`V19 appearance runtime was not ready`, mod BLOCKED): bước chờ runtime V19 lúc khởi động tăng từ 15 lên 60 giây. Máy khởi động chậm sẽ không còn bị chặn đăng nhập; máy nhanh vẫn đi tiếp ngay.
+- **Dipping chỉ có ở bản KNUCKLE.** Bản thường tắt hẳn, không chạy luồng quét nào.
+- **Kit Studio tạm tắt để thử:** không quảng bá gói áo, không ghi bảng áo, không đổi áo trong trận. Launcher vẫn tạo được áo nhưng chưa vào game.
