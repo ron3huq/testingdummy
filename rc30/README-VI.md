@@ -335,3 +335,9 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Áp vào cả bản lưu chính lẫn My League. Mở lại app để áp dụng.
 - **Sút dipping bật ở cả bản thường** (không cần bản KNUCKLE): mọi khoảng cách, mọi lực; bóng bay lên lâu rồi cắm gắt.
 - **Kit Studio:** tự dựng lại gói áo nếu thiếu, và ghi trạng thái quảng bá gói áo vào chẩn đoán (`rc30_kits_status.advertise`) để dò lỗi áo không đổi.
+
+## RC30.40
+- **Sửa lỗi không vào được game ở RC30.39** (`BLOCKED_MOD_NOT_READY`, "V19 appearance runtime was not ready"). Bộ quét bóng dipping và bộ quét bảng HLV / chiến thuật quét toàn bộ bộ nhớ bằng Python ngay khi game vừa nạp, chiếm hết CPU của các luồng khởi động mod khác, khiến hook mặt chờ quá hạn. Cách sửa:
+  - Hai bộ quét chỉ chạy 45 giây sau khi hook mặt và hook đội đã chạy xong.
+  - Nhường CPU sau mỗi khối đọc.
+  - Mỗi lượt chỉ quét một bảng.
