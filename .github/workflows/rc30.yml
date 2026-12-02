@@ -28,23 +28,10 @@ jobs:
           (cd payload && sha256sum -c ../rc30/delta.sha256)
           cp rc30/README-VI.md payload/README-RC30-VI.md
           du -sh payload
-          # second build: same base, delta with the Ronaldo knuckle/dip trajectory enabled
-          mkdir payload_knuckle
-          cp -a payload/. payload_knuckle/
-          unzip -o -q rc30/knuckle/RC30-DELTA.zip -d payload_knuckle
-          (cd payload_knuckle && sha256sum -c ../rc30/knuckle/delta.sha256)
-          du -sh payload_knuckle
       - uses: actions/upload-artifact@v4
         with:
           name: FULL8-RC30
           path: payload/
-          compression-level: 6
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FULL8-RC30-KNUCKLE
-          path: payload_knuckle/
           compression-level: 6
           if-no-files-found: error
           retention-days: 30
