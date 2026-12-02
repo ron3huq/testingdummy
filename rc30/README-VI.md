@@ -373,3 +373,10 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Sân Saudi Pro League:** save My League tạo từ bản cũ (danh sách CLB khác bản hiện tại) không còn bị rơi về sân mặc định. Sân và thời tiết giờ theo đúng giải, như UCL.
 - **Kit Studio → Export kits (zip):** làm áo trong Kit Studio, bấm Export kits để ra file `Download/RC30-Kits/RC30-KITS-<ngày giờ>.zip`. Chép thư mục `assets` trong zip đè lên RC30, cài như mọi lần rồi mở game. Cách đóng áo giống áo Juventus (pc9303 + dt870, cập nhật mã kiểm tra). Muốn bỏ áo đã cài thì cài lại RC30 sạch.
 - **Quỹ đạo bóng (dipping/knuckle):** gỡ hẳn, không còn bản KNUCKLE.
+
+## RC30.46
+- **Hai bản:** `FULL8-RC30` (bản thường) và `FULL8-RC30-SINGLEFIX` (giống hệt, thêm sửa Single Player).
+- **Sửa Single Player (chỉ bản SINGLEFIX):** tắt `dfUserPositionAdjustEnable` trong bảng AI đội, nên khi đội bạn phòng ngự, game không còn tự kéo cầu thủ bạn điều khiển về vị trí phòng ngự. Các thông số AI khác giữ nguyên. Module tự tìm bảng trong bộ nhớ khoảng 45 giây sau khi mod sẵn sàng. Trạng thái nằm ở mục `rc30_singlefix` trong log chẩn đoán (`APPLIED` = đã áp, `NOT_FOUND` = không tìm thấy bảng).
+- **Kit Studio:** nút Save kit chỉ lưu áo để Export (không dựng gói áo cũ không dùng tới nữa).
+- **Sửa cầu thủ → Appearance** sắp lại: Body → Kit & Card (kèm Boots) → Motion → Identity. Quick Abilities và Ability Editor chuyển về tab Abilities.
+- **Màn Kit, Accessories & Card:** mọi phụ kiện hiện sẵn phần State và Color, không còn phải bấm từng mục để mở; mở mục này không đóng mục khác.
