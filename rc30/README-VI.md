@@ -368,3 +368,8 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Sửa lỗi không vào được game** (`V19 appearance runtime was not ready`, mod BLOCKED): bước chờ runtime V19 lúc khởi động tăng từ 15 lên 60 giây. Máy khởi động chậm sẽ không còn bị chặn đăng nhập; máy nhanh vẫn đi tiếp ngay.
 - **Dipping chỉ có ở bản KNUCKLE.** Bản thường tắt hẳn, không chạy luồng quét nào.
 - **Kit Studio tạm tắt để thử:** không quảng bá gói áo, không ghi bảng áo, không đổi áo trong trận. Launcher vẫn tạo được áo nhưng chưa vào game.
+
+## RC30.45
+- **Sân Saudi Pro League:** save My League tạo từ bản cũ (danh sách CLB khác bản hiện tại) không còn bị rơi về sân mặc định. Sân và thời tiết giờ theo đúng giải, như UCL.
+- **Kit Studio → Export kits (zip):** làm áo trong Kit Studio, bấm Export kits để ra file `Download/RC30-Kits/RC30-KITS-<ngày giờ>.zip`. Chép thư mục `assets` trong zip đè lên RC30, cài như mọi lần rồi mở game. Cách đóng áo giống áo Juventus (pc9303 + dt870, cập nhật mã kiểm tra). Muốn bỏ áo đã cài thì cài lại RC30 sạch.
+- **Quỹ đạo bóng (dipping/knuckle):** gỡ hẳn, không còn bản KNUCKLE.
