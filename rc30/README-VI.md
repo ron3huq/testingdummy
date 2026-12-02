@@ -341,3 +341,16 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Hai bộ quét chỉ chạy 45 giây sau khi hook mặt và hook đội đã chạy xong.
   - Nhường CPU sau mỗi khối đọc.
   - Mỗi lượt chỉ quét một bảng.
+
+## RC30.41
+- **Kit Studio theo đúng cách áo Juventus:**
+  - Khi lưu áo, launcher dựng một bản `dt870` riêng, trong đó áo của chính CLB (ví dụ Chelsea 102) trỏ tới texture áo mới.
+  - Lúc đăng nhập, game tải bản `dt870` này thay cho bản gốc.
+  - Trước đây CLB vẫn mặc áo cũ vì đường chuyển sang đội ảo không có tác dụng trong trận.
+- **Dipping:**
+  - Trong vùng dữ liệu bóng của engine (quanh 2 chỗ khớp chữ ký), cặp giá trị xoáy (10, 1) được thay bằng giá trị dipping mới. Bản trước chỉ ghi vào một bản sao không được dùng.
+  - Chẩn đoán có thêm `near_signature_patched` và `probe` (dữ liệu quanh chỗ khớp) để dò tiếp nếu cần.
+- **R2027:**
+  - Phần loe cổ dưới rộng thêm (3,5) và sâu thêm (3) để hai bên không bị lộ khi cử động.
+  - Pháp tuyến phần loe kéo về gần phương ngang nên không còn sáng hơn cổ trên.
+  - Tông da cổ dưới tối dần xuống cổ áo, vân da rõ hơn.
