@@ -326,3 +326,12 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Thêm lượt quét dự phòng để tìm bảng xoáy trong bộ nhớ game (bản trước không tìm thấy nên chưa có tác dụng).
   - Áp cho mọi khoảng cách và mọi lực: bóng bay lên lâu (0,25) rồi cắm gắt (40).
   - Trạng thái ở mục chẩn đoán: `APPLIED` hoặc `APPLIED_TOPSPIN`.
+
+## RC30.39
+- **Sửa lỗi không vào được game ở RC30.38** (`KeyError: 'pc9508_mobile_and.pak'`). Do gỡ gói mặt Ronaldo JR mà danh sách gói vẫn còn tên gói đó, không phải do phần sửa HLV. Từ giờ gói nào bị bỏ thì được bỏ qua, không còn chặn đăng nhập.
+- **Launcher không tự vào game khi đang sửa:** đếm ngược 10 giây chỉ chạy một lần lúc vừa mở app. Chạm, gõ, cuộn hay mở bất kỳ mục nào là hủy hẳn cho cả phiên.
+- **Coaches > My club managers:** sửa HLV đội của bạn (HLV đang sở hữu).
+  - Sửa được 6 mức thành thạo lối chơi, 2 booster, 2 link-up (dạng Centre Piece → Key Man), tuổi; có sửa hàng loạt.
+  - Áp vào cả bản lưu chính lẫn My League. Mở lại app để áp dụng.
+- **Sút dipping bật ở cả bản thường** (không cần bản KNUCKLE): mọi khoảng cách, mọi lực; bóng bay lên lâu rồi cắm gắt.
+- **Kit Studio:** tự dựng lại gói áo nếu thiếu, và ghi trạng thái quảng bá gói áo vào chẩn đoán (`rc30_kits_status.advertise`) để dò lỗi áo không đổi.
