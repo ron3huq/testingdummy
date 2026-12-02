@@ -354,3 +354,8 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Phần loe cổ dưới rộng thêm (3,5) và sâu thêm (3) để hai bên không bị lộ khi cử động.
   - Pháp tuyến phần loe kéo về gần phương ngang nên không còn sáng hơn cổ trên.
   - Tông da cổ dưới tối dần xuống cổ áo, vân da rõ hơn.
+
+## RC30.42
+- **Sửa lỗi không vào được game ở RC30.41** (`Published live CPK differs from login metadata`):
+  - Bộ phục vụ tệp giờ trả về đúng bản `dt870` của Kit Studio khi bản đó được quảng bá; mã băm ghim của gateway cũng được cập nhật theo.
+  - Nếu gateway vẫn báo lệch, launcher tự tắt `dt870` của Kit Studio và đăng nhập lại bằng bản gốc, nên không bao giờ chặn vào game. Chẩn đoán ghi `rc30_kits_status.dt870 = DISABLED_AT_LOGIN` kèm lỗi.
