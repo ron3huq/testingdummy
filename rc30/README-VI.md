@@ -359,3 +359,7 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Sửa lỗi không vào được game ở RC30.41** (`Published live CPK differs from login metadata`):
   - Bộ phục vụ tệp giờ trả về đúng bản `dt870` của Kit Studio khi bản đó được quảng bá; mã băm ghim của gateway cũng được cập nhật theo.
   - Nếu gateway vẫn báo lệch, launcher tự tắt `dt870` của Kit Studio và đăng nhập lại bằng bản gốc, nên không bao giờ chặn vào game. Chẩn đoán ghi `rc30_kits_status.dt870 = DISABLED_AT_LOGIN` kèm lỗi.
+
+## RC30.43
+- **Sửa lỗi không vào được game ở RC30.41 / RC30.42:** gỡ hẳn đường áo qua `dt870` riêng của Kit Studio. Cơ chế kiểm tra `dt870` của gateway (module được bảo vệ) không chấp nhận bản `dt870` dựng lại. Đường đăng nhập giờ giống hệt RC30.40, bản đã vào game được.
+- Vẫn giữ: dipping ghi vào vùng dữ liệu bóng của engine (kèm `probe` trong chẩn đoán); cổ R2027 loe rộng hơn, sâu hơn, tối hơn.
