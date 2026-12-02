@@ -380,3 +380,8 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Kit Studio:** nút Save kit chỉ lưu áo để Export (không dựng gói áo cũ không dùng tới nữa).
 - **Sửa cầu thủ → Appearance** sắp lại: Body → Kit & Card (kèm Boots) → Motion → Identity. Quick Abilities và Ability Editor chuyển về tab Abilities.
 - **Màn Kit, Accessories & Card:** mọi phụ kiện hiện sẵn phần State và Color, không còn phải bấm từng mục để mở; mở mục này không đóng mục khác.
+
+## RC30.47
+- **Launcher nhanh hơn:** mọi lệnh của trình sửa chạy chung một luồng với việc tải ảnh thẻ, nên bấm vào tính năng phải chờ sau các lô ảnh (5–6 giây). Giờ ảnh tải theo lô nhỏ (6 thẻ), mỗi lần một lô, và ảnh đã có được nhớ sẵn nên trả về ngay.
+- **Sửa cầu thủ → Appearance làm lại:** bốn nhóm Body / Kit & Card / Motion / Identity, mỗi ô có biểu tượng và mở thẳng đúng trình sửa (Shirt/Sleeves/Socks, Accessories, Card Background, Celebrations, Copy Body & Motion, Name/Shirt name/Age), không còn qua menu native lẫn lộn.
+- **Single Player (bản SINGLEFIX):** ngoài tắt `dfUserPositionAdjustEnable`, thời gian chờ trước khi kéo cầu thủ về (`dfUserPositionAdjustTime`) đặt 100000 khung hình (game: 30). Log chẩn đoán giờ có mục `rc30_singlefix` (state, writes, values).
