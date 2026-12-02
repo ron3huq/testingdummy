@@ -293,3 +293,19 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
     - Hai hàng răng được vẽ lại thành từng chiếc theo kích thước thật (răng cửa, răng nanh, răng hàm), có khe giữa các răng, màu ngà, mép cắn hơi trong, tối dần vào trong.
     - Hàng răng dưới lộ vừa phải và ngả vào trong, không chĩa lên.
 - **Sút dipping (bản KNUCKLE):** chỉ áp cho dipping, ở mọi khoảng cách và mọi lực sút. Bóng bay lên lâu hơn (giảm tốc lên 0,25), qua tầm xà rồi cắm rất gắt (giảm tốc xuống 40). Knuckle trả về giá trị gốc của game.
+
+## RC30.37
+- **R2027 (89138556572074 và 106734785925546, dùng chung đầu):**
+  - Cổ dưới được uốn lại đúng theo cổ R2017 gốc của game. Mép sau và hai bên trước kết thúc cao hơn 4–6 đơn vị, mũi V phía trước chĩa sâu hơn 3,7 đơn vị; giờ khớp trong khoảng 1 đơn vị.
+  - Trọng số xương lấy theo R2017 (cổ + hai xương đòn), nên cổ dưới đứng yên đúng như đầu gốc khi đầu quay, cúi, ngửa, nghiêng. Không còn lòi khung cổ hay hở.
+  - Hàn đường nối dưới tai (trước hở tới 1,56 khi quay đầu 50°).
+  - Bóng đổ trên cổ được tính lại, hết vệt sọc dọc; vân da mịn hơn, cùng màu với cổ trên.
+  - Ảnh: `preview/r2027_neck_motion.png`.
+- **Ronaldo JR:** miệng kín đáy, không hở.
+- **Team Tactics > Goals & assists:** bấm tên cầu thủ để đặt khoảng % bàn thắng / kiến tạo của đội (ví dụ 30–40%). My League bốc giá trị trong khoảng này, mỗi 4 vòng một lần.
+- **Card Background > Card type:** Epic / Big Time / Original, kèm ô nhập nhiều ID để sửa hàng loạt. Thẻ nhận khung nền của một thẻ Epic (Italy 2000) hoặc Big Time (Big Time Brazil '02) thật. Mở lại app để thấy.
+- **Coaches (mục mới trên launcher):** sửa HLV của mọi đội ở mọi giải My League.
+  - 6 mức thành thạo lối chơi, 2 booster, 2 link-up, tuổi.
+  - Đổi HLV của CLB.
+  - Sửa hàng loạt.
+  - Ghi vào dữ liệu game khi game đã nạp.
