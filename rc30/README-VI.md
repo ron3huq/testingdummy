@@ -389,3 +389,6 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 ## RC30.48
 - **Appearance:** sửa lỗi giao diện RC30.47 (CSS không nạp nên biểu tượng to và mất khung). Giờ là các ô gọn có biểu tượng nhỏ, chia bốn nhóm.
 - **Catalogue tìm nhanh:** trước đây mỗi lần gõ, launcher dịch lại tên và loại thẻ của hàng chục nghìn thẻ rồi mới so. Giờ chuỗi tìm kiếm của mỗi thẻ chỉ dựng một lần (lúc mở Catalogue), các lần gõ sau chỉ còn so chuỗi.
+
+## RC30.49
+- **Sân Saudi Pro League (giải 125, gốc là Eredivisie):** trong `Team.bin`, sân nhà của 18 CLB SPL đều là 100 (sân "eFootball" mặc định), và game lấy sân nhà từ đây cho giải này. Giờ mỗi CLB có sân thật cố định (Giuseppe Meazza, San Siro, Signal Iduna Park, Emirates, Camp Nou; không dùng Old Trafford), giống cách chia của bộ chọn sân. `dt870` và `kits_bundle.json` được pin lại theo bản mới.
