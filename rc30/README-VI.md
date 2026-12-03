@@ -420,3 +420,10 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Saudi Pro League:** 14 CLB dựng trên đội Eredivisie dùng **ID thẻ thật** của cầu thủ ở chỗ nào game có thẻ (118 cầu thủ; Al Qadsiah và Al Taawoun gần như đủ đội). Áp một lần như một chỉnh sửa Transfer, không đè đội bạn đã tự sửa.
 - **Kiến tạo Saudi:** tỷ lệ bàn có kiến tạo 72% → 82%, và người kiến tạo chính được ưu tiên hơn.
 - **Ivan Toney / Julián Quiñones:** 29–37 bàn/mùa tùy phong độ mùa đó.
+
+## RC30.55
+- **Link-up – vị trí:** thêm ô "Vị trí Centre Piece → Key Man": chọn 1 trong 32 mẫu vị trí của game (vd Mẫu 8: CMF → CF, đối chiếu đúng với Breakthrough Pass B của Wenger; ✓ = đã đối chiếu game thật), ghép với lối chơi tùy ý, cho cả link-up 1 và 2.
+- **Booster HLV:** thêm "Mức cộng của booster" (thử nghiệm, áp cho mọi HLV): 1 = như game (+1, vài booster +2), tối đa +31 (ô dữ liệu 5 bit). Chỉ số cầu thủ vẫn tối đa 99.
+- **Chỉnh lối chơi:** 10 mục Phòng ngự/Tấn công hiện giá trị gốc thật của game ngay (đọc từ constant_team của game), không cần đá 1 trận trước.
+- **Single Player (bản SINGLEFIX):** chặn hàm tự chọn cầu thủ gần bóng của engine (libUE4 0x7344944) khi bạn đang khóa 1 cầu thủ — đây là chỗ ghi thẳng con trỏ chọn người mà các bản trước không chặn được. Chẩn đoán mới: auto_select_hooked / auto_select_calls / auto_select_blocked.
+- **Launcher:** ảnh thẻ tải thẳng song song ngay khi thẻ hiện ra (không xếp hàng qua cầu nối Python); ảnh bạn tự nhập vẫn được ưu tiên.
