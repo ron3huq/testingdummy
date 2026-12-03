@@ -427,3 +427,14 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Chỉnh lối chơi:** 10 mục Phòng ngự/Tấn công hiện giá trị gốc thật của game ngay (đọc từ constant_team của game), không cần đá 1 trận trước.
 - **Single Player (bản SINGLEFIX):** chặn hàm tự chọn cầu thủ gần bóng của engine (libUE4 0x7344944) khi bạn đang khóa 1 cầu thủ — đây là chỗ ghi thẳng con trỏ chọn người mà các bản trước không chặn được. Chẩn đoán mới: auto_select_hooked / auto_select_calls / auto_select_blocked.
 - **Launcher:** ảnh thẻ tải thẳng song song ngay khi thẻ hiện ra (không xếp hàng qua cầu nối Python); ảnh bạn tự nhập vẫn được ưu tiên.
+
+## RC30.56 - chỉ còn 2 bản: SINGLEFIX và SINGLEFIX-TRAJECTORY
+- Bỏ bản thường. **FULL8-RC30-SINGLEFIX** = bản chính (Single Player fix bật sẵn). **FULL8-RC30-SINGLEFIX-TRAJECTORY** = bản chính + quỹ đạo dipping mới. Cách áp như cũ: chép đè `assets/` + `classes5.dex`, ký, cập nhật đè.
+- Single Player: khi đội bạn cầm bóng, chỉ gạt cần di chuyển là cầu thủ chạy (không cần giữ Dash/Pressure). Nguyên nhân cũ: mỗi lần mod giữ con trỏ cầu thủ thì bộ đếm chuyển người của game bị reset về 0, game coi như vừa đổi người nên bỏ qua lệnh di chuyển. Giờ con trỏ được giữ nguyên mà bộ đếm không bị reset.
+- Toney / Quiñones ghi bàn, kiến tạo lại bình thường; chỉnh bàn thắng / kiến tạo ở launcher áp dụng cho cầu thủ My League (kể cả cầu thủ chuyển đội bằng Transfer). Sửa lỗi mức "ngôi sao CLB" bị lưu sai.
+- "Chỉnh lối chơi" thêm tab **Tất cả thông số**: 10 bảng của game (đội/AI, hành động AI, sút, chuyền sệt, chuyền bổng, chọc khe, tạt, nhận bóng, khống chế, đánh giá), mỗi dòng hiện giá trị gốc đọc từ game, thông số thủ môn tô xanh, sửa từng số, có nút về gốc.
+- Quỹ đạo (chỉ bản TRAJECTORY): sửa thẳng trong dữ liệu game, không vá bộ nhớ nữa.
+  - Bảng `ball.o` trong `constant_match.bin` đã giải mã chính xác từng trường (kiểm tra khớp giá trị gốc: knuckle 105/45/1, magnus 0.035, top spin 0.175/10/1).
+  - Dipping (top spin), mọi khoảng cách, mọi lực: `topSpinRiseDecRate` 1 → 0.25 (bóng bay lên lâu hơn, đỉnh cao hơn xà), `topSpinDownDecRate` 10 → 40 (cắm xuống gắt). Knuckle, độ cong và mọi thứ khác giữ nguyên của game.
+  - **Không thay `dt270` trong APK** (lần trước gây màn hình đen). File đã vá được thêm vào `livedata/dt870` của mod; game tải dt870 về thư mục Download và file trong đó được ưu tiên hơn file cùng đường dẫn trong APK (dt870 vốn đã ghi đè dữ liệu của dt200 theo cách này).
+  - Kiểm tra trong Diagnostics: mục `rc30_ball` → `state` = `FILE_VALUES_LIVE` là game đang dùng quỹ đạo mới; `GAME_VALUES_ONLY` là game vẫn dùng giá trị gốc. Phần này chỉ đọc, không ghi gì vào bộ nhớ game.

@@ -18,33 +18,33 @@ jobs:
         run: |
           curl --fail --location --retry 5 -o RC26.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC26-TRANSFER-RESTORE.zip
           echo "9873772a203064b1043f6973153d41e0bc147d74bb1f1e5e893a18bef120245f  RC26.zip" | sha256sum -c
-      - name: Build RC30
+      - name: Build RC30 (2 builds)
         run: |
           mkdir payload
           unzip -q RC26.zip 'assets/*' classes5.dex -d payload
           rm RC26.zip
           unzip -o -q rc30/RC30-DELTA.zip -d payload
           unzip -o -q rc30/RC30-DELTA-2.zip -d payload
-          (cd payload && sha256sum -c ../rc30/delta.sha256)
+          (cd payload && sha256sum -c --quiet ../rc30/delta.sha256)
           cp rc30/README-VI.md payload/README-RC30-VI.md
           du -sh payload
-          # second build: same base, delta with the Single Player fix switched on
-          mkdir payload_singlefix
-          cp -a payload/. payload_singlefix/
-          unzip -o -q rc30/singlefix/RC30-DELTA.zip -d payload_singlefix
-          (cd payload_singlefix && sha256sum -c --quiet ../rc30/singlefix/delta.sha256)
-          du -sh payload_singlefix
+          # build 2: build 1 + the new dipping trajectory (patched ball.o in livedata dt870)
+          mkdir payload_traj
+          cp -a payload/. payload_traj/
+          unzip -o -q rc30/trajectory/RC30-DELTA.zip -d payload_traj
+          (cd payload_traj && sha256sum -c --quiet ../rc30/trajectory/delta.sha256)
+          du -sh payload_traj
       - uses: actions/upload-artifact@v4
         with:
-          name: FULL8-RC30
+          name: FULL8-RC30-SINGLEFIX
           path: payload/
           compression-level: 6
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: FULL8-RC30-SINGLEFIX
-          path: payload_singlefix/
+          name: FULL8-RC30-SINGLEFIX-TRAJECTORY
+          path: payload_traj/
           compression-level: 6
           if-no-files-found: error
           retention-days: 30
