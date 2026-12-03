@@ -405,3 +405,10 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **Nút 1P:** cùng kích thước nút AI của game, nằm sát bên trái nút AI, chữ đậm, bo góc như nút AI. **Bảng chọn cầu thủ** mới: nền sáng, lưới 4 cột chỉ có tên 11 cầu thủ trên sân, bấm một lần là chọn, chạm ra ngoài để đóng.
 - **Sương mù tự làm:** 50% trận My League có sương mù (độ dày 0.55–0.85), là lớp sương mỏng dần từ khán đài xuống mặt sân, không nhận chạm, chỉ hiện trong trận.
 - **Transfer → cầu thủ → Goals per season (My League):** nhập số bàn ít nhất / nhiều nhất trong một mùa (ví dụ 25 và 30). Mỗi mùa My League chọn một mục tiêu trong khoảng đó, mỗi trận phần bàn của cầu thủ theo tiến độ (chậm thì ghi nhiều hơn, đủ thì thôi). Áp cho các trận máy đấu máy. Trận bạn tự đá vẫn do bạn quyết định.
+
+## RC30.53
+- **Sương mù:** gỡ hẳn theo yêu cầu.
+- **Nút Single Player:** hình tròn trong suốt, viền trắng, ký hiệu ◉ thay chữ "1P" (xanh khi bật, cam khi đang chờ), cùng chiều cao và cùng tâm dọc với nút AI, nằm sát bên trái.
+- **AI phòng ngự (cả hai bản):** tăng `pressRate` của bảng AI đội từ 0.5 lên 0.8 và thời gian bám người (`matchUpContinueRate`) từ 30 lên 45, nên cầu thủ do AI điều khiển áp sát và tranh bóng nhiều hơn. Áp cho cả hai đội.
+- **Ivan Toney / Julián Quiñones:** nhịp ghi bàn ở Saudi Pro League theo mùa 2026/27 thật (~1.2 bàn/trận, mục tiêu 38–42 và 36–40 bàn / 34 vòng); giới hạn phần bàn của đội cho hai người này nâng từ 48% lên 66%.
+- **Saudi Pro League không có mùa đông.**
