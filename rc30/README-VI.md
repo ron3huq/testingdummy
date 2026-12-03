@@ -395,3 +395,7 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 
 ## RC30.50
 - Sửa lỗi RC30.49 "Legendary资源准备失败: source_version_mismatch dt870" khi mở trình sửa cầu thủ: bản sao `custom-resources/legends-v10/dt870` phải giống hệt `livedata/dt870` (như ở RC26 và mọi bản trước). Giờ cả ba bản `dt870` là cùng một file (đã có sân thật cho SPL).
+
+## RC30.51
+- **Single Player (bản SINGLEFIX):** RC30.50 đã ghi được bảng AI đội (`rc30_singlefix: APPLIED`), nhưng cầu thủ vẫn bị kéo về khi đội bạn cầm bóng, kể cả khi đang đẩy cần. Thư viện Single Player (`libsingle_player_live.so`, mã nguồn `rc30/src/single_live.c`) giờ kiểm tra sau mỗi khung hình: nếu engine bật lại cờ AI cho tay cầm hoặc đổi cầu thủ đang điều khiển, nó trả quyền lại cho cầu thủ bạn chọn.
+- Bản thường chỉ đếm, không can thiệp. Log chẩn đoán (mục single_player → last_game.runtime) có thêm `defence_cursor_drift`, `ai_flag_frames`, `ai_flag_cleared`, `cursor_fixes`, `fix_on`.
