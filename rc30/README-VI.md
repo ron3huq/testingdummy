@@ -412,3 +412,11 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - **AI phòng ngự (cả hai bản):** tăng `pressRate` của bảng AI đội từ 0.5 lên 0.8 và thời gian bám người (`matchUpContinueRate`) từ 30 lên 45, nên cầu thủ do AI điều khiển áp sát và tranh bóng nhiều hơn. Áp cho cả hai đội.
 - **Ivan Toney / Julián Quiñones:** nhịp ghi bàn ở Saudi Pro League theo mùa 2026/27 thật (~1.2 bàn/trận, mục tiêu 38–42 và 36–40 bàn / 34 vòng); giới hạn phần bàn của đội cho hai người này nâng từ 48% lên 66%.
 - **Saudi Pro League không có mùa đông.**
+
+## RC30.54
+- **Chỉnh lối chơi (mới, tiếng Việt):** 42 mục chia theo tab Phòng ngự · Tấn công · Tần suất AI · Sút · Chuyền · Tạt bóng · Khống chế & rê. Mỗi mục là hệ số nhân lên giá trị gốc của game (×1.00 = đúng như game gốc), có nút "Mặc định" từng mục và "Tất cả về mặc định". Mỗi mục hiện **giá trị gốc thật của game** (đọc trong trận gần nhất) và giá trị đang áp.
+  - Chỉ 2 mục có mặc định khác ×1: Áp sát người cầm bóng ×1.6 (game 0.5 → 0.8) và Bám người ×1.5 (game 30 → 45) — đây là mức AI áp sát của RC30.53.
+- **Link-up:** bỏ tên HLV trong danh sách, hiển thị "Link N: Centre Piece → Key Man", nhãn tiếng Việt.
+- **Saudi Pro League:** 14 CLB dựng trên đội Eredivisie dùng **ID thẻ thật** của cầu thủ ở chỗ nào game có thẻ (118 cầu thủ; Al Qadsiah và Al Taawoun gần như đủ đội). Áp một lần như một chỉnh sửa Transfer, không đè đội bạn đã tự sửa.
+- **Kiến tạo Saudi:** tỷ lệ bàn có kiến tạo 72% → 82%, và người kiến tạo chính được ưu tiên hơn.
+- **Ivan Toney / Julián Quiñones:** 29–37 bàn/mùa tùy phong độ mùa đó.
