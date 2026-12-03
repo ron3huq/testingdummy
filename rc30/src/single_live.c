@@ -7,7 +7,7 @@ static U updates,captures,getter_forces,setter_forces,restores,invalidations;sta
 static U thread_owner,thread_changes,no_scene,wrong_match,no_owner,wrong_actor,no_team,empty_keys;
 static U context_pad,context_match,context_actor;static W context_side=2;
 /* RC30.51: what the engine does to the forced pad inside Update (defence) */
-static U drift_cur,drift_sel,ai_on,ai_forced,fixes,last_drift;static W tune_fix;
+static U drift_cur,drift_sel,ai_on,ai_forced,fixes,last_drift,mismatches;static W tune_fix;
 static W(*original_get)(void*);static void(*original_selected)(void*,W);static void(*original_current)(void*,W);
 typedef struct{U id,word0;W slot,order;}Row;
 typedef struct{U generation;W side,count,on_pitch,reason;Row rows[40];}Roster;
@@ -39,7 +39,7 @@ static void restore(W why){
 static int force_for(void*p){
  U gen=__atomic_load_n(&cfg_generation,__ATOMIC_ACQUIRE);
  if((gen&1)||!enabled()||gen!=__atomic_load_n(&published_generation,__ATOMIC_ACQUIRE)||!p||(U)p!=__atomic_load_n(&active_pad,__ATOMIC_ACQUIRE))return 0;
- if(((W(*)(void*))(engine+0x6a4eae8))(p)!=__atomic_load_n(&published_side,__ATOMIC_RELAXED)||((W(*)(void*))(engine+0x698fc6c))(p)!=__atomic_load_n(&published_owner,__ATOMIC_RELAXED)){deactivate(9);return 0;}
+ if(((W(*)(void*))(engine+0x6a4eae8))(p)!=__atomic_load_n(&published_side,__ATOMIC_RELAXED)||((W(*)(void*))(engine+0x698fc6c))(p)!=__atomic_load_n(&published_owner,__ATOMIC_RELAXED)){__atomic_fetch_add(&mismatches,1,__ATOMIC_RELAXED);if(!__atomic_load_n(&tune_fix,__ATOMIC_RELAXED)){deactivate(9);return 0;}}
  return 1;
 }
 EX W live_get_current(void*p){if(force_for(p)){__atomic_fetch_add(&getter_forces,1,__ATOMIC_RELAXED);return __atomic_load_n(&chosen_order,__ATOMIC_RELAXED);}return original_get(p);}
@@ -137,6 +137,6 @@ __attribute__((used,noinline,visibility("hidden")))void live_event(W kind,U a0,U
 "adrp x16,live_originals\nadd x16,x16,:lo12:live_originals\nldr x16,[x16,#" #offset "]\nadd sp,sp,#0x120\nbr x16\n");}
 STUB(live_ctor,1,8) STUB(live_dtor,2,16) STUB(live_restore,3,24) STUB(live_pause,4,32) STUB(live_transition,5,40)
 EX W live_copy_roster(void*out,U bytes){if(!out||bytes<sizeof(Roster))return 0;lock_roster();U*d=out,*s=(U*)&roster;for(U i=0;i<sizeof(Roster)/sizeof(U);i++)d[i]=s[i];unlock_roster();return 1;}
-EX U single_player_status(W i){switch(i){case 0:return configured;case 1:return __atomic_load_n(&cfg_id,__ATOMIC_ACQUIRE);case 2:return saved.valid?saved.ai:0;case 3:return enabled()&&__atomic_load_n(&active_pad,__ATOMIC_ACQUIRE)!=0;case 4:return __atomic_load_n(&cfg_generation,__ATOMIC_ACQUIRE);case 5:return __atomic_load_n(&published_side,__ATOMIC_RELAXED);case 6:return __atomic_load_n(&published_controller,__ATOMIC_RELAXED);case 7:return __atomic_load_n(&chosen_order,__ATOMIC_RELAXED);case 8:return __atomic_load_n(&reason,__ATOMIC_RELAXED);case 9:return (bound<<3)|hookmask;case 10:return updates;case 11:return captures;case 12:return getter_forces;case 13:return setter_forces;case 14:return restores;case 15:return roster.count;case 16:return roster.on_pitch;case 17:return invalidations;case 18:return thread_changes;case 19:return no_scene;case 20:return wrong_match;case 21:return no_owner;case 22:return wrong_actor;case 23:return no_team;case 24:return empty_keys;case 25:return drift_cur;case 26:return drift_sel;case 27:return ai_on;case 28:return ai_forced;case 29:return fixes;case 30:return last_drift;case 31:return tune_fix;default:return 0;}}
+EX U single_player_status(W i){switch(i){case 0:return configured;case 1:return __atomic_load_n(&cfg_id,__ATOMIC_ACQUIRE);case 2:return saved.valid?saved.ai:0;case 3:return enabled()&&__atomic_load_n(&active_pad,__ATOMIC_ACQUIRE)!=0;case 4:return __atomic_load_n(&cfg_generation,__ATOMIC_ACQUIRE);case 5:return __atomic_load_n(&published_side,__ATOMIC_RELAXED);case 6:return __atomic_load_n(&published_controller,__ATOMIC_RELAXED);case 7:return __atomic_load_n(&chosen_order,__ATOMIC_RELAXED);case 8:return __atomic_load_n(&reason,__ATOMIC_RELAXED);case 9:return (bound<<3)|hookmask;case 10:return updates;case 11:return captures;case 12:return getter_forces;case 13:return setter_forces;case 14:return restores;case 15:return roster.count;case 16:return roster.on_pitch;case 17:return invalidations;case 18:return thread_changes;case 19:return no_scene;case 20:return wrong_match;case 21:return no_owner;case 22:return wrong_actor;case 23:return no_team;case 24:return empty_keys;case 25:return drift_cur;case 26:return drift_sel;case 27:return ai_on;case 28:return ai_forced;case 29:return fixes;case 30:return last_drift;case 31:return tune_fix;case 32:return mismatches;default:return 0;}}
 EX void flush(void*start,U n){U ctr;__asm__ volatile("mrs %0,ctr_el0":"=r"(ctr));U ds=4ul<<((ctr>>16)&15),is=4ul<<(ctr&15),end=(U)start+n;for(U p=(U)start&~(ds-1);p<end;p+=ds)__asm__ volatile("dc cvau,%0"::"r"(p):"memory");__asm__ volatile("dsb ish":::"memory");for(U p=(U)start&~(is-1);p<end;p+=is)__asm__ volatile("ic ivau,%0"::"r"(p):"memory");__asm__ volatile("dsb ish;isb":::"memory");}
 EX void store_instruction(void*p,W v){__atomic_store_n((W*)p,v,__ATOMIC_RELEASE);}
