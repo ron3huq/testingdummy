@@ -392,3 +392,6 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 
 ## RC30.49
 - **Sân Saudi Pro League (giải 125, gốc là Eredivisie):** trong `Team.bin`, sân nhà của 18 CLB SPL đều là 100 (sân "eFootball" mặc định), và game lấy sân nhà từ đây cho giải này. Giờ mỗi CLB có sân thật cố định (Giuseppe Meazza, San Siro, Signal Iduna Park, Emirates, Camp Nou; không dùng Old Trafford), giống cách chia của bộ chọn sân. `dt870` và `kits_bundle.json` được pin lại theo bản mới.
+
+## RC30.50
+- Sửa lỗi RC30.49 "Legendary资源准备失败: source_version_mismatch dt870" khi mở trình sửa cầu thủ: bản sao `custom-resources/legends-v10/dt870` phải giống hệt `livedata/dt870` (như ở RC26 và mọi bản trước). Giờ cả ba bản `dt870` là cùng một file (đã có sân thật cho SPL).
