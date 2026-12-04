@@ -28,12 +28,12 @@ jobs:
           (cd payload && sha256sum -c --quiet ../rc30/delta.sha256)
           cp rc30/README-VI.md payload/README-RC30-VI.md
           du -sh payload
-          # build 2: build 1 + the new dipping trajectory (patched ball.o in livedata dt870)
-          mkdir payload_traj
-          cp -a payload/. payload_traj/
-          unzip -o -q rc30/trajectory/RC30-DELTA.zip -d payload_traj
-          (cd payload_traj && sha256sum -c --quiet ../rc30/trajectory/delta.sha256)
-          du -sh payload_traj
+          # build 2 (normal): same files, but the Single Player fix (team AI pull-back / native timer) is off
+          mkdir payload_normal
+          cp -a payload/. payload_normal/
+          unzip -o -q rc30/normal/RC30-DELTA.zip -d payload_normal
+          (cd payload_normal && sha256sum -c --quiet ../rc30/normal/delta.sha256)
+          du -sh payload_normal
       - uses: actions/upload-artifact@v4
         with:
           name: FULL8-RC30-SINGLEFIX
@@ -43,8 +43,8 @@ jobs:
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: FULL8-RC30-SINGLEFIX-TRAJECTORY
-          path: payload_traj/
+          name: FULL8-RC30
+          path: payload_normal/
           compression-level: 6
           if-no-files-found: error
           retention-days: 30

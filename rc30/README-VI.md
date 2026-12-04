@@ -458,3 +458,9 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   File game không lưu giới hạn cho từng thông số, nên khoảng chỉnh là khoảng an toàn: 0 → 3 lần giá trị gốc; thông số bật/tắt chỉ 0 hoặc 1.
   Nhập ngoài khoảng sẽ bị kéo về trong khoảng. Có thể tìm theo nghĩa (vd: "thủ môn", "pressing").
 - Edit player / Catalogue: vẫn tải ảnh thẻ lớn ngay (song song), nhưng không còn tự đổi sang ảnh nhỏ bỏ nền nữa. Launcher chỉ hỏi game xem thẻ có ảnh riêng bạn tự nhập hay không (rất nhanh, không đọc ảnh game, không xóa nền). Chỉ khi ảnh mạng lỗi mới lấy ảnh trong máy.
+
+## RC30.60
+- Bỏ bản quỹ đạo. Còn 2 bản:
+  - **FULL8-RC30** (bản thường): giao diện mới (icon bánh răng, Single Player không tự bật…), nhưng lối chơi Single Player giữ như cũ (không có bản sửa kéo cầu thủ về vị trí).
+  - **FULL8-RC30-SINGLEFIX**: như bản thường + bản sửa Single Player (cầu thủ bạn điều khiển không bị kéo về vị trí khi phòng ngự).
+- Saudi Pro League: Ivan Toney ghi bàn lại. Lỗi do RC30.54: chỉ nhận đúng 1 ID của Toney, trong khi đội Al Ahli trong game dùng ID khác của anh ấy nên tỉ lệ ghi bàn bị hạ gần 0. Giờ Toney/Quiñones được nhận theo tên và theo ID gốc, thẻ nào của họ cũng được tính.
