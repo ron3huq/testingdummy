@@ -526,3 +526,8 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 
 ## RC30.68 (bản nhẹ)
 - Sửa lỗi không đăng nhập được (CMD_LOGIN lỗi, "Live resource path is a link"): bỏ bước gộp file bằng liên kết của RC30.64–67; lúc mở app, các file đã bị đổi thành liên kết được tự chép lại thành file thật trước khi đăng nhập.
+
+## RC30.69 (chỉ còn bản SINGLEFIX)
+- 2 bản: SINGLEFIX-LITE (đã giảm dung lượng) và SINGLEFIX-FULL (RC30.61 đủ mặt).
+- Thêm thẻ Ronaldo 2027 106734785925546 vào My Team, nền Epic Maldini.
+- Thẻ base (Simakan, Angelo, Safonov) bị nền đen và thẻ mất viền (Ramos, Navas, Koman) được trả về nền gốc của chính thẻ đó.
