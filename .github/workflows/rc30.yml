@@ -26,6 +26,8 @@ jobs:
           unzip -o -q rc30/RC30-DELTA.zip -d payload
           unzip -o -q rc30/RC30-DELTA-2.zip -d payload
           (cd payload && sha256sum -c --quiet ../rc30/delta.sha256)
+          # RC30.63: RC26 face containers removed from the build (unused faces; only Ronaldo 2017/2027, Wukong, Yan Diomande kept)
+          (cd payload && xargs -a ../rc30/drop.txt rm -f --)
           cp rc30/README-VI.md payload/README-RC30-VI.md
           du -sh payload
           # build 2 (normal): same files, but the Single Player fix (team AI pull-back / native timer) is off
