@@ -438,3 +438,12 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Dipping (top spin), mọi khoảng cách, mọi lực: `topSpinRiseDecRate` 1 → 0.25 (bóng bay lên lâu hơn, đỉnh cao hơn xà), `topSpinDownDecRate` 10 → 40 (cắm xuống gắt). Knuckle, độ cong và mọi thứ khác giữ nguyên của game.
   - **Không thay `dt270` trong APK** (lần trước gây màn hình đen). File đã vá được thêm vào `livedata/dt870` của mod; game tải dt870 về thư mục Download và file trong đó được ưu tiên hơn file cùng đường dẫn trong APK (dt870 vốn đã ghi đè dữ liệu của dt200 theo cách này).
   - Kiểm tra trong Diagnostics: mục `rc30_ball` → `state` = `FILE_VALUES_LIVE` là game đang dùng quỹ đạo mới; `GAME_VALUES_ONLY` là game vẫn dùng giá trị gốc. Phần này chỉ đọc, không ghi gì vào bộ nhớ game.
+
+## RC30.57 - link-up chuẩn dữ liệu game + icon Single Player mới
+- **Link-up (Coaches):** vị trí Center Piece / Key Man giờ đọc thẳng từ dữ liệu CoachLink của game, không còn mẫu suy đoán hay tên lấy từ efhub.
+  - Cách giải mã: trong `libUE4.so` có 2 hàm dựng danh sách vị trí của link-up, mỗi hàm kiểm tra 13 cờ vị trí GK…CF (mỗi vị trí 1 bit riêng). Trong mỗi dòng CoachLink (8 byte), 26 cờ này nằm thấp hơn đúng 1 bit so với các hàm đó.
+  - Kiểm tra: cả 32 link-up đều ra vị trí khớp lối chơi; 5 link-up đã đối chiếu với màn hình game thật đều đúng (#3 LWF → RB, #4 AMF → LMF/RMF, #5 và #16 LMF/RMF → CF, #8 CMF → CF).
+  - Thẻ link-up theo kiểu efhub, tiếng Anh: "Link-Up N", lối chơi và ô vị trí của từng vai, kèm danh sách HLV khác dùng chung link-up đó.
+  - Edit: đổi lối chơi và bật/tắt từng vị trí (13 vị trí) cho Center Piece và Key Man. Vị trí gốc của game được gạch chân. "Default" trả về đúng dữ liệu gốc. Các bit khác của dòng giữ nguyên.
+  - Thay đổi áp cho mọi HLV có link-up đó. Bản lưu kiểu "mẫu vị trí" của RC30.55 vẫn đọc được.
+- **Icon Single Player:** bỏ viền trắng và ký tự ◉. Giờ là một vòng tròn trong suốt với chấm ở giữa; trạng thái chỉ thể hiện bằng màu chấm: xanh lá = bật, cam = đang chờ, trắng = tắt. Vị trí, kích thước và thao tác (chạm để bật/tắt, giữ để chọn cầu thủ) không đổi.
