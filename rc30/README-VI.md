@@ -523,3 +523,6 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 
 ## RC30.61 + thẻ sẵn (theo yêu cầu)
 - Bản này là RC30.61 nguyên gốc (đủ mặt như cũ, không có phần dọn dung lượng RC30.63–65), chỉ thêm: lần đầu mở app tự thêm các thẻ đã chọn vào My Team và đổi nền sang Epic Maldini.
+
+## RC30.68 (bản nhẹ)
+- Sửa lỗi không đăng nhập được (CMD_LOGIN lỗi, "Live resource path is a link"): bỏ bước gộp file bằng liên kết của RC30.64–67; lúc mở app, các file đã bị đổi thành liên kết được tự chép lại thành file thật trước khi đăng nhập.

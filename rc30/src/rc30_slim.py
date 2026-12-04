@@ -242,7 +242,6 @@ def _run():
         _gateway(drop)
         _library()
         _stale()
-        _link_dupes()
         _usage()
         _save()
         for _ in range(24):                  # up to ~2 h: Download copies go once the new list has been fetched
@@ -253,7 +252,6 @@ def _run():
                 break
             time.sleep(300)
         _stale()
-        _link_dupes()
         _usage()
         STATE['state'] = 'done'
     except Exception as e:
@@ -262,11 +260,42 @@ def _run():
     _save()
 
 
+def _unlink_repair():
+    """RC30.68: the login check refuses symlinked live files (RC30.64-67 linked identical copies).  Turn every symlink back into a
+    real file before login; a dangling link is removed so the gateway copies the file again."""
+    import shutil
+    for top in (ROOT / 'livedata', ROOT / 'custom-resources'):
+        if not top.is_dir():
+            continue
+        for dp, dn, fn in os.walk(top):
+            for f in fn:
+                p = Path(dp) / f
+                if not p.is_symlink():
+                    continue
+                try:
+                    tgt = p.resolve()
+                    if tgt.is_file():
+                        tmp = p.with_name(f + '.rc30fix')
+                        shutil.copyfile(str(tgt), str(tmp))
+                        os.replace(str(tmp), str(p))
+                    else:
+                        p.unlink()
+                except OSError:
+                    try:
+                        p.unlink()
+                    except OSError:
+                        pass
+
+
 def install():
     global _started
     if _started:
         return
     _started = True
+    try:
+        _unlink_repair()
+    except Exception:
+        pass
     threading.Thread(target=_run, name='rc30-slim', daemon=True).start()
 
 
