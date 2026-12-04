@@ -519,3 +519,4 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 
 ## RC30.66
 - Lần đầu mở app, các thẻ trong đội Al Nassr bạn liệt kê (cùng Ronaldo 2017/2027, Wukong, Spider-Man) tự đổi nền sang Epic (nền Italy 2000), chỉ làm 1 lần.
+- RC30.67: lần đầu mở app, các thẻ đó (trừ Ronaldo 2017 R2017 và Ronaldo 2027 bản 2) được thêm sẵn vào My Team (kho thẻ), giống bấm Add trong Player Catalogue. Nền Epic là nền Maldini (Italy 2000).
