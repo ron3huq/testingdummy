@@ -474,3 +474,25 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Tab đơn giản thêm nhóm: Di chuyển cầu thủ (gia tốc / phanh / xoay), Bóng (nảy / cong / cản gió / lăn), lực và xoáy cho từng loại đá phạt, phạt góc và phát bóng, và Rê bóng (thử nghiệm: bảng 1440 động tác xoay người).
 - Nhóm "Rê bóng (thử nghiệm)" sửa dữ liệu hoạt ảnh, nên chỉnh nhẹ (0.9–1.1) rồi thử.
 - Phần chưa sửa được bằng dữ liệu: logic ra quyết định của AI (chọn chuyền hay sút), độ khó, thể lực, trọng tài/phạm lỗi. Các phần này nằm trong code của engine, không nằm trong bảng thông số.
+
+## RC30.62 - bớt lag
+- **Chỉnh lối chơi** trước đây quét toàn bộ bộ nhớ game để tìm 19 bảng, lặp lại mỗi 45 giây tới 30 lần, kể cả khi bạn không chỉnh gì. Mỗi lượt quét tốn vài giây CPU, nên trong trận thỉnh thoảng bị khựng.
+  - Giờ chỉ quét những bảng thật sự cần áp. Mặc định chỉ còn 1 bảng (phòng ngự của đội).
+  - Mỗi lượt quét chỉ đi qua bộ nhớ 1 lần, thay vì 19 lần.
+  - Khi tìm thấy bảng thì ngừng quét. Sau khi một trận kết thúc, trận sau chỉ quét lại 1 lần.
+- **Single Player fix** dùng chung kết quả quét đó, không tự quét riêng nữa.
+- Panel đơn giản luôn hiện giá trị gốc lấy từ file game, không cần đá 1 trận trước.
+
+## Giảm dung lượng máy (làm 1 lần, không cần bản mới)
+Khoảng 10GB trên máy gồm:
+
+| Phần | Dung lượng | Xử lý |
+|---|---|---|
+| File `.apk` đã tải về (V19.1 đã áp RC30 + resource V9) | ~5,5GB | Xóa sau khi cài xong (giữ 1 bản trên máy tính/USB nếu cần cài lại) |
+| App resource V9 đã cài | ~3GB | Gỡ app này **sau khi** đã vào game thành công 1 lần |
+| Tài nguyên game đã chép ra (áo, mặt, thẻ, sân) | ~3GB | Cần giữ |
+| Game chính + dữ liệu mod | ~4GB | Cần giữ |
+
+- App resource chỉ dùng lần đầu: game chép tài nguyên ra rồi lưu "biên nhận cài đặt". Từ lần sau, game kiểm tra biên nhận và vào thẳng, không mở app resource nữa. Cài đè bản RC30 mới cũng không cần nó, vì game dùng lại file đã có.
+- Chỉ cần cài lại app resource nếu bạn gỡ hẳn game, hoặc xóa dữ liệu game.
+- Các gói áo, mặt, ảnh thẻ, sân đều được My League dùng, nên không xóa được mà game vẫn chạy ổn.
