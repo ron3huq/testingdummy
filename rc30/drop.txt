@@ -1,6 +1,3 @@
-assets/gateway-release/livedata/pc9305_mobile_and.pak
-assets/gateway-release/livedata/pc9305_mobile_and.utoc
-assets/gateway-release/livedata/pc9305_mobile_and.ucas
 assets/gateway-release/livedata/pc9307_mobile_and.pak
 assets/gateway-release/livedata/pc9307_mobile_and.utoc
 assets/gateway-release/livedata/pc9307_mobile_and.ucas
@@ -10,9 +7,6 @@ assets/gateway-release/livedata/pc9313_mobile_and.ucas
 assets/gateway-release/livedata/pc9316_mobile_and.pak
 assets/gateway-release/livedata/pc9316_mobile_and.utoc
 assets/gateway-release/livedata/pc9316_mobile_and.ucas
-assets/gateway-release/livedata/pc9317_mobile_and.pak
-assets/gateway-release/livedata/pc9317_mobile_and.utoc
-assets/gateway-release/livedata/pc9317_mobile_and.ucas
 assets/gateway-release/livedata/pc9320_mobile_and.pak
 assets/gateway-release/livedata/pc9320_mobile_and.utoc
 assets/gateway-release/livedata/pc9320_mobile_and.ucas

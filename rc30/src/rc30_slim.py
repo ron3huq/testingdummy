@@ -7,6 +7,9 @@
    (assetpacks/<pad>/<appVersion>/..., Download/...); the 'ready' check only reads the install receipt.  A library file is deleted
    when its active copy exists with the same size and is a different file (not a hard link).  If the app is ever re-prepared, the
    installer copies the active file back into the library by itself (PersistentResources.existing()).
+3. Live data stored twice (gateway copy served to the game + the game's downloaded copy in Download/): when both are byte-identical
+   (same size and sha256), the gateway copy becomes a symlink to the game's copy.  Files the in-app tools rewrite (dt870, kits,
+   photos, GLB faces) are never linked.  If the gateway ever rewrites a file, it simply becomes a normal file again.
 Runs in a background thread after start-up, never during a resource install; results in work/rc30_slim.json.
 """
 import json, os, threading, time
@@ -16,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                       # .../files/embedded-gateway
 FILES = ROOT.parent                          # .../files
 REPORT = ROOT / 'work' / 'rc30_slim.json'
-STATE = {'state': 'idle', 'freed': 0, 'gateway': 0, 'download': 0, 'library': 0, 'pending_download': 0, 'error': None}
+STATE = {'state': 'idle', 'freed': 0, 'gateway': 0, 'download': 0, 'library': 0, 'linked': 0, 'pending_download': 0, 'error': None}
 _started = False
 
 
@@ -74,6 +77,54 @@ def _download(drop):
                 else:
                     STATE['download'] += _rm(Path(dp) / f)
     return pending
+
+
+NO_LINK = ('dt87', 'pc9311', 'pc9303', 'pc9300', 'pc95', 'pc9457')
+
+
+def _sha(p):
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.digest()
+
+
+def _link_dupes():
+    base = FILES / 'Download'
+    if not base.is_dir():
+        return
+    index = {}
+    for dp, dn, fn in os.walk(base):
+        for f in fn:
+            q = Path(dp) / f
+            if not q.is_symlink():
+                index.setdefault(f, []).append(q)
+    for top in (ROOT / 'livedata', ROOT / 'custom-resources'):
+        if not top.is_dir():
+            continue
+        for dp, dn, fn in os.walk(top):
+            for f in fn:
+                p = Path(dp) / f
+                if f.startswith(NO_LINK) or p.is_symlink() or f not in index:
+                    continue
+                try:
+                    size = p.stat().st_size
+                    if size < (1 << 20):
+                        continue
+                    for q in index[f]:
+                        if q.stat().st_size == size and _sha(q) == _sha(p):
+                            tmp = p.with_name(f + '.rc30lnk')
+                            if tmp.is_symlink() or tmp.exists():
+                                tmp.unlink()
+                            os.symlink(str(q), str(tmp))
+                            os.replace(str(tmp), str(p))
+                            STATE['linked'] += size
+                            STATE['freed'] += size
+                            break
+                except OSError:
+                    continue
 
 
 def _installing():
@@ -135,6 +186,7 @@ def _run():
         STATE['state'] = 'running'
         _gateway(drop)
         _library()
+        _link_dupes()
         for _ in range(24):                  # up to ~2 h: Download copies go once the new list has been fetched
             pending = _download(drop)
             STATE['pending_download'] = max(pending, 0)
@@ -142,6 +194,7 @@ def _run():
             if pending == 0:
                 break
             time.sleep(300)
+        _link_dupes()
         STATE['state'] = 'done'
     except Exception as e:
         STATE['state'] = 'error'

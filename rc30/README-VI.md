@@ -494,18 +494,19 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 | Thư viện resource (bản tạm khi cài lần đầu) | 3,0GB | 0 |
 | Resource đang dùng (áo, mặt, thẻ, sân) | 3,0GB | 3,0GB |
 | Python, cache | ~0,8GB | ~0,8GB |
-| **Tổng** | **13,9GB** | **~8,3GB** |
+| **Tổng** | **13,9GB** | **~7,9GB** (RC30.64) |
 
 - **Mặt tự làm:** chỉ giữ Ronaldo 2017, Ronaldo 2027, Wukong và Yan Diomande. Mỗi bản bớt 903MB (414 file). Trên máy có 3 bản (APK, bản chép gateway, bản game tải), nên tổng bớt khoảng 2,7GB.
   - Ronaldo 2017 vẫn còn (thẻ Honda và thẻ R2017), cùng Ronaldo 2027 với đủ 6 màu da.
   - Bỏ các mặt cũ không thẻ nào dùng nữa: R9B, R9C, RG27, RG28, RV08, RV8B–F. Riêng phần này là khoảng 570MB.
-  - Bỏ mặt Ronaldo 2007, Ronaldo Juve 2020, Ronaldo 05/06/20/21 (GLB) và các mặt Hulk, Spider-Man, Naruto, Orc, Messi Joker, ...
-  - Những thẻ đó giờ dùng mặt gốc của game, giống lần bỏ mặt Ronaldo JR trước đây.
+  - Bỏ các mặt tự làm Ronaldo 2007, Ronaldo Juve 2020, Ronaldo 05/06/20/21 (GLB), Hulk, Naruto, Orc, Messi Joker, ... Mặt gốc của game không bị xóa: các thẻ đó (vd. thẻ Ronaldo) quay về mặt Ronaldo có sẵn trong game.
+  - **RC30.64:** giữ lại Spider-Man (gói pc9305 và pc9317).
   - Một số mặt khác nằm chung gói với 4 mặt được giữ (gói pc9298, pc9310, pc9314, pc9315), nên vẫn còn. Tách các gói này ra rất dễ hỏng mặt nên tôi không động vào.
 - **Tự dọn trên máy:** khoảng 40 giây sau khi mở app, `rc30_slim` chạy nền.
   - Xóa bản chép cũ của các mặt đã bỏ trong thư mục gateway.
   - Xóa bản game đã tải của các mặt đó, nhưng chỉ sau khi game đã đăng nhập với danh sách mới. Nên dung lượng giảm hẳn từ lần mở game thứ 2.
   - Xóa thư viện resource (~3GB). Đây chỉ là bản tạm từ lần cài đầu; game đọc bản đang dùng, không đọc thư viện. Nếu sau này cần cài lại resource, app tự chép lại từ bản đang dùng.
+  - **RC30.64:** livedata có 2 bản giống hệt nhau (bản gateway và bản game tải về). Khi 2 bản trùng từng byte (so sha256), bản gateway được thay bằng liên kết tới bản của game. Tiết kiệm thêm khoảng 0,5GB. Các file mà công cụ trong app ghi lại (dt870, áo, ảnh, face GLB) không bị đụng tới.
   - Không chạy khi đang cài resource. Không đụng file nào game đang dùng.
   - Kết quả ghi trong `embedded-gateway/work/rc30_slim.json`.
 - Vẫn giữ bản bớt lag của RC30.62.
