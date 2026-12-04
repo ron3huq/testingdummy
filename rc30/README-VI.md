@@ -516,3 +516,6 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 ## RC30.65
 - Dọn thêm file thừa của các bản RC cũ: các gói không còn trong bản hiện tại, cả bản chép gateway lẫn bản game đã tải. Chỉ xóa file mà game không còn liệt kê và gateway không còn phục vụ.
 - Ghi bảng dung lượng từng thư mục của app vào `embedded-gateway/work/rc30_slim.json` (mục `usage_mb`), để biết chính xác trên máy bạn phần nào đang nặng.
+
+## RC30.66
+- Lần đầu mở app, các thẻ trong đội Al Nassr bạn liệt kê (cùng Ronaldo 2017/2027, Wukong, Spider-Man) tự đổi nền sang Epic (nền Italy 2000), chỉ làm 1 lần.
