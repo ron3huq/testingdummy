@@ -512,3 +512,7 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Vẫn giữ bản bớt lag của RC30.62.
 - **Cho mượt hơn:** trong game vào **Cài đặt đồ họa** và chọn **60 FPS**. 90/120 FPS làm máy nóng và tụt khung hình khi máy đã nóng.
 - App resource V9 là app riêng, không tính vào 13,92GB. Có thể gỡ sau khi đã vào game thành công 1 lần.
+
+## RC30.65
+- Dọn thêm file thừa của các bản RC cũ: các gói không còn trong bản hiện tại, cả bản chép gateway lẫn bản game đã tải. Chỉ xóa file mà game không còn liệt kê và gateway không còn phục vụ.
+- Ghi bảng dung lượng từng thư mục của app vào `embedded-gateway/work/rc30_slim.json` (mục `usage_mb`), để biết chính xác trên máy bạn phần nào đang nặng.

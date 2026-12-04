@@ -127,6 +127,61 @@ def _link_dupes():
                     continue
 
 
+import re
+_CONT = re.compile(r'^pc\d+_mobile_and\.(pak|utoc|ucas)$')
+
+
+def _stale():
+    """Leftovers of older RC builds: containers no longer shipped (gateway copy not in release-manifest) and game downloads that
+    are neither in the game's current list nor served by the gateway any more."""
+    live = ROOT / 'livedata'
+    try:
+        shipped = {r['path'].split('/', 1)[1] for r in json.loads((ROOT / 'release-manifest.json').read_text())['files']
+                   if r['path'].startswith('livedata/')}
+    except Exception:
+        return
+    if len(shipped) < 50:
+        return
+    if live.is_dir():
+        for p in live.iterdir():
+            f = p.name
+            if _CONT.match(f) and f not in shipped and not f.startswith(NO_LINK) and p.is_file() and not p.is_symlink():
+                STATE['stale'] = STATE.get('stale', 0) + _rm(p)
+    listed = _cached_names()
+    base = FILES / 'Download'
+    if listed is None or not base.is_dir():
+        return
+    for dp, dn, fn in os.walk(base):
+        for f in fn:
+            if _CONT.match(f) and f.split('_', 1)[0] not in listed and not (live / f).exists():
+                STATE['stale'] = STATE.get('stale', 0) + _rm(Path(dp) / f)
+
+
+def _usage():
+    """Where the app's storage goes (top folders), so the next build can target the biggest parts."""
+    out = {}
+    for top in [FILES, ROOT, FILES / 'Download'] + ([FILES / 'assetpacks'] if (FILES / 'assetpacks').is_dir() else []):
+        try:
+            for c in top.iterdir():
+                n = 0
+                if c.is_symlink():
+                    continue
+                if c.is_file():
+                    n = c.stat().st_size
+                else:
+                    for dp, dn, fn in os.walk(c):
+                        for f in fn:
+                            try:
+                                st = os.lstat(os.path.join(dp, f))
+                                n += st.st_size
+                            except OSError:
+                                pass
+                out[str(c.relative_to(FILES.parent))] = round(n / 1e6, 1)
+        except OSError:
+            pass
+    STATE['usage_mb'] = dict(sorted(out.items(), key=lambda x: -x[1])[:40])
+
+
 def _installing():
     rb = FILES / '.resource-bootstrap'
     return (rb / 'installed-v2.part').exists() or (rb / 'ready.part').exists()
@@ -186,7 +241,10 @@ def _run():
         STATE['state'] = 'running'
         _gateway(drop)
         _library()
+        _stale()
         _link_dupes()
+        _usage()
+        _save()
         for _ in range(24):                  # up to ~2 h: Download copies go once the new list has been fetched
             pending = _download(drop)
             STATE['pending_download'] = max(pending, 0)
@@ -194,7 +252,9 @@ def _run():
             if pending == 0:
                 break
             time.sleep(300)
+        _stale()
         _link_dupes()
+        _usage()
         STATE['state'] = 'done'
     except Exception as e:
         STATE['state'] = 'error'
