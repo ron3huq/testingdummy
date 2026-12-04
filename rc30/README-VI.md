@@ -447,3 +447,6 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - Edit: đổi lối chơi và bật/tắt từng vị trí (13 vị trí) cho Center Piece và Key Man. Vị trí gốc của game được gạch chân. "Default" trả về đúng dữ liệu gốc. Các bit khác của dòng giữ nguyên.
   - Thay đổi áp cho mọi HLV có link-up đó. Bản lưu kiểu "mẫu vị trí" của RC30.55 vẫn đọc được.
 - **Icon Single Player:** bỏ viền trắng và ký tự ◉. Giờ là một vòng tròn trong suốt với chấm ở giữa; trạng thái chỉ thể hiện bằng màu chấm: xanh lá = bật, cam = đang chờ, trắng = tắt. Vị trí, kích thước và thao tác (chạm để bật/tắt, giữ để chọn cầu thủ) không đổi.
+
+## RC30.58
+- Icon Single Player: nền vòng tròn trong suốt hoàn toàn (không còn thấy), chỉ còn chấm màu: xanh lá = bật, cam = đang chờ, trắng = tắt. Vùng chạm giữ nguyên kích thước.
