@@ -464,3 +464,13 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
   - **FULL8-RC30** (bản thường): giao diện mới (icon bánh răng, Single Player không tự bật…), nhưng lối chơi Single Player giữ như cũ (không có bản sửa kéo cầu thủ về vị trí).
   - **FULL8-RC30-SINGLEFIX**: như bản thường + bản sửa Single Player (cầu thủ bạn điều khiển không bị kéo về vị trí khi phòng ngự).
 - Saudi Pro League: Ivan Toney ghi bàn lại. Lỗi do RC30.54: chỉ nhận đúng 1 ID của Toney, trong khi đội Al Ahli trong game dùng ID khác của anh ấy nên tỉ lệ ghi bàn bị hạ gần 0. Giờ Toney/Quiñones được nhận theo tên và theo ID gốc, thẻ nào của họ cũng được tính.
+
+## RC30.61 - giải mã thêm bảng gameplay
+Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 10). Bảng nào cũng hiện giá trị gốc đọc từ file game, nên không cần đá 1 trận trước mới thấy.
+- **Vật lý bóng** (186): độ nảy, ma sát lăn, xoáy, Magnus (bóng cong), lực cản không khí, bóng không xoáy (knuckle), tốc độ bóng chung. Nhiều mục có 6 mức theo điều kiện mặt sân.
+- **Di chuyển cầu thủ** (220): gia tốc, phanh, tốc độ xoay người, gia tốc khi đổi hướng 60/120/180° cho 14 kiểu di chuyển + trọng số chọn hoạt ảnh.
+- **Động tác kỹ thuật** (3): bật bảng động tác, tần suất, vùng kích hoạt.
+- **Đá phạt / phạt góc / phát bóng** (6 + 118): khoảng cách gần/trung/xa, lực, xoáy lên/ngược/ngang theo từng loại.
+- Tab đơn giản thêm nhóm: Di chuyển cầu thủ (gia tốc / phanh / xoay), Bóng (nảy / cong / cản gió / lăn), lực và xoáy cho từng loại đá phạt, phạt góc và phát bóng, và Rê bóng (thử nghiệm: bảng 1440 động tác xoay người).
+- Nhóm "Rê bóng (thử nghiệm)" sửa dữ liệu hoạt ảnh, nên chỉnh nhẹ (0.9–1.1) rồi thử.
+- Phần chưa sửa được bằng dữ liệu: logic ra quyết định của AI (chọn chuyền hay sút), độ khó, thể lực, trọng tài/phạm lỗi. Các phần này nằm trong code của engine, không nằm trong bảng thông số.
