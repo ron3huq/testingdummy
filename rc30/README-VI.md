@@ -457,4 +457,4 @@ Có 2 bản: **FULL8-RC30** (không quỹ đạo) và **FULL8-RC30-KNUCKLE** (b�
 - Chỉnh lối chơi → "Tất cả thông số": mỗi thông số có 1 dòng giải thích tiếng Việt, giá trị gốc, kiểu dữ liệu và khoảng chỉnh.
   File game không lưu giới hạn cho từng thông số, nên khoảng chỉnh là khoảng an toàn: 0 → 3 lần giá trị gốc; thông số bật/tắt chỉ 0 hoặc 1.
   Nhập ngoài khoảng sẽ bị kéo về trong khoảng. Có thể tìm theo nghĩa (vd: "thủ môn", "pressing").
-- Edit player / Catalogue: bỏ bước tải ảnh thẻ lớn trước. Ảnh hiện một lần, lấy thẳng ảnh cuối cùng; chỉ tải ảnh thẻ trên mạng khi game không có ảnh.
+- Edit player / Catalogue: vẫn tải ảnh thẻ lớn ngay (song song), nhưng không còn tự đổi sang ảnh nhỏ bỏ nền nữa. Launcher chỉ hỏi game xem thẻ có ảnh riêng bạn tự nhập hay không (rất nhanh, không đọc ảnh game, không xóa nền). Chỉ khi ảnh mạng lỗi mới lấy ảnh trong máy.
