@@ -555,3 +555,27 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - GLB face:
   - Tìm cầu thủ theo tên, gồm cả cầu thủ My League.
   - Hiển thị số ô còn trống: tối đa 5 cầu thủ, vì 3 ô dành cho mặt có sẵn.
+
+## RC30.71 – soát lại toàn bộ "Chỉnh lối chơi"
+- Nguồn dữ liệu đã kiểm trong libUE4.so. Game chỉ nạp các bảng lối chơi từ 3 file trong dt270:
+  - `constant_team.bin`: basePosition, tức chiến thuật AI và vị trí, kể cả thủ môn.
+  - `constant_player.bin`: sút, chuyền sệt/bổng, chọc khe, tạt, nhận bóng, khống chế, di chuyển, feint/xoay người.
+  - `constant_match.bin`: bóng, chấm điểm, đá phạt và phạt góc.
+  - Launcher đã có đủ các bảng này. Không có bảng riêng cho độ chính xác sút hay phản xạ thủ môn; những thứ đó do chỉ số cầu thủ quyết định.
+- Bỏ nhóm "Tần suất AI". Bảng này thực chất là `userPlayTendencyTest.json`: trọng số game dùng để thống kê thói quen của người chơi cho phần phân tích MyClub, không phải tần suất hành động của AI. Chỉnh nó gần như không đổi gì trong trận. Bảng vẫn xem được trong "Tất cả thông số", đã ghi đúng nghĩa.
+- Sửa các nhóm trước đây nhân nhầm trường:
+  - Tốc độ tạt: trước nhân phần cộng thêm, có giá trị âm và giá trị 0. Nay dùng tốc độ tối đa của quả tạt (`centeringMaxSpeedHigh/Low`).
+  - Độ bổng chuyền dài: trước nhân cả khoảng cách áp dụng. Nay chỉ nhân độ cao.
+  - Vẩy qua thủ môn: chỉ nhân độ cao.
+  - Sút lốp: chỉ góc và tốc độ.
+  - Độ bốc cú sút: bỏ hệ số nội suy.
+  - Chọc khe: thêm tốc độ khi chuyền chỉnh tay.
+- Thêm mục:
+  - Độ dài đội hình (khoảng cách hàng thủ ↔ hàng công).
+  - Bọc lót khoảng trống.
+  - Thủ môn đứng cao (quét).
+  - Giữ tốc khi đổi hướng (gia tốc khi ngoặt 60°/120°/180°, ảnh hưởng rê bóng).
+  - Điểm rơi chọc khe.
+- Các trường số nguyên dương (mức hàng thủ, co cụm, mức tấn công) không còn bị nhân xuống 0.
+- "Áp sát" và "Bám người" ghi rõ: mặc định của bản mod là ×1.6 và ×1.5 (game gốc ×1.0).
+- Bảng TurnData (thống kê hoạt ảnh xoay người) và animeAging* (bảng thử nghiệm của nhà phát triển) không đưa vào vì không phải thông số lối chơi.
