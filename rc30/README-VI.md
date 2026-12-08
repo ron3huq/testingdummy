@@ -579,3 +579,16 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Các trường số nguyên dương (mức hàng thủ, co cụm, mức tấn công) không còn bị nhân xuống 0.
 - "Áp sát" và "Bám người" ghi rõ: mặc định của bản mod là ×1.6 và ×1.5 (game gốc ×1.0).
 - Bảng TurnData (thống kê hoạt ảnh xoay người) và animeAging* (bảng thử nghiệm của nhà phát triển) không đưa vào vì không phải thông số lối chơi.
+- **Dipping / knuckle (đã kiểm lại offset):**
+  - Thứ tự đúng trong `ball.o` là stopSpeed 0.175, topSpinChangeSpeed 10, topSpinDownDecRate 1, topSpinRiseDecRate 1.
+  - Bản "quỹ đạo dipping" cũ (`rc30_ball`, đã tắt từ lâu) ghi lệch 1 ô, nên trước đây dipping không ra đúng ý.
+  - Nay tách 7 thanh riêng:
+    - Dipping: bốc lên cao, cắm xuống gắt.
+    - Knuckle: độ lắc, bốc lên cao, cắm xuống gắt, tốc độ bắt đầu lắc, tốc độ ngừng lắc.
+  - Thanh "cắm xuống gắt": kéo lên là cắm gắt hơn (launcher tự nghịch đảo hệ số).
+- **Skill:**
+  - Thêm "Skill Chuyền bổng thấp (Low Lofted Pass)": độ cao bóng của cầu thủ có skill này.
+  - Ép mọi quả tạt bay thấp / cho phép skill tạt thấp: bật tắt trong "Tất cả thông số" → Tạt bóng.
+  - Sút lốp (Chip Shot Control) và vẩy qua thủ môn là 2 mục riêng.
+  - Sửa chú thích: "loop" là sút lốp, không phải sút vòng cung.
+  - Các skill rê (Double Touch, Marseille, Sole Control…) là hoạt ảnh và chỉ số cầu thủ, không có thông số trong file. Chỉnh được gần nhất: tần suất động tác kỹ thuật, giữ tốc khi đổi hướng, khoảng nghỉ giữa các lần chạm, đẩy bóng khi bứt tốc.
