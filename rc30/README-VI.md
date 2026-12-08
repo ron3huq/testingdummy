@@ -531,3 +531,27 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - 2 bản: SINGLEFIX-LITE (đã giảm dung lượng) và SINGLEFIX-FULL (RC30.61 đủ mặt).
 - Thêm thẻ Ronaldo 2027 106734785925546 vào My Team, nền Epic Maldini.
 - Thẻ base (Simakan, Angelo, Safonov) bị nền đen và thẻ mất viền (Ramos, Navas, Koman) được trả về nền gốc của chính thẻ đó.
+
+## RC30.70 (chỉ bản SINGLEFIX-LITE)
+- FPS 90/120 trở lại: module fps120 được khởi động lại đúng cách và chờ engine tối đa 12 giờ; nếu lần đầu hết giờ thì tự chạy lại.
+- Ô "Đội bóng" ở trang chủ gộp Team Tactic, HLV và Transfer, có 4 tab:
+  - Chiến thuật: lối chơi, độ gắn kết, phong độ, sức mạnh.
+  - HLV: đổi HLV của đội và sửa chỉ số HLV.
+  - Cầu thủ: playstyle chính/phụ (thủ môn: kiểu thủ môn) và phong độ cho từng người hoặc hàng loạt.
+  - Bàn thắng: tỉ lệ ghi bàn/kiến tạo.
+- Transfer gốc (đội hình, chuyển nhượng, áo) giữ nguyên, mở bằng nút trong "Đội bóng".
+- Playstyle cầu thủ lưu trong Transfer (vị trí 61/62 của bảng chỉ số) nên áp được cho cả đội My League.
+- Chỉnh lối chơi:
+  - Mô tả mỗi mục theo dạng "Tăng → … · Giảm → …".
+  - Ma sát lăn sửa lỗi cũ: trước đây nhân thẳng hệ số ~0.99, có thể vượt 1 và làm bóng tự tăng tốc. Nay nhân phần mất tốc và luôn giữ < 1. Tăng = bóng dừng sớm.
+  - Độ nảy tối đa ×1.35.
+  - Thêm Dipping (topSpin*DecRate), Knuckle (nonSpinRate, tốc độ bắt đầu lắc nonSpinMin), bóng xoáy ngược nổi, tần suất động tác kỹ thuật khi rê (Feint.rate) và đẩy bóng khi bứt tốc.
+  - Bỏ 2 mục TurnData thử nghiệm (không rõ tác dụng).
+  - "Tất cả thông số" dùng thanh trượt (bật/tắt dùng nút), phân trang 40 mục, ẩn trường debug.
+  - Vật lý bóng nằm trong bảng ball của constant_match.bin (dt270_mobile_all.cpk). libUE4.so chép bảng này vào đối tượng bóng khi vào trận, và launcher ghi trực tiếp vào bộ nhớ đó.
+- Sao lưu toàn bộ:
+  - Saves → Export giờ tạo file .efsave chứa cả save gốc lẫn mọi chỉnh sửa launcher: chiến thuật, lối chơi, Transfer/My League, ảnh, kit, mặt GLB, thẻ và CSDL My League.
+  - Sau khi cài lại game: Saves → Import file đó là khôi phục hết. File .efsave cũ vẫn nhập được như trước.
+- GLB face:
+  - Tìm cầu thủ theo tên, gồm cả cầu thủ My League.
+  - Hiển thị số ô còn trống: tối đa 5 cầu thủ, vì 3 ô dành cho mặt có sẵn.

@@ -18,36 +18,21 @@ jobs:
         run: |
           curl --fail --location --retry 5 -o RC26.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC26-TRANSFER-RESTORE.zip
           echo "9873772a203064b1043f6973153d41e0bc147d74bb1f1e5e893a18bef120245f  RC26.zip" | sha256sum -c
-      - name: Build RC30 SINGLEFIX (light + full)
+      - name: Build RC30 SINGLEFIX (light)
         run: |
-          mkdir base
-          unzip -q RC26.zip 'assets/*' classes5.dex -d base
+          mkdir payload
+          unzip -q RC26.zip 'assets/*' classes5.dex -d payload
           rm RC26.zip
-          # full: RC30.61 SINGLEFIX + squad cards / Epic background (all faces, no storage cleanup)
-          cp -a base payload_full
-          unzip -o -q rc30/full61/RC30-DELTA.zip -d payload_full
-          unzip -o -q rc30/RC30-DELTA-2.zip -d payload_full
-          (cd payload_full && sha256sum -c --quiet ../rc30/full61/delta.sha256)
-          cp rc30/README-VI.md payload_full/README-RC30-VI.md
-          # light: current build, unused faces removed, storage cleanup
-          mv base payload
           unzip -o -q rc30/RC30-DELTA.zip -d payload
           unzip -o -q rc30/RC30-DELTA-2.zip -d payload
           (cd payload && sha256sum -c --quiet ../rc30/delta.sha256)
           (cd payload && xargs -a ../rc30/drop.txt rm -f --)
           cp rc30/README-VI.md payload/README-RC30-VI.md
-          du -sh payload payload_full
+          du -sh payload
       - uses: actions/upload-artifact@v4
         with:
           name: FULL8-RC30-SINGLEFIX-LITE
           path: payload/
-          compression-level: 6
-          if-no-files-found: error
-          retention-days: 30
-      - uses: actions/upload-artifact@v4
-        with:
-          name: FULL8-RC30-SINGLEFIX-FULL
-          path: payload_full/
           compression-level: 6
           if-no-files-found: error
           retention-days: 30
