@@ -700,3 +700,23 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Đã tìm ra hàm chọn động tác feint của game và nhánh chặn một loại lệnh feint theo chế độ điều khiển, nhưng chưa chứng minh được sửa byte nào cho kết quả đúng mà không ảnh hưởng chỗ khác, và không thể thử trên máy thật ở đây. Vì yêu cầu "không lỗi game", bản này **không** thêm công tắc đoán mò vào Match Settings.
 
 **Đã kiểm tra lại**: build + verify; mô phỏng mùa (UCL, Y17) cho mức %; Add new player (thư viện V32, chép chỉ số, thẻ đã có, thẻ đã sở hữu, cầu thủ không có, xoá); chọn nhiều + thêm vào storage → thẻ biến mất; Goals, Blitz, Kits, Teams không lỗi JS; gateway khởi động sạch.
+
+## RC30.76
+
+**Gameplay tuning → Player physics** (mục thứ 7 trong Gameplay tuning)
+- 4 tab: **Quick**, **Acceleration** (gia tốc, độ "giật" khi khởi động), **Braking** (lực phanh, xoay khi phanh, phanh từ tốc độ cao, phanh ở tốc độ thấp), **Turning** (tốc độ xoay người, giữ tốc khi cắt 60° / quay 120° / quay đầu 180°). Mỗi mục có 14 kiểu di chuyển, chỉnh cả nhóm hoặc từng kiểu.
+- Thêm mới: **Dribbling → Under pressure** (khống chế vội khi bị ép, tự che bóng: vùng nguy hiểm và thời gian đoán trước); **Attacking → Receiving** (chỉnh vị trí đón bóng, né cho bóng chạy, lùi về nhận); **Ball physics → Spin** (khoảng tốc độ sinh xoáy khi nảy, ma sát lúc chạm đất, độ lăn sau nảy).
+- Đã rà toàn bộ 19 bảng dữ liệu trận đấu của game. Phần còn lại không đưa ra là thông số debug/test, trọng số chọn animation (sửa dễ làm cầu thủ chuyển động lỗi) hoặc bảng của chế độ khác.
+
+**Phạm lỗi / trọng tài (nghiên cứu)**
+- Game không có bảng dữ liệu nào cho trọng tài (độ khắt khe, thẻ vàng/đỏ, phạt). Việc thổi phạt và rút thẻ nằm trong code của game; các bảng "foul" chỉ chọn đoạn phim cắt cảnh.
+- Phần có dữ liệu thì đã chỉnh được: AI áp sát, kèm người, đội hình phòng ngự (Gameplay tuning → Defending).
+- Chưa sửa code trọng tài vì chưa xác định chắc chắn được chỗ sửa, và sửa sai có thể làm hỏng trận đấu.
+
+**Blitz Curler**: đã áp dụng cho mọi cầu thủ, gồm cả thẻ của bạn (từ RC30.75). Bật/tắt ở nút **Blitz Curler** trong Teams, đổi xong khởi động lại game.
+
+**Scissors Feint ở Smart assist**: vẫn chưa có công tắc.
+- Hàm chọn feint có nhánh chặn một loại lệnh theo "chế độ". Dò tiếp thì "chế độ" này là trạng thái trận đấu (dùng ở nhiều chỗ khác), không phải kiểu điều khiển Smart.
+- Khả năng cao là Smart assist không hề tạo lệnh Scissors từ phím, nên sửa nhánh này cũng không có tác dụng mà còn có thể gây lỗi. Vì vậy không thêm vào Match Settings.
+
+**Đã kiểm tra lại**: build + verify; trang Gameplay tuning đủ 10 mục, mở từng tab Player physics / Under pressure, sửa số + Save, không lỗi JS.
