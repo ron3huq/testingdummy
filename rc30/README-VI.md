@@ -592,3 +592,10 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
   - Sút lốp (Chip Shot Control) và vẩy qua thủ môn là 2 mục riêng.
   - Sửa chú thích: "loop" là sút lốp, không phải sút vòng cung.
   - Các skill rê (Double Touch, Marseille, Sole Control…) là hoạt ảnh và chỉ số cầu thủ, không có thông số trong file. Chỉnh được gần nhất: tần suất động tác kỹ thuật, giữ tốc khi đổi hướng, khoảng nghỉ giữa các lần chạm, đẩy bóng khi bứt tốc.
+
+## RC30.72a – sửa lỗi không vào được game
+- Nguyên nhân: playstyle cầu thủ (ô 61/62, thêm ở RC30.70) bị thư viện native của My League từ chối. Lần cài móc đầu tiên vì vậy dừng giữa chừng, và lần thử lại báo "V19 appearance hook ownership changed", làm đăng nhập bị chặn.
+- Cách sửa:
+  - Playstyle giờ chỉ áp qua dữ liệu cầu thủ mà gateway gửi cho game, không đi qua bộ chỉnh native nữa.
+  - Lần thử cài lại nhận ra móc do chính mod đã cài, không báo nhầm là móc lạ.
+- Playstyle bạn đã chỉnh trước đó vẫn được giữ.
