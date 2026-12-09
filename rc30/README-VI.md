@@ -720,3 +720,25 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Khả năng cao là Smart assist không hề tạo lệnh Scissors từ phím, nên sửa nhánh này cũng không có tác dụng mà còn có thể gây lỗi. Vì vậy không thêm vào Match Settings.
 
 **Đã kiểm tra lại**: build + verify; trang Gameplay tuning đủ 10 mục, mở từng tab Player physics / Under pressure, sửa số + Save, không lỗi JS.
+
+## RC30.77
+
+**Player Editor**: mặc định sắp **Newest added first**, thẻ vừa thêm lên đầu. Vẫn chọn được Sort by name / Overall / Level.
+
+**Match Settings** (Home → Match Settings) có thêm 2 mục, bấm **Lưu và áp dụng**:
+- **Blitz Curler (all players)**: ON/OFF, mặc định ON. Đã chuyển từ Teams sang đây, nút ở Teams đã bỏ. Đổi xong khởi động lại game.
+- **Player contact**: chỉnh độ "lì" khi tì đè, va vai.
+  - Mức: Game (stock) / Softer (-8) / Stronger (+6) / Very strong (+12).
+  - Cộng / trừ vào **Physical Contact** và **Balance** của mọi cầu thủ không phải thủ môn, trong giới hạn 40–99. Cầu thủ khỏe hơn vẫn khỏe hơn.
+  - Game tự tính kết quả va chạm (thắng tì đè, đứng vững hay ngã) từ 2 chỉ số này, nên chỉnh vậy là an toàn.
+  - Chỉ áp vào bản thẻ đưa vào trận. Chỉ số trong Player Editor và save không đổi; chọn Game (stock) là về như cũ. Có hiệu lực từ trận sau.
+  - Áp cho các đội game lấy qua mod: đội của bạn và các đội My League.
+
+**Va chạm (nghiên cứu thêm)**: cách game xử lý va chạm (tì đè, vấp ngã, va thủ môn, chấn thương) đều nằm trong code, không có bảng số. Hai chỉ số Physical Contact và Balance là chỗ chỉnh đúng và an toàn nhất.
+
+**Scissors Feint**:
+- Đã tìm ra chỗ game cho đảo chân liên tục: khi đang làm động tác Scissors mà có lệnh feint mới, game nối thêm một lần đảo ("scissors loop again").
+- Advanced assist đảo được nhiều lần vì phím gửi lệnh lặp lại. Smart assist chỉ gửi 1 lệnh cho 1 lần đảo.
+- Chưa tìm được chỗ đổi an toàn sang kiểu Advanced. Ép vòng lặp đoán mò có thể làm cầu thủ đảo chân mãi không dừng, nên bản này chưa có công tắc.
+
+**Đã kiểm tra**: build + verify; Match Settings đọc/lưu 2 mục mới (giá trị sai bị từ chối); Player contact đổi đúng 2 chỉ số trên bản đưa vào trận, thủ môn và bản trong Player Editor không đổi; Player Editor sắp mới nhất trước; Teams không còn nút Blitz; không lỗi JS.
