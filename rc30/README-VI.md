@@ -616,3 +616,20 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Sân nhà cố định cho các CLB mới. CLB mới dùng logo/áo chung nếu game không có sẵn.
 - Kim tự tháp sức mạnh: kéo đội AFC lên Tier 1 ngang Nhật không còn gây lỗi mô phỏng.
 - Đã mô phỏng 1–2 mùa cho UCL 30 đội, Y17 16 đội, AFC: lịch đủ trận, bảng xếp hạng và vua phá lưới hợp lý.
+
+## RC30.73 – sửa face Ronaldo, booster gọn, khoảng bàn thắng, lối chơi tấn công/phòng ngự (chỉ bản SINGLEFIX-LITE)
+**Face**
+- Ronaldo 2017 (106781745353130), Ronaldo 2027 (106734785925546, 89138556572074) mất đầu / mặt lạ: bảng face GLB cố định chỉ được ghi nếu vào trận trong vòng 10 phút sau khi mở launcher. Mở launcher lâu hơn (dùng Teams hub, chỉnh đội…) thì bảng không bao giờ được ghi. Nay không còn giới hạn thời gian và cứ 15 giây kiểm tra lại, mất thì ghi lại.
+- Các file face của Ronaldo Juve / 2017 / 2027 và mọi face khác của bản lite giữ nguyên từng byte như bản trước.
+
+**Launcher**
+- Boosters: danh sách chỉ hiện tên ngắn ("Defending +5"); chọn xong mới hiện các chỉ số được cộng ngay dưới ô.
+- Goals: bảng giải thích mỗi mức cho bao nhiêu bàn/mùa (Rare 0–3, Normal 3–8, Good 8–15, High 12–17, Star 15–22, Club #1 star 17–22, Superstar 18–25 – tiền đạo đá chính, 34 trận); mỗi cầu thủ có ô "Goals / season" min–max ngay dưới tên. Ô chọn mức hiện cả khoảng bàn ("Star · 15–22").
+- Playstyle: 2 nhóm như trong game – Attacking playstyle (19 kiểu) và Defensive playstyle (11 kiểu: The Destroyer, Drop-Back Presser, Front-Line Presser, Front-Line Ball Winner, Attack Support, All-Round Defender, Passing-Lane Interceptor, Cover Defender, High-Line Organiser, Man Marker, Deep-Lying Defender). Thủ môn: Build-Up Goalkeeper + Offensive / Defensive Goalkeeper / Sweeper Keeper. Chọn kiểu nào hiện giải thích kiểu đó.
+- Sửa số chỉ số bị xuống dòng ("80" thành 8 trên 0) khi sửa cầu thủ My League / Transfer.
+- Nút "Xong" còn sót đổi thành "Done".
+
+**My League – ẩn giải không dùng**
+- Danh sách giải trong menu My League do game (thư viện native) tạo, gateway chỉ nhận ID giải đã chọn. Ẩn được thì phải sửa thư viện game, có nguy cơ hỏng Transfer, nên chưa làm. Launcher (Teams, Kits) chỉ hiện 6 giải của bản này.
+
+**Đã kiểm tra lại**: Teams hub (mọi giải, mọi tab), Players + Refresh, trang chủ, Gameplay tuning, Coach, Kits – không lỗi JS, không mất ảnh. Lưu Goals / season qua gateway thật rồi đọc lại đúng.
