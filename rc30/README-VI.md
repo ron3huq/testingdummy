@@ -668,3 +668,35 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Gợi ý: để FPS 60 hoặc 90 thay vì 120 (máy nóng là tụt khung hình); thông số bóng/tuning chỉnh mạnh cũng có thể làm nặng.
 
 **Đã kiểm tra lại**: build + verify; mô phỏng mùa giải (UCL, Y17); giả lập tên/logo giải trong thư viện game; launcher (Teams, Lineup, Identity, Goals) không lỗi JS.
+
+## RC30.75 – mức bàn theo % số trận, Blitz Curler cho mọi cầu thủ, thêm cầu thủ mới bằng ID, catalogue gọn (chỉ bản SINGLEFIX-LITE)
+**Goals – mức tính theo % số trận của giải**
+- Bảng mức giữ như cũ, chỉ thêm %: Rare 0–10 %, Normal 10–25 %, Good 25–40 %, High 40–55 %, Star 55–70 %, Club #1 star 65–80 %, Superstar 75–95 % số trận của giải. Ô chọn hiện luôn số bàn tương ứng của giải đó (UCL 58 trận: Superstar 44–55; Y17 45 trận: 34–43; AFC 34 trận: 26–32). Kiến tạo cũng theo %.
+- **✏️ Custom range** vẫn ở cuối danh sách: gõ khoảng chính xác. Trận ghi nhiều bàn không còn vượt khoảng (đạt chỉ tiêu thì bàn tiếp theo chuyển cho đồng đội).
+- Đo thật: UCL Star 34–37, Superstar 44–54, Custom 30–32; Y17 Normal 7–10, Superstar 37–42.
+
+**Blitz Curler cho mọi cầu thủ**
+- Teams (danh sách đội) → nút **Blitz Curler: ON/OFF**. Bật: cú cứa lòng thường của mọi cầu thủ (trừ thủ môn) thành Blitz Curler, kỹ năng khác giữ nguyên. Tắt là trả lại như cũ. Đổi xong khởi động lại game.
+
+**Player Catalogue – gọn lại**
+- Chỉ còn **Top rated** (mặc định), **Favorites** và **＋ Add new player**.
+- Thẻ đã có trong club không hiện trong catalogue. Thêm xong là thẻ biến mất ngay.
+- **Select multiple**: thanh "N selected · Clear · Add selected to storage" nằm **trên đầu**, thẻ được chọn có dấu ✓ thứ tự; chạm lại để bỏ chọn.
+
+**＋ Add new player – thêm thẻ bằng ID (cả thẻ eFootball ra sau này)**
+- Dán / gõ ID thẻ → tự kiểm tra ngay khi gõ, nút chính đổi theo kết quả:
+  - Thẻ có trong dữ liệu V32 (Pedri 105874702075941, Saka 106802415006264 … 172 thẻ đợt 05/11 và 12/11): thêm với **chỉ số thật**.
+  - Thẻ mới của cầu thủ game đã có (ví dụ Yamal POTW 52905944185154, hoặc ID eFootball ra sau này): chọn thẻ để chép chỉ số (Ratings of …), rồi sửa trong player editor. Mặt, dáng, mô hình là của chính cầu thủ đó.
+  - Thẻ đã có trong game: **Show card**. Muốn mặt mới eFootball cập nhật: **New face (.glb) →** mở GLB Face với ID điền sẵn.
+  - Cầu thủ hoàn toàn mới (game chưa có mặt / mô hình): báo không thêm được, để tránh lỗi game.
+- Không thêm sẵn thẻ nào – bạn tự thêm. Danh sách "Added by you" trong bảng: ✕ để xoá (thẻ đang ở club thì không xoá được). Thẻ bạn thêm tự được đưa lại nếu khôi phục save.
+- Cách V32 thêm cầu thủ mới: mỗi thẻ chỉ là 1 dòng dữ liệu thẻ (147 chỉ số, kỹ năng, phong cách) trong hộp "New player"; mặt / mô hình lấy theo cầu thủ gốc. Mod này làm y như vậy. Diomande (106815299956712) không có trong V32.
+
+**Vật lý cầu thủ (nghiên cứu)**
+- Mọi bảng dữ liệu vật lý của game (tăng/giảm tốc, xoay người, rê bóng, chạm bóng, sút, chuyền, bóng bay) đã giải mã và chỉnh được ở Gameplay tuning.
+- Va chạm vai, tì đè (JOSTLE), ngã / ragdoll (PhysX) là code cứng trong thư viện game, không có bảng số để chỉnh an toàn.
+
+**Scissors Feint ở Smart assist (nghiên cứu, chưa có công tắc)**
+- Đã tìm ra hàm chọn động tác feint của game và nhánh chặn một loại lệnh feint theo chế độ điều khiển, nhưng chưa chứng minh được sửa byte nào cho kết quả đúng mà không ảnh hưởng chỗ khác, và không thể thử trên máy thật ở đây. Vì yêu cầu "không lỗi game", bản này **không** thêm công tắc đoán mò vào Match Settings.
+
+**Đã kiểm tra lại**: build + verify; mô phỏng mùa (UCL, Y17) cho mức %; Add new player (thư viện V32, chép chỉ số, thẻ đã có, thẻ đã sở hữu, cầu thủ không có, xoá); chọn nhiều + thêm vào storage → thẻ biến mất; Goals, Blitz, Kits, Teams không lỗi JS; gateway khởi động sạch.
