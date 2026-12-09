@@ -633,3 +633,38 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Danh sách giải trong menu My League do game (thư viện native) tạo, gateway chỉ nhận ID giải đã chọn. Ẩn được thì phải sửa thư viện game, có nguy cơ hỏng Transfer, nên chưa làm. Launcher (Teams, Kits) chỉ hiện 6 giải của bản này.
 
 **Đã kiểm tra lại**: Teams hub (mọi giải, mọi tab), Players + Refresh, trang chủ, Gameplay tuning, Coach, Kits – không lỗi JS, không mất ảnh. Lưu Goals / season qua gateway thật rồi đọc lại đúng.
+
+## RC30.74 – bàn thắng theo mức, Dortmund Y17, lineup khoá, đặc điểm đội, ẩn giải châu Âu không dùng, giảm lag (chỉ bản SINGLEFIX-LITE)
+**Kỹ năng / tên**
+- Kỹ năng bẩm sinh hiện đúng tên kỹ năng eFootball (không còn "native 75").
+- Đội 45 ở World Nation League là Brazil.
+
+**Bàn thắng / kiến tạo**
+- Goals: thêm mức **Custom** (sau Superstar) để gõ khoảng bàn/mùa.
+- Mức bạn chọn (Rare … Superstar) giờ có tác dụng thật ở mọi giải: tỉ lệ bàn (kiến tạo) của cầu thủ trong tổng bàn của đội được giữ trong khoảng của mức đó. Chỉ áp khi bạn chọn mức khác mặc định; cầu thủ chưa chỉnh giữ nguyên.
+  - UCL, Haaland (Man City), bàn/mùa: Rare 2–8, Normal 12–21, Star 40–45, Superstar 56–62, Custom 30–33 → 30–31, Custom 3–5 → 3–5.
+  - Y17, Haaland (Dortmund), 3 mùa thử: mặc định 18–21 (trước gần như không ghi bàn), Rare 6–7, Normal 13–18, Star 18–30, Superstar 23–51 (trung bình 6 / 15 / 25 / 40), Custom 30–33 → 30–31.
+- Y17 Dortmund: tỉ lệ bàn thật 2016/17–2017/18 (Haaland 26 %, Aubameyang 25 %, Reus 12 % …).
+
+**Logo Dortmund (Y17)**: hết hiện logo Bayern (sửa 2 byte trong thư viện game; áo đấu cũng đúng Dortmund).
+
+**Teams › Lineup**
+- Mặc định **khoá vị trí**: vuốt lên xuống trên sân để cuộn trang, chạm nhầm không làm xáo đội hình.
+- Chạm 1 cầu thủ → thanh chọn: Edit, ⇄ Swap (chạm cầu thủ thứ 2), Captain.
+- Muốn kéo thả: bấm **✥ Move players**, xong bấm **✓ Done moving**.
+
+**Teams › Identity (đặc điểm đội – ảnh hưởng tỉ số các trận CPU vs CPU)**
+- 15 kiểu theo đội thật: Possession (Barcelona, Man City), Efficient (Arsenal), Star power (PSG), Champions DNA (Real Madrid), Heavy-metal (Liverpool), Park the bus (Atlético), Italian control (Inter, Juve), Steamroller (Bayern), Counter-attack, Entertainers (Tottenham), Bully, Fortress (Galatasaray, Dortmund), Rollercoaster (Man United, Chelsea), Scrappers, Balanced.
+- 7 thanh chỉnh tay (Attack, Defence, Winning margin, Draws, Home, Big games, Consistency), mỗi thanh −2 … +2.
+- Nút "★ Real-life identities" gán kiểu thật cho cả giải (chỉ đội chưa có); "Clear identities" xoá hết.
+- Đo thật (UCL, cùng 1 đội, 4 mùa mỗi kiểu): Possession 2.65 bàn/trận, 47 % trận thắng cách 3+ bàn; Efficient 0.88 bàn/trận, 75 % trận thắng chỉ cách 1 bàn; Park the bus hoà 34 %, thủng 0.59 bàn/trận; Entertainers ghi 1.75 thủng 1.66; Steamroller 2.45 bàn, chỉ thua 21 %.
+
+**My League – giải châu Âu không dùng**
+- Các giải gốc của game trong mục Europe mà bạn không chơi (English League, Italian League, Spanish League, Ligue 2, Swiss League – ô Y08 cũ, Turkish League) giờ **tên rỗng, logo vòng tròn xám**. 6 giải bạn chơi (UCL, Y17, World, Saudi, Asia-Pacific, AFC) giữ nguyên tên và logo.
+- Đã chạy giả lập thư viện game: 6 giải trên đổi, mọi giải khác cho kết quả y như bản cũ.
+
+**Lag trong trận**
+- Mod không còn quét bộ nhớ game khi đang đá (trước đây khi chưa tìm thấy bảng chiến thuật thì cứ 30 s quét lại một lần, kể cả giữa trận). Các luồng nền của mod chạy ở mức ưu tiên thấp, đọc bộ nhớ từng khúc nhỏ, giới hạn số lần quét.
+- Gợi ý: để FPS 60 hoặc 90 thay vì 120 (máy nóng là tụt khung hình); thông số bóng/tuning chỉnh mạnh cũng có thể làm nặng.
+
+**Đã kiểm tra lại**: build + verify; mô phỏng mùa giải (UCL, Y17); giả lập tên/logo giải trong thư viện game; launcher (Teams, Lineup, Identity, Goals) không lỗi JS.
