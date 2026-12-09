@@ -599,3 +599,20 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
   - Playstyle giờ chỉ áp qua dữ liệu cầu thủ mà gateway gửi cho game, không đi qua bộ chỉnh native nữa.
   - Lần thử cài lại nhận ra móc do chính mod đã cài, không báo nhầm là móc lạ.
 - Playstyle bạn đã chỉnh trước đó vẫn được giữ.
+
+## RC30.72 – Teams hub, chỉnh lối chơi mới, giải đấu mới (chỉ bản SINGLEFIX-LITE)
+**Giao diện launcher (toàn bộ tiếng Anh, chỉ phần giải thích thông số là tiếng Việt)**
+- Teams: thêm tab Lineup (sơ đồ, đổi chỗ, thêm cầu thủ, đội trưởng, áo đấu, GLB); hồ sơ cầu thủ đầy đủ; bấm từng chỉ số rồi Apply để max các chỉ số đã chọn.
+- Gameplay tuning làm lại: chia mục, tab nhỏ, tên rõ ràng, ô nhập số.
+- Players: thêm nút **↻ Refresh** ở danh sách; nút Refresh trong hồ sơ cầu thủ không còn hỏi "Discard", đọc lại save ngay nên hiện đúng chỉnh sửa vừa làm ở bất kỳ đâu (Teams, sửa hàng loạt, ảnh thẻ, GLB).
+- Sửa lỗi launcher trắng màn hình sau khi bấm Match Settings / Single Player / Kit Studio / GLB Face / UCL Event / World Cup Event rồi quay lại.
+
+**Giải đấu (cần tạo save My League mới để danh sách đội mới có hiệu lực)**
+- UCL (ô 122) mở rộng lên 30 CLB: thêm Como 1907, Brighton, Aston Villa, Benfica, Sporting CP, Real Betis, Bayer Leverkusen, FC Porto, Lyon, Marseille, Lille, Villarreal. Giữ ô 122 chứ không chuyển sang ô MLS vì đổi ô sẽ làm hỏng save cũ và các bảng native gắn với ô này; kết quả vẫn đúng yêu cầu. Bộ nhớ đệm đội của thư viện game được nới rộng (đã thử giả lập: không còn ghi đè giải bên cạnh).
+- Ajax không thêm được: game không có dữ liệu đội Ajax (ID 116 là Al Ettifaq).
+- Y17 Champions League: 16 CLB, 3 lượt (45 trận/đội), lịch bốc ngẫu nhiên mỗi mùa. Thêm Arsenal 2014–18 (Özil số 11 – thẻ 106737990510858), Inter 2012–18, AC Milan 2012–19, Borussia Dortmund 2013–20; mỗi cầu thủ chỉ ở một đội.
+- Y08 Champions League ngừng dùng (4 suất đội của nó dành cho 4 CLB trên).
+- AFC Nation League: đã có đủ Nhật, Hàn, Trung Quốc, Iran, Iraq, Ả Rập Xê Út, Uzbekistan, Qatar, Úc, Triều Tiên; giữ thang sức mạnh đã cân chỉnh (Nhật mạnh nhất). Việt Nam đá sân Signal Iduna (Dortmund).
+- Sân nhà cố định cho các CLB mới. CLB mới dùng logo/áo chung nếu game không có sẵn.
+- Kim tự tháp sức mạnh: kéo đội AFC lên Tier 1 ngang Nhật không còn gây lỗi mô phỏng.
+- Đã mô phỏng 1–2 mùa cho UCL 30 đội, Y17 16 đội, AFC: lịch đủ trận, bảng xếp hạng và vua phá lưới hợp lý.
