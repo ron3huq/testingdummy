@@ -819,3 +819,52 @@ Lưu ý:
 **Đã kiểm tra**: build + verify; Match time 15 phút ghi đúng vào trận My League, về 0 khi chọn Game default, chế độ khác không đổi; Player contact cũ bị từ chối; Scissors ON thêm kỹ năng 70 cho cầu thủ, thủ môn không; Blitz tạo 37 giá trị, độ cong 14; Storage đo và dọn chạy đúng; dt870 ở cả 3 chỗ khớp mã kiểm tra (mặt Legends an toàn); không lỗi JS.
 
 **Chưa thử trên máy thật**: Blitz, Scissors. Nếu lạ thì tắt trong Match Settings rồi báo lại.
+
+## RC30.80
+
+**1. Bỏ hẳn Scissors repeat**
+- Đã xóa tính năng "Scissors repeat (experimental)" của mod khỏi Match Settings và khỏi code. Động tác scissors gốc của game vẫn giữ nguyên.
+
+**2. Add player: cầu thủ mới vào thẳng My Team**
+- Nguyên nhân: thẻ mới chỉ vào hộp ẩn "New player" mà game không bao giờ hiện, nên chỉ thấy trong launcher.
+- Giờ bấm Add là thẻ vào thẳng câu lạc bộ (My Team). Thẻ đã thêm trước đây có nút **＋ My Team** trong mục "Added by you".
+- Sau khi thêm: **đóng hẳn game rồi mở lại** để game tải danh sách mới.
+- Cầu thủ eFootball mới sau này thêm được bình thường, miễn có ID thẻ. Mặt cầu thủ lấy theo cầu thủ gốc đã có trong game.
+
+**3. Gameplay tuning**
+- Đã rà toàn bộ: 242 mục / 873 trường, không trường nào trùng giữa các tab.
+- Mỗi tab có nút **Reset "<tab>" to the game's values**: trả đúng giá trị gốc của game ngay trong trận, không phải đợi trận sau.
+- Đặt giá trị Min lớn hơn Max (124 cặp) bị từ chối, kèm thông báo rõ.
+
+**4. Save data (thay Save manager) và Storage**
+- Ô **Save data**: chỉ còn **Back up my edits** và **Restore from backup**.
+- Một file backup chứa save CLB cùng mọi chỉnh sửa launcher: cầu thủ, cầu thủ đã thêm, đội hình, chiến thuật, HLV, tuning, Match Settings, mặt GLB, áo Kit Studio, ảnh thẻ, My League.
+- **Sửa lỗi lớn**: bản cũ (từ RC30.70) chưa bao giờ đóng gói được các chỉnh sửa launcher (game xuất file dạng zip, code cũ chỉ nhận dạng SQLite). Giờ đã đóng gói và khôi phục đủ, đã chạy thử.
+- Cách dùng:
+  - Lưu backup vào **Download** (đừng lưu trong Android/data), để xóa game vẫn còn.
+  - Cài lại → mở app → **Restore from backup** → chọn file → Enter Game.
+- **Storage**: ô Storage gốc và tab Storage dưới cùng giờ mở Storage của mod.
+  - Số đo dung lượng giờ là số thật. Trước đây tính 2 lần các file cài đặt dùng chung (≈3 GB).
+  - Tự xóa file backup tự động cũ (giữ 5 bản mới nhất, xóa bản cũ quá 3 ngày); trước đây chúng tích tới ~300 MB.
+  - Không dùng liên kết file để gộp bản trùng, vì có thể làm mất mặt cầu thủ.
+
+**5. Skill, knuckle, dipping, độ cao**
+- Engine không có thông số "tốc độ thực hiện skill": tốc độ do animation và chỉ số cầu thủ (Dribbling, Balance, Agility…) quyết định. Muốn skill nhanh hơn thì tăng các chỉ số đó trong Player editor.
+- Mọi bảng liên quan skill, xoáy, knuckle, dipping đã có đủ trong Gameplay tuning.
+- Đã ghi chú rõ: độ cao ban đầu của knuckle/dipping chỉnh ở "Normal shot height" / "Finesse shot height". Các mục Knuckle/Dip chỉ đổi đường bay sau khi sút.
+
+**6. Performance mode (Match Settings)**
+- **Default**: như bản trước. Chọn 90/120 FPS thì mod giữ cứng mức đó.
+- **Cool**: mod không giữ cứng 90/120 nữa, để game tự hạ FPS khi máy nóng. Các kiểm tra nền của mod chạy thưa gấp đôi.
+- **Battery saver**: như Cool, cộng thêm màn hình chạy 60 Hz, nên game không vẽ quá 60 hình/giây.
+- Có hiệu lực sau khi khởi động lại game. Không ghi file hay mã gốc nào.
+
+**7. Áo thứ 3/4 Real Madrid 2017**
+- Lỗi: áo chọn trong Teams → Kits cho Real 2017 bị bỏ qua khi vào trận (luôn dùng home/away mặc định).
+- Giờ lựa chọn của bạn (kể cả áo teal/đen) đi vào trận ở mọi chế độ.
+
+**8. Kit Studio**: đã chạy thử đủ bước (xem trước, kích thước số, tạo áo, export zip). Hoạt động bình thường.
+
+**Đã kiểm tra**: build + verify; add player vào My Team (2 kiểu thẻ); reset tab và chặn Min>Max; backup/restore (34 file, 2 DB, 0 lỗi); đo Storage; Performance mode lưu/đọc đúng 3 mức; định tuyến áo Real 2017; Kit Studio export; dt870 khớp mã kiểm tra (mặt Legends an toàn); không lỗi JS.
+
+**Chưa thử trên máy thật**: Performance mode (Cool/Battery saver), áo 3/4 Real 2017 trong trận, Add player vào My Team. Nếu lạ thì báo lại.
