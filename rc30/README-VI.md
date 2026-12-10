@@ -868,3 +868,49 @@ Lưu ý:
 **Đã kiểm tra**: build + verify; add player vào My Team (2 kiểu thẻ); reset tab và chặn Min>Max; backup/restore (34 file, 2 DB, 0 lỗi); đo Storage; Performance mode lưu/đọc đúng 3 mức; định tuyến áo Real 2017; Kit Studio export; dt870 khớp mã kiểm tra (mặt Legends an toàn); không lỗi JS.
 
 **Chưa thử trên máy thật**: Performance mode (Cool/Battery saver), áo 3/4 Real 2017 trong trận, Add player vào My Team. Nếu lạ thì báo lại.
+
+## RC30.81
+
+**1. Storage: vì sao "Clean up" toàn 0 MB, và cách giải phóng thật**
+- "Clean up" chỉ xóa file thừa của mod (backup tự động cũ, file tạm). Máy bạn không có file thừa nên báo 0 MB: đó là đúng, không phải lỗi.
+- Phần nặng nhất **không phải file thừa**:
+  - **Resource v9** (~3 GB) là một app riêng (companion). Lần đầu mở game, dữ liệu của nó được chép vào bên trong game.
+  - **V19.1 livedata** (~1,4 GB) có trong APK, thư mục gateway và thư mục Download của game. Cả 3 bản đều đang được game dùng, xóa bản nào cũng hỏng đăng nhập hoặc mất mặt cầu thủ, nên mod không xóa.
+- **Cách giải phóng thật ~3 GB**: mở Storage. Nếu thấy thẻ xanh **"Biggest saving: the resource pack app…"** thì dữ liệu resource v9 đã nằm đủ trong game.
+  - Khi đó gỡ app resource v9: Cài đặt Android > Ứng dụng.
+  - **Giữ lại file APK của nó.** Chỉ cần cài lại khi xóa dữ liệu game, cài lại game, hoặc bấm "Repair resources".
+  - Nếu chưa có thẻ xanh, đừng gỡ: dữ liệu chưa chép đủ.
+
+**2. Real Madrid 2017: bỏ áo 3/4, áo away màu thật**
+- Đã gỡ hẳn áo thứ 3 (xanh teal) và thứ 4 (đen). Real 2017 còn đúng 2 áo: sân nhà và sân khách.
+  - Đội nào trước đây đã chọn áo 3/4 sẽ tự về áo mặc định, không lỗi và không chặn Edit team.
+- Áo away chỉnh sang **tím đậm** như áo away 2016/17 thật. Logo, viền trắng và chi tiết vàng giữ nguyên, ảnh thu nhỏ trong menu cũng đổi theo.
+  - Màu tham khảo: thescore.com/liga/news/1059195, footballkitarchive.com/real-madrid-2016-17-away-kit, soccerbible.com (Real Madrid 2016/17 kits).
+
+**3. Bỏ hẳn Add player**
+- Đã xóa mục "＋ Add new player" khỏi Player Catalogue, cùng toàn bộ thao tác thêm thẻ ở gateway.
+- Thẻ đã thêm trước đây vẫn được giữ nguyên trong save, nên cầu thủ đang dùng không bị lỗi.
+- Thêm cầu thủ vào đội My League (Lineup > Add player to the bench) vẫn giữ: đó là đội hình, không phải tạo thẻ mới.
+
+**4. Panel cầu thủ My League: thêm nhóm "Card"**
+- Bấm cầu thủ > nhóm **Card**:
+  - **Card art**:
+    - Chọn ảnh: mở Card studio, ID cầu thủ điền sẵn. Căn ảnh trong khung thẻ và khung miniface rồi bấm Save to card.
+    - Copy ảnh (thẻ + miniface) từ một thẻ eFootball bất kỳ, có thể chép cả nền của thẻ đó.
+    - Về lại ảnh gốc của game.
+  - **Card background**: Original, Epic, Big Time, 6 nền có sẵn, hoặc nền của bất kỳ thẻ nào (nhập ID).
+- Dùng được cho cả thẻ lẫn cầu thủ gốc trong My League. Nếu game không nhận nền cho một cầu thủ thì giữ nền cũ, không bao giờ chặn khởi động game.
+- **GLB face** cho cầu thủ My League đã có từ trước, theo ID cầu thủ. Launcher không có trình chọn file, nên nút Import giờ mở Card studio với ID điền sẵn; trước đây bấm chọn file trong launcher không mở được.
+- Sau khi chỉnh: đóng hẳn app rồi mở lại.
+
+**5. Đã kiểm tra My League chạy thật (mô phỏng trên dữ liệu game)**
+- **Tam giác sức mạnh**: kéo một đội từ tier 5 lên tier 1 thì tỉ lệ đội mạnh thắng nó giảm từ 95% còn 37%. Reset trả về đúng mặc định.
+- **Identity**:
+  - Attack +2: đội yếu ghi trung bình 0,37 → 0,68 bàn/trận.
+  - Big-game +2: tỉ lệ thắng đội mạnh 1,5% → 16%.
+- **Bàn thắng/kiến tạo của cầu thủ mới chuyển đến** (cầu thủ đội khác cho vào đội):
+  - Mặc định: ~1% số bàn của đội.
+  - Superstar: ~67%.
+  - Đặt 40–50%: ~41%.
+- **Sửa lỗi**: tab Goals trước đây chưa hiện cầu thủ vừa chuyển vào đội cho tới lần mở app sau. Giờ hiện ngay để chỉnh.
+- Mọi chỉnh sửa có hiệu lực khi vào My League. Mod áp dụng lại mỗi 20 giây, không cần làm gì thêm.
