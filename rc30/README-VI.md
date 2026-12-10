@@ -742,3 +742,27 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 - Chưa tìm được chỗ đổi an toàn sang kiểu Advanced. Ép vòng lặp đoán mò có thể làm cầu thủ đảo chân mãi không dừng, nên bản này chưa có công tắc.
 
 **Đã kiểm tra**: build + verify; Match Settings đọc/lưu 2 mục mới (giá trị sai bị từ chối); Player contact đổi đúng 2 chỉ số trên bản đưa vào trận, thủ môn và bản trong Player Editor không đổi; Player Editor sắp mới nhất trước; Teams không còn nút Blitz; không lỗi JS.
+
+## RC30.78
+
+**Scissors đảo nhiều lần ở Smart assist (thử nghiệm)**: Home → Match Settings → **Scissors repeat (experimental)**, mặc định **OFF**.
+
+Các mức:
+- **OFF (game)**: như game gốc.
+- **ON · up to 3 scissors**: đảo chân liên tục, tối đa 3 lần. Đây là giới hạn sẵn có của game cho kiểu đảo lặp.
+- **ON · 2 scissors**: đảo 2 lần rồi thoát.
+
+Cách hoạt động (đọc trực tiếp code game):
+- Game có bảng "lệnh feint → động tác". Lệnh Scissors của Smart assist (lệnh 9) ra động tác SCISSORS_OUT_L/R, chỉ đảo 1 lần. Lệnh 10 ra SCISSORS_OUT_LOOP_L/R, kiểu đảo liên tục như Advanced.
+- Bật ON thì lệnh 9 dùng động tác LOOP. Động tác, hướng trái/phải, điều kiện được làm Scissors và hoạt ảnh đều là của game.
+- Số lần đảo do bộ đếm của chính game giới hạn, nên không thể đảo mãi.
+- Mức "2 scissors" chỉ hạ giới hạn bộ đếm đó xuống 1 bậc.
+
+Lưu ý:
+- Áp cho mọi cầu thủ làm Scissors kiểu này, kể cả máy.
+- Trong lúc đang đảo mà bấm Scissors tiếp thì vẫn đảo thêm như game gốc.
+- Đổi trong Match Settings, bấm "Lưu và áp dụng", có hiệu lực ngay, không cần khởi động lại.
+- Mỗi lần ghi, game kiểm tra byte gốc và đọc lại; sai là tự trả về cũ. Chọn OFF là game về đúng 100% byte gốc (đã kiểm tra trên bản sao file game).
+- **Chưa thử trên máy thật.** Nếu thấy lạ (đảo sai số lần, khựng), chọn OFF rồi báo lại.
+
+**Đã kiểm tra**: build + verify; byte gốc ở cả 3 chỗ khớp; ghi ON/2/OFF rồi đọc lại đều đúng, OFF trả file về giống hệt gốc; Match Settings nhận mục mới.
