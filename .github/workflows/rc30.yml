@@ -5,7 +5,7 @@ on:
     paths: [.github/workflows/rc30.yml, rc30/**]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -36,3 +36,10 @@ jobs:
           compression-level: 6
           if-no-files-found: error
           retention-days: 30
+      - name: Publish FULL8 RC30 to release (fixed name, no expiry)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd payload && zip -q -r -6 ../FULL8-RC30-SINGLEFIX-LITE.zip .)
+          sha256sum FULL8-RC30-SINGLEFIX-LITE.zip
+          gh release upload releasee FULL8-RC30-SINGLEFIX-LITE.zip --clobber --repo "$GITHUB_REPOSITORY"
