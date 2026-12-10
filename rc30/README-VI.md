@@ -727,7 +727,7 @@ Chỉnh lối chơi → "Tất cả thông số" giờ có 19 bảng (trước 1
 
 **Match Settings** (Home → Match Settings) có thêm 2 mục, bấm **Lưu và áp dụng**:
 - **Blitz Curler (all players)**: ON/OFF, mặc định ON. Đã chuyển từ Teams sang đây, nút ở Teams đã bỏ. Đổi xong khởi động lại game.
-- **Player contact**: chỉnh độ "lì" khi tì đè, va vai.
+- **Player contact**: chỉnh độ "lì" khi tì đè, va vai. **(Đã bỏ từ RC30.79: cách cộng/trừ chỉ số không phải chỉnh va chạm thật. Xem mục RC30.79 → Contact & duels.)**
   - Mức: Game (stock) / Softer (-8) / Stronger (+6) / Very strong (+12).
   - Cộng / trừ vào **Physical Contact** và **Balance** của mọi cầu thủ không phải thủ môn, trong giới hạn 40–99. Cầu thủ khỏe hơn vẫn khỏe hơn.
   - Game tự tính kết quả va chạm (thắng tì đè, đứng vững hay ngã) từ 2 chỉ số này, nên chỉnh vậy là an toàn.
@@ -766,3 +766,56 @@ Lưu ý:
 - **Chưa thử trên máy thật.** Nếu thấy lạ (đảo sai số lần, khựng), chọn OFF rồi báo lại.
 
 **Đã kiểm tra**: build + verify; byte gốc ở cả 3 chỗ khớp; ghi ON/2/OFF rồi đọc lại đều đúng, OFF trả file về giống hệt gốc; Match Settings nhận mục mới.
+
+## RC30.79
+
+**1. Player contact: bỏ khỏi Match Settings, thay bằng thông số thật của game**
+- Đã bỏ mục Player contact (cộng/trừ chỉ số). Không còn đổi chỉ số cầu thủ nào.
+- Đã đọc hết 35 bảng thông số của game. Không bảng nào có "độ va chạm": tì đè, vấp ngã nằm trong code, không có số để chỉnh.
+- Những thông số thật có liên quan được gom vào mục mới **Gameplay tuning → Contact & duels** 💪:
+  - **Shielding & pressure**: tự che bóng, khống chế bóng khi bị áp sát, khoảng cách/thời gian đối thủ áp sát lúc nhận bóng.
+  - **Collisions & balance**: bóng bật khi va người, bóng chạm chân/đùi sau va chạm, xoáy bóng sau va chạm, cản phá bóng của hậu vệ.
+
+**2. Blitz Curler (Match Settings)**
+- Khi **ON**: sút cứa (Controlled Shot) dùng hẳn quỹ đạo Blitz. Lực, độ xoáy và độ cong lấy mức cao nhất giữa sút cứa và sút thường, độ cong tối đa 14.
+- Kỹ năng Blitz Curler vẫn gắn cho mọi cầu thủ như trước.
+- Nếu bạn đã tự chỉnh số trong Gameplay tuning, số của bạn được ưu tiên.
+- Theo cách game làm: Blitz chỉ ra khi sút cứa, giữ lực khoảng nửa thanh trở lên và hướng sút lệch khỏi giữa khung. Sút thẳng giữa khung thì không cong.
+- Đổi xong khởi động lại game.
+
+**3. Scissors repeat (Smart assist giống Advanced)**
+- Khi ON, cầu thủ (trừ thủ môn) được thêm kỹ năng Scissors (kỹ năng số 70 của game). Kết hợp bản vá đảo chân lặp của RC30.78 nên Smart assist đảo nhiều lần như Advanced.
+- OFF thì như cũ. Có hiệu lực từ trận sau.
+
+**4. Match time (My League)** — Home → Match Settings
+- **Game default** = **10 phút** (đọc trong code game: My League để thời gian = 0, game hiểu 0 là 10 phút).
+- Chọn được 5 / 6 / 8 / 10 / 12 / 15 / 20 / 25 / 30 phút. Chỉ áp cho trận My League, chế độ khác không đổi. Có hiệu lực từ trận sau.
+
+**5. Real Madrid 2017**
+- Áo sân khách: đã sửa đường viền trắng.
+- Thêm **áo thứ 3 (xanh teal)** và **áo thứ 4 (đen)**. Chọn trong Teams → Kits.
+
+**6. Gameplay tuning: quỹ đạo sút và rà soát toàn bộ**
+- Thêm thông số bóng: giới hạn xoáy, bóng nảy/lăn trên cỏ, tốc độ lăn, bóng nảy đổi xoáy.
+- Tổng: **11 mục, 242 thông số, 873 trường**. Bảng sút đã có đủ 100%.
+- Mọi trường của 19 bảng gameplay đều chỉnh được ở **All parameters**.
+
+**7. Nhẹ máy, đỡ nóng**
+- Giảm số lần quét bộ nhớ khi vào trận (4 → 2).
+- Các tiến trình nền kiểm tra thưa hơn (theo dõi FPS dừng hẳn sau khi đã áp; lưu trạng thái 30 giây/lần thay vì 3 giây).
+- Lời khuyên: để **60 FPS** và đồ họa tiêu chuẩn. 120 FPS là nguyên nhân nóng máy lớn nhất.
+
+**8. Dung lượng (Storage)** — Gameplay tuning → ô **Storage**
+- **Measure**: xem từng thư mục chiếm bao nhiêu và các file lớn nhất.
+- **Clean up safely**: chỉ xóa file tạm, file sửa lỗi cũ quá 24 giờ, và thư mục xuất áo cũ. Không đụng dữ liệu game, mặt cầu thủ hay save.
+- Phần lớn ~8GB là dữ liệu game do mod cung cấp (~1.7GB) cộng bản sao game tự chép vào thư mục Download. Riêng gói pc3700 (~300MB) có 3 bản giống nhau.
+- **Không** dùng liên kết file (symlink/hardlink) để gộp bản trùng: game đã từng chặn đăng nhập vì symlink (RC30.64–67), và hardlink có thể làm hỏng mặt cầu thủ khi game ghi đè file. An toàn trước, nên chưa gộp.
+
+**9. Nghiên cứu: sửa giao diện gốc (My League, bảng tỉ số, bảng xếp hạng)**
+- **Đổi hình** (nền My League, bảng tỉ số, logo) là **làm được**: game đã tự dùng cách này để đổi bảng tỉ số riêng cho UCL. Mod sẽ đi đúng đường đó, giống cách thay áo.
+- **Đổi bố cục** (di chuyển, thêm ô, đổi cấu trúc) là **không an toàn**, dễ lỗi game, nên không làm.
+- Chưa làm trong bản này, cần thêm dữ liệu từ máy để làm mẫu.
+
+**Đã kiểm tra**: build + verify; Match time 15 phút ghi đúng vào trận My League, về 0 khi chọn Game default, chế độ khác không đổi; Player contact cũ bị từ chối; Scissors ON thêm kỹ năng 70 cho cầu thủ, thủ môn không; Blitz tạo 37 giá trị, độ cong 14; Storage đo và dọn chạy đúng; dt870 ở cả 3 chỗ khớp mã kiểm tra (mặt Legends an toàn); không lỗi JS.
+
+**Chưa thử trên máy thật**: Blitz, Scissors. Nếu lạ thì tắt trong Match Settings rồi báo lại.
