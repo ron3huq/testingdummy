@@ -914,3 +914,37 @@ Lưu ý:
   - Đặt 40–50%: ~41%.
 - **Sửa lỗi**: tab Goals trước đây chưa hiện cầu thủ vừa chuyển vào đội cho tới lần mở app sau. Giờ hiện ngay để chỉnh.
 - Mọi chỉnh sửa có hiệu lực khi vào My League. Mod áp dụng lại mỗi 20 giây, không cần làm gì thêm.
+
+## RC30.82
+
+**1. Nút Reset trong Gameplay tuning bấm không được: đã sửa**
+- Nguyên nhân: launcher chạy trong WebView của app. WebView này chặn hộp thoại xác nhận mặc định, nên câu hỏi "Reset?" luôn bị coi là bấm Cancel. Vì vậy Reset không bao giờ chạy.
+- Đã thay bằng hộp thoại riêng của launcher, có 2 nút Reset và Cancel. Bấm ra ngoài hộp thoại thì tính là Cancel.
+- Sửa luôn mọi chỗ khác dùng hộp thoại kiểu cũ:
+  - Reset từng tab và Reset ALL trong tuning.
+  - Xóa identity hàng loạt (Tactics).
+  - Đưa cầu thủ không phải thủ môn vào khung thành (Lineup).
+  - Các thông báo lỗi (Coach, Lineup) trước đây không hiện, giờ đã hiện.
+
+**2. Giật lúc sút / thỉnh thoảng giật: giảm tải nền trong trận**
+- Mod không chạy gì nặng ở luồng chính của game; game không bao giờ phải chờ Python.
+- Việc nền duy nhất còn nặng trong trận là lần dò bộ nhớ của tuning (tối đa 2 lần mỗi trận). Đã sửa:
+  - Đọc từng khối nhỏ (1 MB thay vì 4 MB) và nghỉ giữa các khối, không chiếm CPU liên tục.
+  - Chạy ở độ ưu tiên thấp nhất và chỉ trên các nhân CPU tiết kiệm (little cores). Các nhân mạnh để dành cho game.
+- Tactics không ghi lại file đội hình nếu không có gì thay đổi.
+- Nói thẳng: tôi không có máy để đo. Nếu vẫn còn giật nhẹ ở cú sút đầu tiên của trận, đó có thể là game tải hiệu ứng lần đầu (không phải do mod). Khi đó vào Match Settings > Performance chọn **Cool** hoặc khóa **60 FPS**, máy đỡ nóng và đỡ hụt khung hình.
+
+**3. Ronaldo 2017: "xương" lòi ra sau gáy khi cúi đầu: đã sửa**
+- Nguyên nhân: trong đầu có một mảnh lưới ẩn (387 điểm, nằm phía trong gáy). Nửa dưới của mảnh này bị gán theo xương cổ, không theo xương đầu.
+  - Khi cúi đầu, da gáy đi theo đầu còn mảnh ẩn đứng lại, nên đâm xuyên ra ngoài da thành một mũi nhọn.
+- Cách sửa: 130 điểm của mảnh ẩn được gán lại trọng số theo vùng da gáy ngay cạnh nó. Không đổi hình dạng, màu da, mắt hay tóc.
+- Áp cho cả 4 phiên bản mặt NR17 (thường, ep00, ep01, lg00), ở cả 2 mức chi tiết (LOD).
+- Đã mô phỏng lại:
+  - Cúi 50°: trước sửa lòi ra 2,5 đơn vị, sau sửa 0.
+  - Cúi 70°: trước sửa lòi ra 5,8 đơn vị, sau sửa 0.
+  - Ngửa 25°/40° và tư thế thẳng không đổi.
+- Các mặt khác trong cùng gói (NRA6, NJK3) giữ nguyên từng byte.
+
+**Kiểm tra**
+- Build + verify: 161 file, hash khớp.
+- Gói pc9315 mới nằm trong RC30-DELTA-2.zip; mọi file khác trong gói được kiểm tra giống hệt bản cũ.
