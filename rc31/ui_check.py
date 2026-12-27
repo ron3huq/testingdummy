@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         if(payload.action==='ui712_transfer_get') return {ready:true,team:{kickers:Array(6).fill(null),
           roster:Array.from({length:14},(_,i)=>({id:String(i),name:'Test'+i,shirt:i+1,role:i%12,x:50,y:40}))}};
         return {positions:{0:12,1:2,13:0},foot:{42:0,43:1,45:3},
-          values:{sleeve:'inner',accessories:{8:2},accessory_colors:{8:'#ff5500'}},accessory_choices:{8:'Layer',9:'Neck'}};
+          values:{tendencies:{63:1,69:0},sleeve:'inner',accessories:{8:2},accessory_colors:{8:'#ff5500'}},accessory_choices:{8:'Layer',9:'Neck'}};
       }}};
       window.ctx={team:{id:1},comp:518,name:'Player',role:12,id:7,teams:[]};
     }""")
@@ -34,6 +34,11 @@ with sync_playwright() as pw:
     page.get_by_text('High neck',exact=True).tap()
     page.get_by_text('Save accessories',exact=True).tap()
     assert page.evaluate('calls.at(-1).req.values.accessory_colors')=={'8':'#ff5500','9':'#ff5500'}
+    page.evaluate('RC30Squad.player(ctx)')
+    page.get_by_text('CPU style',exact=True).tap()
+    page.get_by_text('Long Ranger',exact=False).tap()
+    page.get_by_text('Save CPU style',exact=True).tap()
+    assert page.evaluate('calls.at(-1).req.values.tendencies')=={'69':1}
     page.evaluate('document.getElementById("rsq").hidden=true;RC30Squad.lineup(body,bar,ctx)')
     page.get_by_text('⇄ Swap 2 players',exact=True).tap()
     for i in [0,1,1,2]:
@@ -61,4 +66,33 @@ with sync_playwright() as pw:
     assert page.evaluate('calls.at(-1).rc30tac==="day_save" && calls.at(-1).fixture===2 && calls.at(-1).mode===4')
     assert not errors,errors
     print('Matchday tab and weather save passed')
+    import tempfile
+    sys.path.insert(0,str(Path(sys.argv[1]).resolve().parent/'gateway-release/work/tools'))
+    import rc30_tune as tuning
+    with tempfile.TemporaryDirectory() as tmp:
+        tuning.CFG=Path(tmp)/'test.json'
+        page=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
+        page.set_default_timeout(4000)
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.expose_function('bridge',tuning.handle)
+        page.evaluate("""() => {
+          window.LauncherApi={};window.RC30Dialog={ask:async()=>true};
+          window.EditorUI={U:{api:(_,req)=>window.bridge(req)}};
+        }""")
+        page.add_script_tag(path=str(Path(sys.argv[1])/'rc30-tune.js'))
+        page.evaluate('RC30Tune.open()')
+        page.get_by_text('Rê sát chân',exact=True).tap()
+        page.get_by_text('Sút có độ chúi',exact=True).tap()
+        page.get_by_text('Save (5)',exact=True).tap()
+        page.get_by_text('Đã lưu.',exact=False).wait_for()
+        assert tuning.values()['touchgap']==0.94 and tuning.values()['shot_dy']==1.04
+        page.locator('.u-q').fill('userPlayTendencyTest')
+        page.locator('.u-q').fill('normal_dy.gageMax')
+        assert page.locator('.u-it').count()
+        page.locator('.u-q').fill('')
+        page.get_by_text('Reset toàn bộ',exact=False).tap()
+        page.get_by_text('Đã xóa giá trị riêng',exact=False).wait_for()
+        assert set(tuning.values().values())=={1}
+        assert not errors,errors
+        print('CPU style, tuning preset save, field search and reset passed')
     browser.close()

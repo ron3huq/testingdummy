@@ -84,3 +84,21 @@ with tempfile.TemporaryDirectory() as tmp:
     T.handle(dict(req,mode=0))
     assert T.day_weather(s,2)==0
     print('Round robin, season preservation, weather and locks passed')
+
+import myleague_editor_runtime as ML
+from unittest.mock import patch
+pid='7511'
+edits={'skills':list(range(10)), 'tendencies':{'63':1,'69':1}}
+card={'gameplayer_id':{'id':int(pid)},'parameters':p,
+      'additional_skill_id':list(range(20,30)), 'additional_skill':list(range(20,30)),
+      'is_skill_added':'YES'}
+row={'competition':518,'id':pid,'parameters':{},'ui77_innate':True}
+with patch.object(ML,'projection_rows',lambda:{pid:[row]}),patch.object(TP,'_profiles',{'518:'+pid:edits}):
+    result=ML.project(card,518)
+    assert result['innate_skills']==edits['skills']
+    assert result['additional_skill']==result['additional_skill_id']==list(range(20,30))
+    assert result['is_skill_added']=='YES'
+    assert result['parameters'][63:70]==[1,0,0,0,0,0,1]
+    assert ML.project(card,122)==card
+    assert 'innate_skills' not in card
+print('My League 10+10, CPU flags and competition isolation passed')

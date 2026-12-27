@@ -47,6 +47,7 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
     write(path,data)
     sources[path] = None
 subprocess.run([sys.executable,'-B',HERE/'check.py',tools],check=True)
-with zipfile.ZipFile(ROOT.parent/'RC31-preview-over-RC30.zip','w',zipfile.ZIP_DEFLATED) as out:
+subprocess.run([sys.executable,'-B',HERE/'tune_check.py',tools],check=True)
+with zipfile.ZipFile(ROOT.parent/'RC31.1-preview-over-RC30.zip','w',zipfile.ZIP_DEFLATED) as out:
     for path in sorted(sources):
         out.write(path,path.relative_to(ROOT))

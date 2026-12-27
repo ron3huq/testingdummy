@@ -1,4 +1,4 @@
-# RC31 Preview cho 73eFootball V19.1 + Resource v9
+# RC31.1 Preview cho 73eFootball V19.1 + Resource v9
 
 Nền RC30 c855d53. Chưa thử trên thiết bị Android. Giữ bản RC30 và sao lưu dữ liệu trước khi thử. Không gỡ game hoặc xóa dữ liệu. Dùng đúng một cách sau.
 
@@ -18,3 +18,13 @@ Nền RC30 c855d53. Chưa thử trên thiết bị Android. Giữ bản RC30 và
 8. Chế độ Cool và Battery saver kiểm tra lại tuning mỗi 12 và 20 giây. Có thể mất lâu hơn để áp lại thay đổi. Chưa đo nhiệt, FPS hoặc bộ nhớ trên thiết bị.
 
 Đóng hẳn và mở lại game sau khi lưu chỉnh sửa. Báo lỗi kèm ID thẻ, giải, vòng, bước tái hiện và ảnh màn hình. Không gửi khóa ký.
+
+## RC31.1 · Thay đổi so với RC31 Preview
+
+- Bản nhỏ RC31.1-preview-over-RC30.zip chứa trọn thay đổi từ RC30 c855d53. Nếu đã dùng RC31 Preview trên cùng nền, cũng chép đè toàn bộ assets/ của bản nhỏ. Không cần áp cả hai ZIP. V32-r2 chỉ dùng đối chiếu.
+- Teams → Players → CPU style cho phép thử 7 cờ riêng theo giải. Chỉ lưu cờ vừa sửa. Kiểm tra lại sau khi mở ứng dụng. Đây là xu hướng thử nghiệm, chưa xác minh tỷ lệ AI dùng từng động tác.
+- Gameplay tuning có bốn gợi ý thử nghiệm ở cuối màn hình. Chọn một hoặc nhiều nhóm, bấm Save. Sút có độ chúi điều chỉnh độ bốc và hệ số xoáy. Không ép mọi cú sút thành Dipping. Tạt căng, xoáy không ép mọi lần tạt thành Edged.
+- Giá trị riêng ưu tiên hơn Quick. Auto gỡ giá trị riêng. Reset toàn bộ xóa các giá trị riêng, đặt 56 hệ số Quick về ×1. Blitz và các công tắc Match Settings vẫn hoạt động độc lập. Muốn so với quỹ đạo gốc hãy tắt Blitz. Reset không xóa chỉnh sửa cầu thủ.
+- Nâng cao cho tra cứu 592 trường ngoài các nhóm cũ. Các trường thử nghiệm và khớp hoạt ảnh chỉ đọc. Có thể tìm bằng tên kỹ thuật, ví dụ normal_dy.gageMax.
+- Kiểm tra trạng thái cho xem số lần đối chiếu trong chu kỳ gần nhất khi bộ điều chỉnh đang chạy. APPLIED không chứng minh hiệu quả trên sân. IDLE là chưa có tác vụ, SEARCHING đang tìm bảng, PARTIAL chưa áp đủ. Nếu báo lỗi hãy ghi lại nội dung, phiên bản, thiết bị và thời điểm xảy ra.
+- Đã bỏ bộ lọc xóa kỹ năng bổ sung khác kỹ năng gốc trong dữ liệu My League. Chưa xác nhận màn hình trong trận sẽ hiển thị đủ 20 mục. Bản này không khôi phục dữ liệu đã bị mất trong save cũ.

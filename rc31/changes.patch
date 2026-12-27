@@ -43,6 +43,19 @@
        busy(true); pct(0);
        try {
          const b = await api({rc30face: 'begin', card: id, size: f.size, name: f.name.replace(/\.glb$/i, '')});
+--- a/assets/gateway-release/work/tools/myleague_editor_runtime.py
++++ b/assets/gateway-release/work/tools/myleague_editor_runtime.py
+@@ -198,8 +198,8 @@
+  v=transfer._profiles.get(str(int(cid))+':'+pid)or{}
+  params=transfer.project_parameters(params,v)
+  if 'skills'in v:
+-  for field in ['additional_skill_id','additional_skill']:
+-   if field in out:out[field]=[sid if sid in v['skills']else 74 for sid in out[field]]
++  # Learned slots and innate flags have independent ID lists.
++  out['innate_skills']=list(v['skills'])
+  out['parameters']=params
+  if 'is_skill_added'in out:out['is_skill_added']='YES'if any(s!=74 for s in out.get('additional_skill_id',out.get('additional_skill',[])))else'NO'
+  return out
 --- a/assets/gateway-release/work/tools/myleague_realism.py
 +++ b/assets/gateway-release/work/tools/myleague_realism.py
 @@ -718,6 +718,8 @@
@@ -296,7 +309,249 @@
 +    return dict(days=days, key=key, season=s['season'])
 --- a/assets/gateway-release/work/tools/rc30_tune.py
 +++ b/assets/gateway-release/work/tools/rc30_tune.py
-@@ -364,6 +364,11 @@
+@@ -83,10 +83,10 @@
+     return (-10, 10)
+ 
+ 
+-def raw_values():
++def raw_values(snapshot=None):
+     """{vtable offset (int): {field offset (int): value}} - absolute values set per field in 'All parameters'."""
+     out = {}
+-    for vt, row in (config().get('raw') or {}).items():
++    for vt, row in ((config() if snapshot is None else snapshot).get('raw') or {}).items():
+         try:
+             out[int(vt, 16)] = {int(o): float(v) for o, v in row.items()}
+         except (TypeError, ValueError):
+@@ -102,9 +102,9 @@
+         return {}
+ 
+ 
+-def values():
++def values(snapshot=None):
+     """{key: multiplier} with the defaults of the spec for keys never set."""
+-    c = config(); out = {}
++    c = config() if snapshot is None else snapshot; out = {}
+     for g in spec():
+         v = c.get(g['key'], g['default'])
+         try:
+@@ -113,6 +113,131 @@
+             v = g['default']
+         out[g['key']] = min(g['hi'], max(g['lo'], v))
+     return out
++
++
++_save_lock = threading.RLock()
++
++
++def _scale(v0, mode, amount, kind):
++    if amount == 1 and mode != 'abs':
++        return v0
++    if mode == 'loss':
++        v = min(0.9995, max(0.5, 1.0 - (1.0 - v0) * amount)) if 0 < v0 < 1 else v0
++    elif mode == 'inv':
++        v = v0 / max(amount, 1e-3)
++    else:
++        v = amount if mode == 'abs' else v0 * amount
++    if kind == 'f':
++        return float(v)
++    v = int(round(v))
++    if kind == 'b':
++        return max(0,min(255,v))
++    return max(1,v) if mode == 'mul' and v0 > 0 else v
++
++
++def _commit(req):
++    # Validate the complete draft before replacing the on-disk configuration once.
++    with _save_lock:
++        op = req['rc30tune']
++        keys = {g['key']:g for g in spec()}
++        if op == 'reset':
++            c = {k:1.0 for k in keys}
++        else:
++            c = json.loads(CFG.read_text()) if CFG.exists() else {}
++        quick = req.get('values',{}) if op == 'set' else req.get('quick',{})
++        updates = {req['vt']:req.get('values',{})} if op == 'set_raw' else req.get('tables',{})
++        for k,val in quick.items():
++            if k not in keys:
++                raise ValueError('Unknown multiplier ' + k)
++            if val is None:
++                c.pop(k,None)
++                continue
++            g = keys[k]
++            val = float(val)
++            if not g['lo'] <= val <= g['hi']:
++                raise ValueError('%s outside %s–%s' % (g['label'],g['lo'],g['hi']))
++            c[k] = round(val,3)
++        try:
++            seen_all = json.loads(SEEN_ALL.read_text())
++        except (OSError,ValueError):
++            seen_all = {}
++        tabs = {t['vt']:{str(f[0]):f for f in t['fields']} for t in catalogue()}
++        infos = {t['vt']:t.get('info',{}) for t in catalogue()}
++        raw = c.setdefault('raw',{})
++        for vt,changes in updates.items():
++            if vt not in tabs:
++                raise ValueError('Unknown table')
++            _edit_fields(vt,changes,raw,tabs,infos,seen_all.get(vt,{}))
++        _check_pairs(c,seen_all,tabs)
++        tmp = CFG.with_suffix('.tmp')
++        tmp.write_text(json.dumps(c,indent=1,allow_nan=False))
++        tmp.replace(CFG)
++        return {'saved':True,'values':values(c),'set':raw.get(req.get('vt'),{})}
++
++
++def _edit_fields(vt,changes,raw,tabs,infos,seen):
++    row = raw.setdefault(vt, {})
++    for off, val in changes.items():
++        f = tabs[vt].get(str(off))
++        if f is None:
++            raise ValueError('Unknown field ' + str(off))
++        if val is None or val == '':
++            row.pop(str(off), None); continue
++        val = float(val)
++        if not (val == val and abs(val) < 1e6):
++            raise ValueError('%s: invalid value' % f[1])
++        g = seen.get(str(off), f[3] if len(f) > 3 else None)
++        if g is None:
++            raise ValueError('Read the game value first: ' + f[1])
++        r = edit_range(f, float(g), infos[vt].get(str(off), ''))
++        if r and not r[0] - 1e-6 <= val <= r[1] + 1e-6:
++            raise ValueError('%s: allowed range %g to %g' % (f[1], r[0], r[1]))
++        if f[2] in ('i', 'b'):
++            val = int(round(val))
++            if f[2] == 'b' and not 0 <= val <= 255:
++                raise ValueError('%s: 0-255' % f[1])
++        row[str(off)] = val
++    if not row:
++        raw.pop(vt,None)
++
++
++def _check_pairs(c,seen,tabs):
++    multipliers = values(c)
++    factors = {(g['vt'],off):(g.get('mode') or 'mul',multipliers[g['key']])
++               for g in spec() for off,_ in g['fields']}
++    blitz = blitz_targets()
++    def effective(vt,off):
++        key = str(off)
++        f = tabs[vt][key]
++        base = seen.get(vt,{}).get(key,f[3] if len(f)>3 else None)
++        explicit = c['raw'].get(vt,{})
++        if key in explicit:
++            return float(explicit[key]),True
++        if base is None:
++            return None,False
++        mode,m = factors.get((vt,off),('mul',1))
++        start = blitz.get((int(vt,16),off),base)
++        return _scale(start,mode,m,f[2]),m != 1
++    pairs = json.loads((HERE/'rc30_tune_bounds.json').read_text())
++    # Gauge samples are ordered. Other Min/Max suffixes may denote decreasing curves.
++    for t in catalogue():
++        if t['key'] != 'shoot':
++            continue
++        by_name = {f[1]:f[0] for f in t['fields']}
++        for name,offset in by_name.items():
++            if 'GageMin' not in name and not name.endswith('.gageMin'):
++                continue
++            mid = name.replace('GageMin','GageMid')
++            high = name.replace('MinForGageMin','MinForGageMax').replace('GageMin','GageMax').replace('.gageMin','.gageMax')
++            chain = [name] + ([mid] if mid != name and mid in by_name else []) + [high]
++            for a,b in zip(chain,chain[1:]):
++                if b in by_name:
++                    pairs.append((t['vt'],by_name[a],by_name[b],a,b))
++    for vt,lo,hi,left,right in pairs:
++        a,ma = effective(vt,lo)
++        b,mb = effective(vt,hi)
++        if (ma or mb) and None not in (a,b) and a > b + 1e-6:
++            raise ValueError('%s (%g) > %s (%g)' % (left,a,right,b))
+ 
+ 
+ def handle(req):
+@@ -138,19 +263,8 @@
+         st['game_values'] = gv
+         return {'groups': [dict({k: g[k] for k in ('group', 'key', 'label', 'desc', 'default', 'lo', 'hi')}, mode=g.get('mode'), value=v[g['key']], fields=[f[0] for f in g['fields'][:64]], n=len(g['fields']), game=g.get('game'))
+                            for g in spec()], 'status': st}
+-    if op == 'set':
+-        keys = {g['key']: g for g in spec()}; c = config()
+-        for k, val in (req.get('values') or {}).items():
+-            if k not in keys:
+-                continue
+-            if val is None:
+-                c.pop(k, None); continue
+-            val = float(val); g = keys[k]
+-            if not g['lo'] <= val <= g['hi']:
+-                raise ValueError('%s: %.2f is outside %.2f - %.2f' % (g['label'], val, g['lo'], g['hi']))
+-            c[k] = round(val, 3)
+-        tmp = CFG.with_suffix('.tmp'); tmp.write_text(json.dumps(c, indent=1)); tmp.replace(CFG)
+-        return {'saved': True, 'values': values()}
++    if op in ('set','set_raw','batch','reset'):
++        return _commit(req)
+     if op == 'all':
+         try:
+             seen = json.loads(SEEN_ALL.read_text())
+@@ -161,62 +275,6 @@
+                                 fields=t['fields'], info=t.get('info', {}), game=seen.get(t['vt']), set=raw.get(t['vt'], {})) for t in catalogue()],
+                 'status': {k: x for k, x in _status.items() if k != 'trace'},
+                 'layout': json.loads((HERE / 'rc30_tune_layout.json').read_text(encoding='utf-8'))}   # RC30.72 curated sections
+-    if op == 'set_raw':
+-        tabs = {t['vt']: {str(f[0]): f for f in t['fields']} for t in catalogue()}
+-        infos = {t['vt']: t.get('info', {}) for t in catalogue()}
+-        try:
+-            seen = json.loads(SEEN_ALL.read_text()).get(str(req.get('vt', ''))) or {}
+-        except Exception:
+-            seen = {}
+-        vt = str(req.get('vt', '')); c = config(); raw = c.setdefault('raw', {})
+-        if vt not in tabs:
+-            raise ValueError('Unknown table')
+-        row = raw.setdefault(vt, {})
+-        for off, val in (req.get('values') or {}).items():
+-            f = tabs[vt].get(str(off))
+-            if f is None:
+-                raise ValueError('Unknown field ' + str(off))
+-            if val is None or val == '':
+-                row.pop(str(off), None); continue
+-            val = float(val)
+-            if not (val == val and abs(val) < 1e6):
+-                raise ValueError('%s: invalid value' % f[1])
+-            g = seen.get(str(off), f[3] if len(f) > 3 else None)
+-            r = edit_range(f, None if g is None else float(g), infos[vt].get(str(off), ''))
+-            if r and not r[0] - 1e-6 <= val <= r[1] + 1e-6:
+-                raise ValueError('%s: allowed range %g to %g' % (f[1], r[0], r[1]))
+-            if f[2] in ('i', 'b'):
+-                val = int(round(val))
+-                if f[2] == 'b' and not 0 <= val <= 255:
+-                    raise ValueError('%s: 0-255' % f[1])
+-            row[str(off)] = val
+-        # RC30.80: a lower bound may never end up above its upper bound (e.g. slideDistMin > slideDistMax), whichever of
+-        # the two was edited; the game's own value stands in for the one that is not set
+-        try:
+-            bounds = json.loads((HERE / 'rc30_tune_bounds.json').read_text())
+-        except (OSError, ValueError):
+-            bounds = []
+-        def _eff(off):
+-            if str(off) in row:
+-                return float(row[str(off)])
+-            f = tabs[vt].get(str(off)); g = seen.get(str(off), f[3] if f is not None and len(f) > 3 else None)
+-            return None if g is None else float(g)
+-        for bvt, lo_off, hi_off, lo_name, hi_name in bounds:
+-            if bvt != vt or (str(lo_off) not in row and str(hi_off) not in row):
+-                continue
+-            lo, hi = _eff(lo_off), _eff(hi_off)
+-            if lo is not None and hi is not None and lo > hi + 1e-9:
+-                raise ValueError('%s (%g) cannot be higher than %s (%g)' % (lo_name, lo, hi_name, hi))
+-        if not row:
+-            raw.pop(vt, None)
+-        tmp = CFG.with_suffix('.tmp'); tmp.write_text(json.dumps(c, indent=1)); tmp.replace(CFG)
+-        return {'saved': True, 'set': raw.get(vt, {})}
+-    if op == 'reset':
+-        try:
+-            CFG.unlink()
+-        except OSError:
+-            pass
+-        return {'saved': True, 'values': values()}
+     raise ValueError('Unknown tuning action')
+ 
+ 
+@@ -364,6 +422,11 @@
              return {}
      except Exception:
          return {}
@@ -308,7 +563,24 @@
      t = next((t for t in catalogue() if int(t['vt'], 16) == SHOOT_VT), None)
      if not t:
          return {}
-@@ -401,10 +406,10 @@
+@@ -381,13 +444,13 @@
+     return out
+ 
+ 
+-def _needed(groups):
++def _needed(groups, snapshot=None):
+     """vtable offsets whose tables get written: a group off x1, a raw per-field value, or the Single Player fix."""
+-    want = values(); need = set()
++    want = values(snapshot); need = set()
+     for g in groups:
+         if abs(want[g['key']] - 1.0) > 1e-9:
+             need.add(int(g['vt'], 16))
+-    need.update(raw_values().keys())
++    need.update(raw_values(snapshot).keys())
+     if blitz_targets():
+         need.add(SHOOT_VT)
+     need.update(WRITTEN)                      # tables changed this session stay watched, so a reset restores them
+@@ -401,10 +464,10 @@
  
  
  def _cycle():
@@ -321,9 +593,161 @@
      except Exception:
          return 5
  
+@@ -429,16 +492,20 @@
+         T.lowprio()
+         _status['state'] = 'SEARCHING'
+         while True:
+-            need = _needed(groups)                                   # RC30.62: only tables that get written
++            snapshot = config()
++            need = _needed(groups, snapshot)                                   # RC30.62: only tables that get written
+             _status['needed'] = [hex(o) for o in sorted(need)]
+             if not need:
+-                objs.clear(); _status['state'] = 'IDLE'; time.sleep(10); continue
++                objs.clear(); base_raw.clear(); _status.update(state='IDLE',checked=0,failed=0,tables={}); time.sleep(10); continue
+             with T._open_mem() as mem:
+                 for o in list(objs):
+                     before = len(objs[o])
+                     objs[o] = [a for a in objs[o] if _is_vt(mem, a, base + o)]
+                     if before and not objs[o]:
+                         budget = 2                                   # match over: allow new scans for the next one
++                active = {addr for aa in objs.values() for addr in aa}
++                for stale in set(base_raw) - active:
++                    del base_raw[stale]
+                 missing = [o for o in need if not objs.get(o)]
+                 now = time.time(); hint = _match_hint()
+                 if hint:
+@@ -470,15 +537,16 @@
+                                         SEEN_ALL.write_text(json.dumps(seen_all))
+                                     except OSError:
+                                         pass
+-                want = values(); raw = raw_values(); target = {}
++                want = values(snapshot); raw = raw_values(snapshot); target = {}
+                 for g in groups:                                     # multipliers of the simple panel
+                     o = int(g['vt'], 16); m = want[g['key']]
+                     for off, t in g['fields']:
+-                        target[(o, off)] = (g.get('mode') if g.get('mode') in ('loss', 'inv') else 'mul', m, t)
++                        target[(o, off)] = (g.get('mode') if g.get('mode') in ('loss', 'inv') and m != 1 else 'mul', m, t)
+                 for key, v in blitz_targets().items():               # RC30.79: Blitz replaces the finesse shot
+                     t = ftype.get(key[0], {}).get(key[1])
+                     if t:
+-                        target[key] = ('abs', v, t)
++                        mode, amount, _ = target.get(key, ('mul',1,t))
++                        target[key] = ('abs', _scale(v,mode,amount,t), t)
+                 for o, row in raw.items():                           # absolute values per field win over a multiplier
+                     for off, v in row.items():
+                         t = ftype.get(o, {}).get(off)
+@@ -486,31 +554,24 @@
+                             target[(o, off)] = ('abs', v, t)
+                 # RC30.80: a field that was written before but has no value any more (a tab reset to the game, a raw value
+                 # removed, Blitz switched off) goes back to the game's own value now, not only from the next match.
++                restoring = set()
+                 for key in list(TOUCHED):
+                     if key not in target:
+                         t = ftype.get(key[0], {}).get(key[1])
+                         if t:
+                             target[key] = ('mul', 1.0, t)
+-                        TOUCHED.discard(key)
++                            restoring.add(key)
+                 TOUCHED.update(k for k, x in target.items() if not (x[0] == 'mul' and x[1] == 1.0))
++                checked = failed = 0
+                 live = {}                                            # RC30.61: one read per table per cycle
+                 for (o, off), (kind, v, t) in target.items():
+                     for a in objs.get(o) or []:
+                         r = base_raw.get(a)
+                         if r is None or off - 8 + (1 if t == 'b' else 4) > len(r):
++                            failed += 1
+                             continue
+                         v0 = _unpack(r, off - 8, t)
+-                        if kind == 'loss':                       # RC30.70: per-frame keep rates (~0.99): scale the LOSS, stay < 1
+-                            new = min(0.9995, max(0.5, 1.0 - (1.0 - v0) * v)) if 0 < v0 < 1 else v0
+-                        elif kind == 'inv':                      # RC30.71: slider up = smaller decay rate
+-                            new = v0 / max(v, 1e-3)
+-                        else:
+-                            new = (v0 * v if kind == 'mul' else v)
+-                        new = float(new) if t == 'f' else int(round(new))
+-                        if kind == 'mul' and t == 'i' and v0 > 0:   # RC30.71: a positive level never drops to 0 / flips sign
+-                            new = max(1, new)
+-                        if t == 'b':
+-                            new = max(0, min(255, new))
++                        new = _scale(v0,kind,v,t)
+                         if a not in live:
+                             try:
+                                 mem.seek(a + 8); live[a] = mem.read(len(r))
+@@ -518,17 +579,30 @@
+                                 live[a] = b''
+                         lr = live[a]; w = 1 if t == 'b' else 4
+                         if len(lr) < off - 8 + w:
++                            failed += 1
+                             continue
+                         cur = lr[off - 8:off - 8 + w]
+                         packed = _pack(new, t)
+                         if cur != packed and not (t == 'f' and len(cur) == 4 and abs(struct.unpack('<f', cur)[0] - new) < 1e-5):
+                             try:
+-                                mem.seek(a + off); mem.write(packed); _status['writes'] += 1; WRITTEN.add(o)
+-                            except Exception:
+-                                pass
++                                mem.seek(a + off)
++                                if mem.write(packed) != w:
++                                    raise OSError('Short write')
++                                mem.seek(a + off)
++                                if mem.read(w) != packed:
++                                    raise OSError('Readback mismatch')
++                                _status['writes'] += 1
++                                WRITTEN.add(o)
++                            except OSError:
++                                failed += 1
++                                continue
++                        checked += 1
++                if not failed:
++                    TOUCHED.difference_update(key for key in restoring if objs.get(key[0]))
++                _status.update(checked=checked, failed=failed)
+                 _status['tables'] = {hex(o): len(objs.get(o) or []) for o in need}
+                 _status['raw_fields'] = sum(len(r) for r in raw.values())
+-                _status['state'] = 'APPLIED' if all(objs.get(o) for o in need) else ('PARTIAL' if any(objs.values()) else 'SEARCHING')
++                _status['state'] = 'APPLIED' if checked and not failed and all(objs.get(o) and all(a in base_raw for a in objs[o]) for o in need) else ('PARTIAL' if any(objs.values()) else 'SEARCHING')
+                 smp = {}
+                 for g in groups:
+                     o = int(g['vt'], 16); aa = objs.get(o) or []
 --- a/assets/gateway-release/work/tools/transfer_player_editor.py
 +++ b/assets/gateway-release/work/tools/transfer_player_editor.py
-@@ -83,7 +83,7 @@
+@@ -9,7 +9,7 @@
+ 
+ def validate(values):
+  import stat_editor,appearance_choices,appearance_gear
+- if not isinstance(values,dict)or set(values)-{'parameters','celebrations','accessories','accessory_colors','sleeve','bandage_left','bandage_right','skills','boosters','foot','positions','style'}:raise ValueError('Invalid Transfer player fields')
++ if not isinstance(values,dict)or set(values)-{'parameters','celebrations','accessories','accessory_colors','sleeve','bandage_left','bandage_right','skills','boosters','foot','positions','style','tendencies'}:raise ValueError('Invalid Transfer player fields')
+  if 'parameters'in values:stat_editor.validate(values['parameters'])
+  if 'foot'in values:
+   f=values['foot']
+@@ -17,6 +17,10 @@
+  if 'style'in values:
+   f=values['style']
+   if not isinstance(f,dict)or set(f)-{'61','62'}or any(type(v)is not int or not 0<=v<=34 for v in f.values()):raise ValueError('Invalid playing style')
++ if 'tendencies'in values:
++  flags=values['tendencies']
++  if not isinstance(flags,dict) or any(k not in {str(i) for i in range(63,70)} or type(v)is not int or v not in (0,1) for k,v in flags.items()):
++   raise ValueError('Invalid CPU playing style flags')
+  if 'positions'in values:
+   f=values['positions']
+   if not isinstance(f,dict)or any(k not in {str(i)for i in range(14)}or type(v)is not int or not 0<=v<=(12 if k=='0'else 2)for k,v in f.items()):raise ValueError('Invalid native position proficiency')
+@@ -37,6 +41,7 @@
+   row['parameters'].update(v.get('parameters',{}));row['parameters'].update(v.get('celebrations',{}))
+   row['parameters'].update(v.get('foot',{}))
+   row['parameters'].update(v.get('style',{}))
++  row['parameters'].update(v.get('tendencies',{}))
+   if 'positions'in v:row['position_parameters']=dict(row.get('position_parameters',{}),**v['positions'])
+   if 'skills'in v:
+    row['ui77_innate']=True;row['parameters'].update({str(flag):int(i in v['skills'])for i,flag in enumerate(editor.FLAGS)})
+@@ -63,6 +68,8 @@
+   import transfer_native_data
+   native_values,data_source=transfer_native_data.read(c,pid,cid)
+   effective={'parameters':{str(k):native_values[k]for k in stat_editor.LABELS},'celebrations':{str(k):native_values[k]for k in [59,60]},'accessories':{},'accessory_colors':{}}
++  effective['tendencies']={str(i):native_values[i] for i in range(63,70)}
++  effective['tendencies'].update(current.get('tendencies',{}))
+   for scope in [0,cid]:
+    for row in editor.config()['players']:
+     if row['id']==pid and row['competition']==scope:
+@@ -83,7 +90,7 @@
    changes['parameters']=dict({str(k):before_parameters[k]for k in stat_editor.LABELS},**changes['parameters'])if changed else{}
   updated=copy.deepcopy(data);v=copy.deepcopy(current)
   for field,value in changes.items():
@@ -332,6 +756,15 @@
    else:v[field]=value
   validate(v);updated[key]=v
   if len(updated)>1024:raise ValueError('Maximum 1024 Transfer player profiles')
+@@ -98,7 +105,7 @@
+ 
+ def project_parameters(parameters,values):
+  out=list(parameters)
+- for field in ['parameters','celebrations','foot','positions','style']:
++ for field in ['parameters','celebrations','foot','positions','style','tendencies']:
+   for k,v in values.get(field,{}).items():out[int(k)]=v
+  if 'skills'in values:
+   for i,flag in enumerate(editor.FLAGS):out[flag]=int(i in values['skills'])
 --- a/assets/launcher/rc30-squad.js
 +++ b/assets/launcher/rc30-squad.js
 @@ -132,7 +132,7 @@
@@ -385,6 +818,15 @@
      function check() {
        const R = S.d.roster; if (R.length < 11) throw new Error("At least 11 players needed"); if (R.length > 40) throw new Error("Max 40 players");
        if (R[0].role !== 0) throw new Error("Slot 1 must be a goalkeeper"); if (R.slice(1, 11).some(p => p.role === 0)) throw new Error("Only 1 starting goalkeeper (slot 1)");
+@@ -412,7 +408,7 @@
+       const grp = (t, sub, ...items) => el("section", {class: "r-g"}, el("div", {class: "r-gh"}, t, el("small", {textContent: sub})), el("div", {class: "r-grid"}, ...items));
+       s.body.append(
+         grp("Ability", "how good he is", T_("📊", "Stats", "Tap stats, apply = max", abilities), T_("✦", "Skills & Boosters", "Toggle skills, 3 boosters", skills), T_("⚽", "Foot & positions", "Strong foot, weak foot, positions", footPos)),
+-        grp("Style", "how he plays", T_("🧭", "Playstyle", "Attacking and defensive playstyle", playstyle), T_("📈", "Form", "Condition in My League", form)),
++        grp("Style", "how he plays", T_("🧭", "Playstyle", "Attacking and defensive playstyle", playstyle), T_("⚙", "CPU style", "Xu hướng AI · thử nghiệm", tendencies), T_("📈", "Form", "Condition in My League", form)),
+         grp("Look", "how he looks", T_("🎉", "Celebrations", "Goal celebrations", celebrate), T_("🧤", "Accessories & sleeves", "Socks, tape, gloves, undershirt, sleeves", gear), T_("🗿", "GLB face", "3D face from a .glb file", glb)),
+         grp("Card", "how his card looks", T_("🖼", "Card art", "Picture + miniface, copy from a card", cardArt), T_("🎴", "Card background", "Original, Epic, Big Time or any card", cardBg)),
+         el("div", {class: "r-note", textContent: "Changes apply to this player in the selected competition only. Save before playing, then reopen the app. Goals per season is set in the Goals tab."}));
 @@ -428,7 +424,7 @@
        s.body.textContent = "";
        const vals = Object.assign({}, r.values.parameters), tiles = {}, pick = new Set();
@@ -394,7 +836,7 @@
        const cnt = el("b"), m = el("div", {class: "r-msg"});
        const paint = () => { Object.keys(tiles).forEach(k => { const t = tiles[k]; t.el.classList.toggle("on", pick.has(k)); t.v.textContent = vals[k]; t.el.classList.toggle("mx", vals[k] >= MAX); });
          cnt.textContent = pick.size ? pick.size + " selected" : "Tap stats to select"; apply.disabled = !pick.size; apply.textContent = pick.size ? "Apply · max " + pick.size + " stat" + (pick.size > 1 ? "s" : "") + " to " + MAX : "Apply"; };
-@@ -490,16 +486,28 @@
+@@ -490,17 +486,55 @@
          el("span", {class: "r-l", textContent: "Strong foot"}), seg("43", ["Right", "Left"]),
          el("span", {class: "r-l", textContent: "Weak foot usage"}), seg("42", ["Rarely", "Occasionally", "Often", "Regularly"]),
          el("span", {class: "r-l", textContent: "Weak foot accuracy"}), seg("45", ["Low", "Medium", "High", "Very high"])));
@@ -431,9 +873,36 @@
 +      refresh();
 +      s.body.append(el("div",{class:"r-card"},el("h3",{textContent:"Main role · Proficiency"}),grid));
        s.body.append(saveBar("Save foot & positions", () => T("ui712_transfer_traits_apply", Object.assign(req(), {foot, positions: pos}))));
++    }
++
++    async function tendencies() {
++      head("CPU style · " + ctx.name, true); clear(); loading();
++      let r;
++      try { r=await T("ui712_transfer_player_get",req()); }
++      catch(e){ s.body.textContent=e.message; return; }
++      const flags=r.values.tendencies, changes={};
++      const card=el("div",{class:"r-card"},el("h3",{textContent:"Xu hướng AI · thử nghiệm"}),
++        el("p",{class:"r-hint",textContent:"Các cờ theo hồ sơ cầu thủ, không phải xác suất. Chưa xác nhận từng hành vi trên Android."}),
++        el("p",{class:"r-hint",textContent:r.data_source_label || ""}));
++      const labels=["Trickster · động tác giả","Mazing Run · rê lắt léo","Speeding Bullet · bứt tốc",
++        "Incisive Run · cắt vào trong","Long Ball Expert · chuyền dài","Early Cross · tạt sớm","Long Ranger · sút xa"];
++      labels.forEach((label,i)=>{
++        const k=String(i+63);
++        const b=el("input",{type:"checkbox",checked:flags[k]===1,style:"height:24px;width:24px"});
++        b.onchange=()=>{ if (+b.checked===flags[k]) delete changes[k]; else changes[k]=+b.checked; };
++        card.append(el("label",{style:"display:flex;align-items:center;min-height:52px;gap:10px"},b,label));
++      });
++      s.body.replaceChildren(card,saveBar("Save CPU style",async()=>{
++        const edits={...changes};
++        if (!Object.keys(edits).length) return;
++        await T("ui712_transfer_player_apply",Object.assign(req(),{values:{tendencies:edits}}));
++        Object.assign(flags,edits);
++        for(const k of Object.keys(edits)) delete changes[k];
++      }));
      }
  
-@@ -555,15 +563,30 @@
+     async function playstyle() {
+@@ -555,15 +589,30 @@
        const seg = (labels, cur, set) => { const g = el("div", {class: "r-seg", style: "grid-template-columns:repeat(" + labels.length + ",minmax(0,1fr))"});
          labels.forEach(([val, l]) => { const b = el("button", {type: "button", class: val === cur ? "on" : "", textContent: l}); b.onclick = () => { set(val); [...g.children].forEach(x => x.classList.toggle("on", x === b)); }; g.append(b); }); return g; };
        s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Sleeves"}), seg([["original", "Original"], ["short", "Short"], ["long", "Long"], ["inner", "Undershirt"], ["highneck", "High neck"]], sleeve, x => { sleeve = x; })));
@@ -466,7 +935,7 @@
      }
  
      // RC30.81: card art and card background of this player (cards and native My League players alike).  The picture
-@@ -594,13 +617,12 @@
+@@ -594,13 +643,12 @@
          catch (e) { show(e.message, true); } copy.disabled = false; };
        const rm = el("button", {type: "button", class: "r-btn", textContent: "Back to the game's own picture", style: "width:100%;margin-top:8px", disabled: !r.art});
        rm.onclick = async () => { rm.disabled = true; try { await look({do: "clear_art"}); state.textContent = "This player uses the game's own card picture."; show("Removed. Reopen the app to see it."); } catch (e) { show(e.message, true); rm.disabled = false; } };
@@ -486,7 +955,7 @@
      }
      async function cardBg() {
        head("Card background · " + ctx.name, true); clear(); loading();
-@@ -634,7 +656,7 @@
+@@ -634,7 +682,7 @@
        async function poll() { for (;;) { const r = await face({op: "list"}); const j = r.job || {}; barI.style.width = (j.percent || 0) + "%"; show(j.message || "", j.state === "ERROR");
          if (j.state !== "CONVERTING" && j.state !== "CANCELLING") { go.disabled = false; refresh(); if (j.state === "DONE" || j.state === "READY") show("Done. Fully close and reopen the app to see the new face."); return; } await new Promise(res => setTimeout(res, 1500)); } }
        s.body.textContent = "";
@@ -575,3 +1044,197 @@
              ok(m, "Stats saved for " + r.players.length + " players. Reopen the app before playing."); } catch (e) { fail(m, e); } go.disabled = false; };
          b.append(el("span", {class: "t-l", style: "margin-top:0", textContent: "Stats · pick a group or single stats"}), grp, chips, el("div", {class: "t-2"}, mode, val), go);
          if (sd) {
+--- a/assets/launcher/rc30-tune.js
++++ b/assets/launcher/rc30-tune.js
+@@ -91,6 +91,21 @@
+     D.tables.forEach(t => { const info = t.info || {}, game = t.game || {};
+       t.fields.forEach(f => { const off = String(f[0]); const g = off in game ? +game[off] : (f.length > 3 && f[3] != null ? +f[3] : null); const r = range(f, g, info[off]);
+         F[t.vt + ":" + off] = {f, vt: t.vt, off, g, r, flag: !!r && r[0] === 0 && r[1] === 1 && (f[2] === "b" || isFlag(f[1], info[off]))}; }); });
++    const used = new Set();
++    for (const sec of D.layout.sections) for (const tab of sec.tabs) for (const it of tab.items)
++      for (const off of it.offs) used.add(it.vt + ":" + off);
++    const tabs = [];
++    for (const t of D.tables) {
++      const rest = t.fields.filter(f => !used.has(t.vt + ":" + f[0]));
++      for (let start=0; start<rest.length; start+=24) {
++        tabs.push({title:t.key + " " + (1+start/24),items:rest.slice(start,start+24).map(f => ({
++          label:f[1],vt:t.vt,offs:[f[0]],readOnly:true,
++          desc:t.key==="act" ? "userPlayTendencyTest · Chưa xác nhận đây là trọng số quyết định AI." : ((t.info || {})[f[0]] || t.label),
++          note:"Nâng cao · " + (t.verified ? "Dữ liệu tệp" : "Cần đối chiếu trong trận")
++        }))});
++      }
++    }
++    if (tabs.length) D.layout.sections.push({id:"advanced",title:"Nâng cao",icon:"+",sub:"Tra cứu · chỉ đọc",tabs});
+     pend = {}; qpend = {}; view.sec ? section(view.sec, view.tab) : home();
+     if (note) { const m = body.querySelector(".u-msg.top"); if (m) m.textContent = note; }
+   }
+@@ -102,23 +117,24 @@
+   const dirty = () => { if (saveBtn) { const n = nPend(); saveBtn.disabled = !n; saveBtn.textContent = n ? "Save (" + n + ")" : "Save"; } };
+   const itemFields = it => it.offs.map(o => F[it.vt + ":" + o]).filter(Boolean);
+   const quickOf = sec => Q.groups.filter(g => (sec.quick || []).includes(g.group));
+-  const changed = x => isSet(x) && (x.g == null || Math.abs(cur(x) - x.g) > 1e-9);
+-  const secChanged = sec => sec.tabs.reduce((a, t) => a + t.items.filter(it => itemFields(it).some(changed)).length, 0) + quickOf(sec).filter(g => Math.abs(g.value - g.default) > 1e-6).length;
++  const changed = x => isSet(x);
++  const secChanged = sec => sec.tabs.reduce((a, t) => a + t.items.filter(it => itemFields(it).some(changed)).length, 0) + quickOf(sec).filter(g => Math.abs((qpend[g.key] ?? g.value) - g.default) > 1e-6).length;
+ 
+   function saveBar(msg) {
+     const reset = el("button", {type: "button", textContent: "Discard"}); saveBtn = el("button", {class: "p", type: "button"});
+     reset.onclick = () => { pend = {}; qpend = {}; view.sec ? section(view.sec, view.tab) : home(); };
+     saveBtn.onclick = async () => { saveBtn.disabled = true; msg.className = "u-msg top"; msg.textContent = "Saving…";
+-      try { for (const [vt, v] of Object.entries(pend)) if (Object.keys(v).length) await api({rc30tune: "set_raw", vt, values: v});
+-        if (Object.keys(qpend).length) await api({rc30tune: "set", values: qpend});
+-        await load("Saved. It reaches the game a few seconds after the next match starts."); }
++      try {
++        await api({rc30tune:"batch", tables:pend, quick:qpend});
++        await load("Đã lưu. Xem trạng thái áp dụng khi vào trận.");
++      }
+       catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; saveBtn.disabled = false; } };
+     bar.replaceChildren(reset, saveBtn); dirty();
+   }
+ 
+   /* ---------- home: section tiles + search ---------- */
+   function home() {
+-    view.sec = null; top("Gameplay tuning", "Exact engine values · changes apply in the next match");
++    view.sec = null; top("Gameplay tuning", "Giá trị tham chiếu · áp dụng khi vào trận");
+     const msg = el("div", {class: "u-msg top"}), q = el("input", {class: "u-q", type: "search", placeholder: "Search a setting (dipping, knuckle, pressing, bounce…)", value: query});
+     const grid = el("div", {class: "u-grid"}), res = el("div");
+     D.layout.sections.forEach(sec => { const n = secChanged(sec);
+@@ -127,14 +143,36 @@
+     const search = () => { query = q.value; res.textContent = ""; const k = query.trim().toLowerCase(); grid.hidden = !!k; if (!k) return;
+       let hits = 0;
+       D.layout.sections.forEach(sec => sec.tabs.forEach(t => t.items.forEach(it => {
+-        if (hits < 40 && (it.label + " " + it.desc + " " + t.title + " " + sec.title).toLowerCase().includes(k)) { hits++; const r = item(it); r.prepend(el("div", {class: "u-d2", textContent: sec.title + " › " + t.title})); res.append(r); } })));
++        if (hits < 40 && (it.label + " " + it.desc + " " + t.title + " " + sec.title + " " + itemFields(it).map(x => x.f[1]).join(" ")).toLowerCase().includes(k)) { hits++; const r = item(it); r.prepend(el("div", {class: "u-d2", textContent: sec.title + " › " + t.title})); res.append(r); } })));
+       if (!hits) res.append(el("div", {class: "u-note", textContent: "Nothing found."})); };
+     q.oninput = search;
+     const st = Q.status || {};
+-    const all = el("button", {type: "button", class: "u-more", textContent: "Reset ALL tuning to the game's values"});
+-    all.onclick = async () => { if (!await RC30Dialog.ask("Reset every tuning value to the game's own values?", "Reset")) return; all.disabled = true;
+-      try { await api({rc30tune: "reset"}); await load("Everything is back to the game's values."); } catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; all.disabled = false; } };
+-    body.replaceChildren(msg, el("p", {class: "u-note", textContent: "Pick an area, then a small tab. Every setting shows the game's own value; \"Game\" puts it back. Last match: " + (st.state || "not played yet") + ". Change 1–2 things at a time to feel the difference."}), q, grid, res, all);
++    const all = el("button", {type: "button", class: "u-more", textContent: "Reset toàn bộ tuning về ×1"});
++    all.onclick = async () => { if (!await RC30Dialog.ask("Xóa giá trị riêng và đặt Quick về ×1? Công tắc Blitz vẫn giữ nguyên.", "Reset")) return; all.disabled = true;
++      try { await api({rc30tune: "reset"}); await load("Đã xóa giá trị riêng và đặt Quick về ×1. Blitz có công tắc riêng."); } catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; all.disabled = false; } };
++    const presets = el("div",{class:"u-grid"});
++    const options = [
++      ["Sút có độ chúi","Tăng độ bốc và giữ xoáy khi rơi. Không ép loại sút.",{shot_dy:1.04,ball_dip:1.06,ball_dip_drop:1.12}],
++      ["Tạt căng, xoáy","Áp dụng cho cả hai biên.",{cross_curve:1.12,cross_speed:1.06}],
++      ["Rê sát chân","Rút ngắn nhịp chạm và giảm đẩy bóng.",{touchgap:0.94,dribble_push:0.94}],
++      ["Áp sát","Tăng áp lực phòng ngự. Không đổi luật phạt.",{press:1.15,matchup:1.1}]
++    ];
++    for (const [name,desc,params] of options) {
++      const b=el("button",{type:"button",class:"u-sec"},el("b",{textContent:name}),el("small",{textContent:desc}));
++      b.onclick=()=>{
++        Object.assign(qpend,params);
++        msg.textContent = Object.entries(params).map(([k,v])=>k+" ×"+v).join(" · ")+" · Bấm Save để lưu. Giá trị riêng được ưu tiên.";
++        dirty();
++      };
++      presets.append(b);
++    }
++    const refresh=el("button",{type:"button",class:"u-more",textContent:"Kiểm tra trạng thái"});
++    const state=el("p",{class:"u-note"});
++    const statusLine=x=>{state.textContent=(x.state || "IDLE")+" · Đã kiểm tra "+(x.checked || 0)+" · Lỗi "+(x.failed || 0)+(x.error ? " · "+x.error : "");};
++    statusLine(st);
++    refresh.onclick=async()=>{try {statusLine((await api({rc30tune:"get"})).status);} catch(e){msg.textContent=e.message;}};
++    body.replaceChildren(msg,state,refresh,q,grid,res,
++      el("p",{class:"u-note",textContent:"Gợi ý thử nghiệm · Chọn rồi bấm Save. Có thể kết hợp các nhóm."}),presets,all);
+     saveBar(msg); if (query) search();
+   }
+ 
+@@ -145,26 +183,34 @@
+     view.tab = Math.max(0, Math.min(tab, tabs.length - 1));
+     top(sec.icon + " " + sec.title, sec.sub, () => { body.scrollTop = 0; home(); });
+     const sub = el("div", {class: "u-sub"}), msg = el("div", {class: "u-msg top"}), list = el("div");
+-    tabs.forEach((t, i) => { const n = t.quick ? quick.filter(g => Math.abs(g.value - g.default) > 1e-6).length : t.items.filter(it => itemFields(it).some(changed)).length;
++    tabs.forEach((t, i) => { const n = t.quick ? quick.filter(g => Math.abs((qpend[g.key] ?? g.value) - g.default) > 1e-6).length : t.items.filter(it => itemFields(it).some(changed)).length;
+       const b = el("button", {type: "button", class: i === view.tab ? "on" : "", textContent: t.title + (n ? " · " + n : "")}); b.onclick = () => section(id, i); sub.append(b); });
+     const t = tabs[view.tab];
+     if (t.quick) {
+-      list.append(el("p", {class: "u-note", textContent: "Quick = multiply a whole group of engine values. ×1.00 = the game's own values. Exact values set in the other tabs win over these."}));
++      list.append(el("p", {class: "u-note", textContent: "Quick = multiply a whole group of engine values. ×1.00 = the game's own values. Auto bỏ giá trị riêng. Quick nhân trên giá trị nền, kể cả Blitz nếu bật."}));
+       quick.forEach(g => list.append(quickRow(g)));
+     } else t.items.forEach(it => list.append(item(it)));
+     // RC30.80: put this one tab back to the game's own values (the other tabs keep their settings)
+     const nTab = t.quick ? quick.filter(g => Math.abs(g.value - 1) > 1e-6).length : t.items.reduce((a, it) => a + itemFields(it).filter(isSet).length, 0);
+-    const rt = el("button", {type: "button", class: "u-more", textContent: "Reset \"" + t.title + "\" to the game's values" + (nTab ? " (" + nTab + ")" : "")});
+-    rt.disabled = !nTab;
+-    rt.onclick = async () => { if (!await RC30Dialog.ask("Put every setting of \"" + t.title + "\" back to the game's own values? Other tabs are not changed.", "Reset")) return;
++    const rt = el("button", {type: "button", class: "u-more", textContent: "Reset \"" + t.title + "\" to defaults" + (nTab ? " (" + nTab + ")" : "")});
++    rt.disabled = !nTab && !nPend();
++    rt.onclick = async () => { if (!await RC30Dialog.ask("Put every setting of \"" + t.title + "\" back to the game's own values? Quick and individual settings are separate.", "Reset")) return;
+       rt.disabled = true; msg.className = "u-msg top"; msg.textContent = "Resetting…";
+       try {
+-        if (t.quick) { const v = {}; quick.forEach(g => { v[g.key] = 1; }); await api({rc30tune: "set", values: v}); }
+-        else { const by = {}; t.items.forEach(it => itemFields(it).forEach(x => { if (isSet(x)) (by[x.vt] = by[x.vt] || {})[x.off] = null; }));
+-          for (const [vt, v] of Object.entries(by)) await api({rc30tune: "set_raw", vt, values: v}); }
+-        await load("\"" + t.title + "\" is back to the game's values. In a running match it returns within a few seconds.");
++        const by={},mult={};
++        if (t.quick) quick.forEach(g=>{mult[g.key]=1;});
++        else t.items.forEach(it=>itemFields(it).forEach(x=>{
++          (by[x.vt]=by[x.vt]||{})[x.off]=null;
++        }));
++        await api({rc30tune:"batch",tables:by,quick:mult});
++        for (const key of Object.keys(mult)) delete qpend[key];
++        for (const [vt,fields] of Object.entries(by)) for (const off in fields) if (pend[vt]) delete pend[vt][off];
++        const pending=pend, multipliers=qpend;
++        await load();
++        pend=pending; qpend=multipliers;
++        section(view.sec,view.tab);
+       } catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; rt.disabled = false; } };
+-    list.append(rt);
++    if (id !== "advanced") list.append(rt);
+     body.replaceChildren(sub, msg, list); body.scrollTop = 0; saveBar(msg);
+     const on = sub.querySelector(".on"); if (on) sub.scrollLeft = Math.max(0, on.offsetLeft - 40);
+   }
+@@ -179,6 +225,11 @@
+ 
+   function quickRow(g) {
+     const row = el("div", {class: "u-it"}), v0 = g.key in qpend ? qpend[g.key] : g.value;
++    const overridden = g.fields.filter(off => {
++      const x = F[g.vt+":"+off];
++      return x && isSet(x);
++    }).length;
++    if (overridden) row.append(el("div",{class:"u-note",textContent:overridden+" giá trị riêng đang ưu tiên hơn Quick."}));
+     const mark = v => row.classList.toggle("ch", Math.abs(v - g.default) > 1e-6);
+     const s = slider([g.lo, g.hi], 0.01, v0, v => { qpend[g.key] = v; mark(v); dirty(); });
+     const def = el("button", {type: "button", textContent: "×" + (+g.default).toFixed(2)}); def.title = "Mod default";
+@@ -195,6 +246,10 @@
+     row.append(head, el("div", {class: "u-d", textContent: it.desc}));
+     if (it.note) row.append(el("div", {class: "u-d2", textContent: it.note}));
+     if (!fs.length) { row.append(el("div", {class: "u-g", textContent: "Not available in this game version."})); return row; }
++    if (it.readOnly) {
++      row.append(el("div",{class:"u-g",textContent:"Chỉ đọc · " + (fs[0].g == null ? "Chưa có dữ liệu" : fmt(fs[0].g))}));
++      return row;
++    }
+     if (fs.length === 1) { row.append(single(fs[0], mark)); mark(); return row; }
+     // a group: one multiplier for every value + the single values behind a disclosure
+     const scal = fs.filter(x => x.g && x.r && !x.flag);
+@@ -202,7 +257,7 @@
+     const els = el("div", {class: "u-els", hidden: true}), ctl = [];
+     const apply = m => { fs.forEach((x, i) => { if (!scal.includes(x)) return; let v = isKeep(x.f[1]) ? 1 - (1 - x.g) / Math.max(m, 0.01) : x.g * m; if (x.f[2] !== "f") v = Math.round(v); v = clamp(v, x.r); put(x, +v.toFixed(5)); if (ctl[i]) ctl[i].set(v); }); mark(); };
+     const g = slider([0, 3], 0.01, ratio(), apply);
+-    const back = el("button", {type: "button", textContent: "Game"}); back.onclick = () => { fs.forEach((x, i) => { put(x, null); if (ctl[i]) ctl[i].set(x.g ?? 0); }); g.set(1); mark(); };
++    const back = el("button", {type: "button", textContent: "Auto"}); back.onclick = () => { fs.forEach((x, i) => { put(x, null); if (ctl[i]) ctl[i].set(x.g ?? 0); }); g.set(1); mark(); };
+     head.append(el("small", {textContent: fs.length + " values"}));
+     row.append(el("div", {class: "u-s"}, g.rg, g.n, back), el("div", {class: "u-g", textContent: "Whole group × (1.00 = game values" + (fs.some(x => isKeep(x.f[1])) ? "; higher = less friction, the ball rolls farther)" : ")")}));
+     const more = el("button", {type: "button", class: "u-more", textContent: "Show the " + fs.length + " values ▾"});
+@@ -213,6 +268,10 @@
+ 
+   function single(x, onchange, compact) {
+     const box = el("div");
++    if (x.g == null) {
++      box.append(el("div",{class:"u-g",textContent:"Chưa đọc được giá trị trong trận. Tạm khóa."}));
++      return box;
++    }
+     if (x.flag) {
+       const seg = el("div", {class: "u-seg"}); const paint = () => seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.value === +cur(x)));
+       [["0", "Off"], ["1", "On"]].forEach(([v, n]) => { const b = el("button", {type: "button", value: v, textContent: n + (x.g === +v ? " (game)" : "")}); b.onclick = () => { put(x, +v === x.g ? null : +v); paint(); onchange(); }; seg.append(b); });
+@@ -226,7 +285,7 @@
+     }
+     const step = x.f[2] === "f" ? (nice((x.r[1] - x.r[0]) / 400) || 0.0005) : 1;
+     const s = slider(x.r, step, cur(x), v => { put(x, x.f[2] === "f" ? v : Math.round(v)); onchange(); });
+-    const back = el("button", {type: "button", textContent: "Game"}); back.onclick = () => { put(x, null); s.set(x.g); onchange(); };
++    const back = el("button", {type: "button", textContent: "Auto"}); back.onclick = () => { put(x, null); s.set(x.g); onchange(); };
+     box.append(el("div", {class: "u-s"}, s.rg, s.n, back),
+       el("div", {class: "u-g", textContent: compact ? "game " + fmt(x.g) : "Game " + fmt(x.g) + " · range " + fmt(x.r[0]) + " → " + fmt(x.r[1])}));
+     box.ctl = s; return box;

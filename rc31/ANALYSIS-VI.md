@@ -29,3 +29,25 @@ Chân yếu dùng ô 42 cho tần suất, 43 cho chân thuận, 45 cho độ ch�
 - team_character có tấn công, phòng ngự, cách biệt, xu hướng hòa, sân nhà, trận lớn và ổn định trong mô phỏng CPU. Chưa xác nhận biến riêng cho độ căng thẳng, tính cách cầu thủ, xu hướng sút nhẹ hoặc power trong trận người chơi.
 - Ghi chú RC30 phần Phạm lỗi / trọng tài mô tả bảng foul chọn cảnh phim. Không có căn cứ coi đây là ngưỡng phạt. Chưa định vị logic còi, thẻ, bù giờ, bộ điều khiển replay, danh sách cutscene, hiệu ứng sét, giao diện HUD trực tiếp hay điều kiện chọn hoạt ảnh đặc biệt. Thay đổi giao diện lần này chỉ ở launcher. Không can thiệp các phần chưa xác minh này.
 - Hướng dẫn cài đặt và danh sách thử trên máy nằm trong README-RC31-VI.md. Nên giữ lại APK RC30 và save trước khi thử.
+
+## Cập nhật RC31.1 sau khi kiểm tra APK gốc
+
+Đã đối chiếu 6 phần RAR theo SHA-256 của GitHub Releases. V19.1 có 8.478 mục ZIP và V32-r2 có 9.073. libUE4.so cùng SHA-256 efd257d9e41b622d6ecb8f51f7b0a8ee8820113fd427c5572025df1c8eecc7b8 và dt270_mobile_all.cpk cùng SHA-256 6544a411746671140ed4cd804e701a2d2776ad5c2e3a2d68515a34b7aa771683. Phần app.imy khác nhau, 62 mục và 183 mục. Không thay cả launcher V19.1 bằng V32. Resource V9+ có 183 mục khớp kích thước và SHA-256 theo manifest, gồm dt870 chứa Player.bin và PlayerAppearance.bin.
+
+Đã đối chiếu 384 giá trị tĩnh với dt270, gồm 220 trường đội hình, 124 trường sút, 21 trường userPlayTendencyTest, 8 trường khống chế, 4 trường bóng, 4 trường tạt và 3 trường động tác giả. Xem verified.csv. Không suy ra 1.081 trường còn lại đều chính xác. Tệp audit_apk.py cho phép chạy lại phép kiểm tra khi có 3 APK. Kiểm thử bộ điều chỉnh dùng bộ đệm giả lập, không đo hiệu quả trong trận.
+
+### AI và chuyển động
+
+Engine có CheckCpuPlayStyle cùng các tên FEINT_STAR, DARTING_RUN, QUICK_STAR, INSIDE_CUTTER, LONG_PASSER, EARLY_CROSSER và MIDDLE_SHOOTER. Nhãn cho 63–69 dựa trên core/srv_part5.inc của dự án và dữ liệu gốc. CPU style là thử nghiệm theo từng giải. Mã 69 gợi ý xu hướng sút xa, chưa nói lên lựa chọn lực nhẹ hay power. Coman 16837662 và Messi 7511 cùng bật 63–66. Messi có thêm 68. Chưa có bằng chứng Coman ham rê do một cờ riêng. Không dùng bảng userPlayTendencyTest để ép hành vi.
+
+dt230 có Dribblemotiondata, Dribblematching, Newdribbleinfo, FootType, Footdata, KickData, Kickinfo và năm bảng dribbleMatching0–4. Chưa xác minh cách chọn chân cho từng tình huống. 46.591 trong 46.623 hồ sơ có dữ liệu motion_defaults khác chuỗi thô 51–58. Không nên chép thẳng chuỗi đó làm dáng chạy, đá phạt hoặc penalty. Bản này chưa sửa bộ chọn animation.
+
+### Replay, trọng tài và bù giờ
+
+dt220 có 13 bảng fixdemo cho ML, thay người, kết thúc, vào sân, phạm lỗi, bàn thắng, chế độ, bóng ngoài cuộc, penalty, kết quả, bóng chết, seamlessGoal và timeup. Đây là nhóm dữ liệu, không phải 13 cảnh duy nhất. dt270 chứa 3 tệp gimmick replay, 24 Path to Glory, 42 hướng dẫn. Engine có ReplayAdvantageYellow, ReplayHighlight, ReplayInjuryOmen, ReplayOutofplay. Các tệp replay mẫu chưa chứng minh có thể thay replay trận trực tiếp.
+
+CheckConditionForFoul, CheckFoulKindDetail và CheckDemoTypeFoulJudgement xuất hiện riêng. Không dùng table_foul để chỉnh độ nghiêm. AddedTimeVariousData và CheckAddedTimeVariousData là dấu vết bù giờ, không xác nhận công thức. Không sửa trọng tài, thời gian, HUD hoặc cắt cảnh.
+
+### Hiệu ứng đặc biệt
+
+Engine có EGimmickSkill cho StrongKnuckleShoot, StrongBlitzCurve, StrongLowShoot, ShootSpeedUp, MoveSpeedUp, ParameterAll120 và PowerTackle. Các tên EMatchEffectType có biến thể Aura và Armor. Chưa xác minh liên kết với ID thẻ Bale, Naruto hoặc điều kiện xuất hiện tia sét. ParameterAll120 không chứng minh trần chỉ số ở mọi chế độ là 120. Không kích hoạt cưỡng bức các trạng thái này.
