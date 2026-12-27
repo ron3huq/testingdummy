@@ -1,0 +1,44 @@
+name: FULL8 RC31 Android preview
+on:
+  workflow_dispatch:
+  push:
+    paths: [rc31/**, .github/workflows/rc31.yml]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download pinned FULL8 RC26
+        run: |
+          curl --fail --location --retry 5 -o RC26.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC26-TRANSFER-RESTORE.zip
+          echo "9873772a203064b1043f6973153d41e0bc147d74bb1f1e5e893a18bef120245f  RC26.zip" | sha256sum -c
+      - name: Verify RC30 and apply RC31 preview
+        run: |
+          mkdir payload
+          unzip -q RC26.zip 'assets/*' classes5.dex -d payload
+          rm RC26.zip
+          unzip -o -q rc30/RC30-DELTA.zip -d payload
+          unzip -o -q rc30/RC30-DELTA-2.zip -d payload
+          (cd payload && sha256sum -c --quiet ../rc30/delta.sha256)
+          python3 rc31/package.py payload
+          cp rc31/README.md payload/README-RC31-VI.md
+          (cd payload && xargs -a ../rc30/drop.txt rm -f --)
+          cp rc30/README-VI.md payload/README-RC30-VI.md
+          du -sh payload
+          (cd payload && zip -qr -4 ../FULL8-RC31-preview.zip .)
+          unzip -tq FULL8-RC31-preview.zip
+          sha256sum FULL8-RC31-preview.zip RC31-preview-over-RC30.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC31-preview
+          path: |
+            FULL8-RC31-preview.zip
+            RC31-preview-over-RC30.zip
+            SHA256SUMS
+          compression-level: 0
+          if-no-files-found: error

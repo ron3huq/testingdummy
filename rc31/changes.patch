@@ -1,0 +1,577 @@
+--- a/assets/card-designer/rc30-glb.js
++++ b/assets/card-designer/rc30-glb.js
+@@ -59,7 +59,7 @@
+     const bar = el('div', {className: 'bar'}, el('i')), msg = el('div', {className: 'msg'}), list = el('ul');
+     const box = el('div', {className: 'box'},
+       el('h2', {textContent: 'GLB face → card'}),
+-      el('p', {className: 's', id: 'rc30g-lim', textContent: 'One merged, skinned head in .glb (max 32 MB). The phone converts it offline; up to 5 players at a time.'}),
++      el('p', {className: 's', id: 'rc30g-lim', textContent: 'One merged, skinned head in .glb (max 64 MB). The phone converts it offline; up to 5 players at a time.'}),
+       el('label', {textContent: 'Find player'}), q, hits,
+       el('label', {textContent: 'Card / player ID'}), card, el('label', {textContent: 'Model (.glb)'}), pick, file,
+       bar, msg, el('div', {className: 'row'}, close, go),
+@@ -76,7 +76,23 @@
+     async function refresh() {
+       try {
+         const r = await api({rc30face: 'list'}); list.replaceChildren();
+-        const lim = document.getElementById('rc30g-lim'); if (lim && r.free != null) lim.textContent = 'One merged, skinned head in .glb (max 32 MB). The phone converts it offline; ' + r.free + ' of ' + r.user_slots + ' slots free.';
++        const lim = document.getElementById('rc30g-lim'); if (lim && r.free != null) lim.textContent = 'One merged, skinned head in .glb (max 64 MB). The phone converts it offline; ' + r.free + ' of ' + r.user_slots + ' slots free.';
++        for (const [id,profile] of Object.entries(r.profiles || {})) {
++          const sel = el('select',{style:'padding:10px;max-width:100%'});
++          for (const [value,textContent] of [['NR17','Ronaldo 2017'],['R9D2','Ronaldo 2027']])
++            sel.append(el('option',{value,textContent}));
++          sel.value = profile;
++          let last = profile;
++          sel.onchange = async () => {
++            sel.disabled = true;
++            try {
++              await api({rc30face:'fixed_profile',card:id,profile:sel.value});
++              last = sel.value; show('Face saved. Restart the game.');
++            } catch(e) { sel.value = last; show(e.message,true); }
++            finally { sel.disabled = false; }
++          };
++          list.append(el('li',{},el('label',{},'Card ' + id,el('br'),sel)));
++        }
+         if (!r.slots.length) list.append(el('li', {}, el('b', {textContent: 'No GLB faces yet'})));
+         r.slots.forEach(s => {
+           const rm = el('button', {type: 'button', textContent: 'Remove'});
+@@ -98,7 +114,7 @@
+       const f = file.files && file.files[0], id = card.value.trim();
+       if (!/^[1-9][0-9]{0,17}$/.test(id)) return show('Find a player or enter the card ID (numbers only).', true);
+       if (!f || !/\.glb$/i.test(f.name)) return show('Choose a .glb file.', true);
+-      if (f.size > 32 * 1024 * 1024) return show('GLB must be at most 32 MB.', true);
++      if (f.size > 64 * 1024 * 1024) return show('GLB must be at most 64 MB.', true);
+       busy(true); pct(0);
+       try {
+         const b = await api({rc30face: 'begin', card: id, size: f.size, name: f.name.replace(/\.glb$/i, '')});
+--- a/assets/gateway-release/work/tools/myleague_realism.py
++++ b/assets/gateway-release/work/tools/myleague_realism.py
+@@ -718,6 +718,8 @@
+                 match[side+'_team_id']=relabel[match[side+'_team_id']]
+             match.update(home_goals=0,away_goals=0)
+         rng.shuffle(fx['match_list'])
++    if int(season["competition_id"]) == 518:
++        _draw_y17(rows, rng)
+     return rows
+ 
+ 
+@@ -940,3 +942,40 @@
+     except OSError:
+         pass
+     return True
++
++
++def _draw_y17(rows, rng):
++    """Choose the best of seeded permutations, keeping intact rounds and return legs."""
++    half = len(rows[0]['match_list']) if rows else 0
++    length = 2 * half - 1
++    if half < 2 or len(rows) not in (2*length,3*length) or any(
++            len(r['match_list']) != half or r.get('is_boss_match','NO') != 'NO' for r in rows):
++        return
++    rounds = [r['match_list'] for r in rows]
++    def cost(order):
++        runs = {}
++        score = 0
++        previous = set()
++        for idx in order:
++            pairs = set()
++            for m in rounds[idx]:
++                h,a = m['home_team_id'],m['away_team_id']
++                pairs.add(tuple(sorted((h,a))))
++                for team,side in ((h,1),(a,-1)):
++                    old = runs.get(team,0)
++                    runs[team] = side + (old if old*side > 0 else 0)
++                    score += max(0,abs(runs[team])-2)**2
++            score += 1000 * len(previous & pairs)
++            previous = pairs
++        return score
++    best = list(range(len(rows)))
++    low = cost(best)
++    for _ in range(64):
++        first = list(range(length))
++        rng.shuffle(first)
++        order = [i+base for base in range(0,len(rows),length) for i in first]
++        score = cost(order)
++        if score < low:
++            best,low = order,score
++    for row,i in zip(rows,best):
++        row['match_list'] = rounds[i]
+--- a/assets/gateway-release/work/tools/myleague_worlds.py
++++ b/assets/gateway-release/work/tools/myleague_worlds.py
+@@ -61,7 +61,10 @@
+  # RC30.75: Blitz Curler for every outfield player (decided after Dipping Shot, so both stay), switchable in the launcher
+  try:
+   import rc30_tactics
+-  if 1<=params[0]<=12 and rc30_tactics.blitz_all():params[120]=1
++  if 1<=params[0]<=12 and rc30_tactics.blitz_all():
++   params[120]=1
++   params[119]=1  # Edged Crossing
++   params[103]=1  # Dipping Shot eligibility, not forced ball physics
+  except Exception:pass
+  return params
+ 
+@@ -157,6 +160,11 @@
+  rng=_rng('weather-v9',_seed(s),cid,s['team_id'],s['season'],fixture)
+  from myleague_editor_runtime import environment
+  season,condition=environment(fixture,rng,cfg)
++ from rc30_tactics import day_weather
++ mode=day_weather(s,fixture)
++ if mode in (1,2,3,4):
++  condition=dict(weather=cfg['rain_weather' if mode in (2,4) else 'fine_weather'],
++                 time_zone=cfg['night' if mode>=3 else 'day'])
+  if cid==125:season=cfg['summer']   # RC30.53: no winter in the Saudi Pro League
+  winter=season==cfg['winter']
+  host=match['home_team_id'] if match else s['team_id'];stadium=_club_stadium(host,cid,cfg)
+--- a/assets/gateway-release/work/tools/player_tuning.py
++++ b/assets/gateway-release/work/tools/player_tuning.py
+@@ -59,7 +59,7 @@
+  if len(v.get('parameters',[]))!=147 or pid not in skills:return v
+  out=dict(v);p=list(v['parameters'])
+  if pid in skills:
+-  if 'innate_skills'in out:out['innate_skills']=list(skills[pid])
++  out['innate_skills']=list(skills[pid])
+   for i,k in enumerate(editor.FLAGS):p[k]=int(i in skills[pid])
+ 
+  out['parameters']=p;return out
+--- a/assets/gateway-release/work/tools/rc30_editor.py
++++ b/assets/gateway-release/work/tools/rc30_editor.py
+@@ -23,8 +23,8 @@
+         raise ValueError('Open the club in Transfer once so its squad is known')
+     want = [int(k) for k in req.get('stats') or stat_editor.LABELS]
+     want = [k for k in want if k in stat_editor.LABELS]
+-    mode = req.get('mode', 'max'); step = int(req.get('step', 5)); target = int(req.get('value', 99))   # mode: max / step / set
+-    target = max(40, min(99, target)); step = max(1, min(30, step))
++    mode = req.get('mode', 'max'); step = int(req.get('step', 5)); target = int(req.get('value', 127))   # mode: max / step / set
++    target = max(40, min(127, target)); step = max(1, min(30, step))
+     only = set(str(x) for x in (req.get('players') or []))
+     done = []
+     for p in row['roster']:
+--- a/assets/gateway-release/work/tools/rc30_glbface.py
++++ b/assets/gateway-release/work/tools/rc30_glbface.py
+@@ -17,7 +17,7 @@
+ ALLOW = ROOT / 'face-allowlist.json'
+ REG = DATA / 'faces.json'
+ SLOTS = 8
+-MAX_GLB = 32 * 1024 * 1024
++MAX_GLB = 64 * 1024 * 1024
+ _lock = threading.RLock()
+ _job = {'state': 'IDLE'}
+ _status = {'table_written': False, 'error': None}
+@@ -221,9 +221,18 @@
+ def handle(req):
+     op = req.get('rc30face')
+     with _lock:
++        if op == 'fixed_profile':
++            card, profile = req.get('card'), req.get('profile')
++            if card not in {p[0] for p in FIXED.values()} or profile not in ('NR17', 'R9D2'):
++                raise ValueError('Unknown card or face')
++            reg = _registry()
++            reg.setdefault('fixed_profiles', {})[card] = profile
++            _save(reg)
++            return {'saved': True}
+         if op == 'list':
+             reg = _registry()
+-            return {'slots': [dict(slot=int(s), card=r['card'], name=r.get('name', ''), created=r.get('created', 0)) for s, r in sorted(reg['slots'].items(), key=lambda x: int(x[0]))],
++            return {'profiles': {c:reg.get('fixed_profiles',{}).get(c,p) for c,p in FIXED.values()},
++                    'slots': [dict(slot=int(s), card=r['card'], name=r.get('name', ''), created=r.get('created', 0)) for s, r in sorted(reg['slots'].items(), key=lambda x: int(x[0]))],
+                     'max': SLOTS, 'user_slots': SLOTS - len(FIXED), 'free': max(0, SLOTS - len(FIXED) - len(reg['slots'])), 'job': {k: v for k, v in _job.items() if k != 'trace'}, 'native': dict(_status)}
+         if op == 'find':                  # RC30.70: name search over every player (cards, My League / native players)
+             import transfer_editor
+@@ -239,7 +248,7 @@
+                 raise ValueError('Enter the card ID (numbers only)')
+             size = int(req.get('size', 0))
+             if not 0 < size <= MAX_GLB:
+-                raise ValueError('GLB must be at most 32 MB')
++                raise ValueError('GLB must be at most 64 MB')
+             reg = _registry(); slot = _free_slot(reg, card)
+             DATA.mkdir(parents=True, exist_ok=True); (DATA / 'upload.glb').write_bytes(b'')
+             _job.clear(); _job.update(state='UPLOADING', id=hashlib.sha256(('%s%f' % (card, time.time())).encode()).hexdigest()[:16],
+@@ -429,13 +438,17 @@
+         base = ctypes.cast(h.noodle_enable, ctypes.c_void_p).value - 0x13334
+         if bytes((ctypes.c_char * 4).from_address(base + 0x110080).raw) != b'RU01':
+             raise ValueError('face hook build without runtime slots')
+-        reg = _registry()['slots']
++        data = _registry()
++        reg = data['slots']
+         for i in range(SLOTS - len(FIXED)):
+             row = reg.get(str(i + 1))
+             ok = bool(row) and all((LIVE / str(i + 1) / n).exists() for n in row['files'])
+             ctypes.c_uint64.from_address(base + 0x110040 + 8 * i).value = int(row['card']) if ok else 0xFFFFFFFFFFFFFFFF
+         # RC30.23: the last two runtime slots carry existing RC26 heads on more cards (profile string written with the card)
+         for i, (card, prof) in FIXED.items():
++            choice = data.get('fixed_profiles', {}).get(card)
++            if choice in ('NR17', 'R9D2'):
++                prof = choice
+             ctypes.c_uint64.from_address(base + 0x110040 + 8 * i).value = int(card)
+             ctypes.memmove(base + 0x110080 + 8 * i, prof.encode().ljust(8, b'\0'), 8)
+         _status.update(table_written=True, error=None, fixed=len(FIXED))
+--- a/assets/gateway-release/work/tools/rc30_tactics.py
++++ b/assets/gateway-release/work/tools/rc30_tactics.py
+@@ -391,6 +391,9 @@
+     prof = list(base.get('prof', [50] * 6))
+     chem = int(cur.get('chemistry', prof[style]))
+     cid_ = _club_coach(tid)
++    explicit = config().get('coaches', {}).get(str(cid_), {})
++    prof = [explicit.get(k,v) for k,v in zip(PROF_KEYS,prof)]
++    chem = explicit.get(PROF_KEYS[style],chem)
+     cname = (db()['coaches'].get(str(cid_)) or [None, ''])[1] if cid_ else ''
+     return {'id': int(tid), 'style': style, 'chemistry': chem, 'form': cur.get('form'), 'coach': cname or base.get('coach_name', ''),
+             'native_style': base['style'], 'native_prof': prof, 'edited': bool(cur),
+@@ -725,7 +728,8 @@
+         c = d['coaches'].get(str(coach)) if coach else None
+         if c is not None:
+             v = coach_v.get(str(coach), int.from_bytes(bytes.fromhex(c[2]), 'little'))
+-            if not cur.get('reset') and 'chemistry' in cur:
++            coach_edit = cfg.get('coaches', {}).get(str(coach), {})
++            if not cur.get('reset') and 'chemistry' in cur and PROF_KEYS[style] not in coach_edit:
+                 sh = d['prof_bits'][style]; v = (v & ~(127 << sh)) | (max(1, min(99, int(cur['chemistry']))) << sh)
+             coach_v[str(coach)] = v
+     for cid, v in coach_v.items():
+@@ -960,6 +964,8 @@
+ 
+ def handle(req):
+     op = req.get('rc30tac')
++    if op in ("days", "day_save"):
++        return _days(req)
+     if op == 'newcard':     # RC30.81: Add new player was removed
+         raise ValueError('Add new player was removed')
+     if op == 'cardlook':
+@@ -1387,3 +1393,58 @@
+     manage._rc30_tactics = True
+     module.manage = manage
+     threading.Thread(target=_worker, daemon=True, name='rc30-tactics').start()
++
++
++def _season_key(s):
++    from myleague_realism import _seed
++    return '%s:%s:%s:%s' % (s['competition_id'], s['team_id'], s['season'], _seed(s))
++
++
++def day_weather(s, fixture):
++    prefs = config().get('matchdays') or {}
++    return prefs.get(_season_key(s), {}).get(str(fixture), 0)
++
++
++def _days(req):
++    import my_league
++    cid, tid = int(req['competition']), int(req['team'])
++    for conn in reversed(_stores()):
++        try:
++            s = my_league.state(conn)
++        except Exception:
++            continue
++        if s and int(s.get('competition_id', -1)) == cid and s.get('schedule_v2'):
++            break
++    else:
++        raise ValueError('Hãy bắt đầu mùa My League của giải này trước.')
++    key = _season_key(s)
++    names = {int(t['id']): t['name'] for t in _team_list(cid)}
++    if tid not in names:
++        raise ValueError('Unknown team')
++    days = []
++    with _lock:
++        d = config()
++        prefs = d.get('matchdays', {}).get(key, {})
++        for n, row in enumerate(s['schedule_v2'], 1):
++            label = 'Nghỉ'
++            for match in row['match_list']:
++                h, a = int(match['home_team_id']), int(match['away_team_id'])
++                if tid in (h, a):
++                    label = names.get(h,str(h)) + ' – ' + names.get(a,str(a))
++                    break
++            locked = bool(s.get('completed') or n < int(s['fixture']) or
++                          (n == int(s['fixture']) and s.get('active')))
++            days.append(dict(n=n, match=label, locked=locked, mode=prefs.get(str(n),0)))
++        if req['rc30tac'] == 'day_save':
++            n, mode = req['fixture'], req['mode']
++            if (key != req['seasonKey'] or type(n) is not int or not 1 <= n <= len(days)
++                    or days[n-1]['locked'] or type(mode) is not int or mode not in range(5)):
++                raise ValueError('Vòng đã khóa hoặc mùa đã đổi. Hãy mở lại lịch.')
++            if mode:
++                prefs[str(n)] = mode
++            else:
++                prefs.pop(str(n), None)
++            d.setdefault('matchdays', {})[key] = prefs
++            _save(d)
++            return {'saved': True}
++    return dict(days=days, key=key, season=s['season'])
+--- a/assets/gateway-release/work/tools/rc30_tune.py
++++ b/assets/gateway-release/work/tools/rc30_tune.py
+@@ -364,6 +364,11 @@
+             return {}
+     except Exception:
+         return {}
++    return _blitz_curves()
++
++
++@functools.lru_cache(maxsize=1)
++def _blitz_curves():
+     t = next((t for t in catalogue() if int(t['vt'], 16) == SHOOT_VT), None)
+     if not t:
+         return {}
+@@ -401,10 +406,10 @@
+ 
+ 
+ def _cycle():
+-    """RC30.80: Performance mode Cool / Battery saver -> the keep-applied check runs every 10 s instead of 5 s."""
++    """RC30.80: Performance mode Cool / Battery saver -> the keep-applied check runs every 12/20 s instead of 5 s."""
+     try:
+         import rc30_fps
+-        return 10 if rc30_fps.perf_mode() >= 1 else 5
++        return (5, 12, 20)[rc30_fps.perf_mode()]
+     except Exception:
+         return 5
+ 
+--- a/assets/gateway-release/work/tools/transfer_player_editor.py
++++ b/assets/gateway-release/work/tools/transfer_player_editor.py
+@@ -83,7 +83,7 @@
+   changes['parameters']=dict({str(k):before_parameters[k]for k in stat_editor.LABELS},**changes['parameters'])if changed else{}
+  updated=copy.deepcopy(data);v=copy.deepcopy(current)
+  for field,value in changes.items():
+-  if isinstance(value,dict):v[field]=dict(v.get(field,{}),**value)
++  if isinstance(value,dict) and not (field=='accessory_colors' and req.get('replace_colors') is True):v[field]=dict(v.get(field,{}),**value)
+   else:v[field]=value
+  validate(v);updated[key]=v
+  if len(updated)>1024:raise ValueError('Maximum 1024 Transfer player profiles')
+--- a/assets/launcher/rc30-squad.js
++++ b/assets/launcher/rc30-squad.js
+@@ -132,7 +132,7 @@
+     function draw() {
+       const keep = body.scrollTop; body.textContent = ""; bar.textContent = ""; bar.hidden = false;
+       if (S.dirty) body.append(el("div", {class: "sq-dirty", textContent: "● Unsaved changes — tap \"Save lineup\" below"}));
+-      body.append(pitchCard(), benchCard(), addCard(), rolesCard(), kitsCard(), moreCard());
++      body.append(pitchCard(), benchCard(), addCard(), rolesCard(), kitsCard());
+       const undo = el("button", {type: "button", class: "t-btn", textContent: "Undo", disabled: !S.dirty});
+       undo.onclick = () => { S.d = clone(S.base); S.dirty = false; S.sel = null; S.swap = false; S.swapA = null; draw(); };
+       const save = el("button", {type: "button", class: "t-btn p", textContent: "Save lineup", disabled: !S.dirty});
+@@ -162,7 +162,7 @@
+       const tools = el("div", {class: "sq-tools"});
+       const mv = el("button", {type: "button", class: S.edit ? "on" : "", textContent: S.edit ? "✓ Done moving" : "✥ Move players"});
+       mv.onclick = () => { S.edit = !S.edit; S.swap = false; S.swapA = null; draw(); };
+-      const sw = el("button", {type: "button", class: S.swap ? "on" : "", textContent: S.swap ? (S.swapA == null ? "Swap: pick player A…" : "…now pick player B (tap here to cancel)") : "⇄ Swap 2 players"});
++      const sw = el("button", {type: "button", class: S.swap ? "on" : "", textContent: S.swap ? (S.swapA == null ? "Pick A · tap here to finish" : "…now pick player B (tap here to cancel)") : "⇄ Swap 2 players"});
+       sw.onclick = () => { S.swap = !S.swap; S.edit = false; S.swapA = null; S.sel = null; draw(); };
+       tools.append(mv, sw);
+       const sel = S.sel != null && S.sel < 11 && !S.swap ? S.d.roster[S.sel] : null;
+@@ -200,8 +200,9 @@
+     function tap(i) {
+       if (S.swap) {
+         if (S.swapA == null) { S.swapA = i; draw(); return; }
+-        if (S.swapA !== i) swap(S.swapA, i);
+-        S.swap = false; S.swapA = null; mark(); return;
++        const a = S.swapA; S.swapA = null;
++        if (a === i || swap(a, i) === false) { draw(); return; }
++        mark(); return;
+       }
+       if (i < 11) { S.sel = S.sel === i ? null : i; draw(); return; }   // RC30.74: pitch tap selects; bench opens the sheet
+       member(i);
+@@ -214,7 +215,7 @@
+       const place = () => { R[s] = {id: bn.id, shirt: bn.shirt, name: bn.name, role: st.role, x: st.x, y: st.y};
+         R[n] = {id: st.id, shirt: st.shirt, name: st.name, role: s === 0 ? 0 : st.role, x: 0, y: 0}; };
+       // RC30.82: confirm() never shows in the launcher (it always said Cancel), so an outfield player could never go in goal
+-      if (s === 0 && bn.role !== 0) { RC30Dialog.ask(bn.name + " is not a goalkeeper. Put him in goal anyway?", "Put in goal").then(y => { if (y && R[s] === st && R[n] === bn) { place(); mark(); } }); return; }
++      if (s === 0 && bn.role !== 0) { RC30Dialog.ask(bn.name + " is not a goalkeeper. Put him in goal anyway?", "Put in goal").then(y => { if (y && R[s] === st && R[n] === bn) { place(); mark(); } }); return false; }
+       place();
+     }
+     function applyFormation(f) {
+@@ -359,11 +360,6 @@
+       body.textContent = ""; body.append(box); body.scrollTop = 0;
+     }
+ 
+-    function moreCard() {
+-      const nat = el("button", {type: "button", class: "t-btn", textContent: "Open the original Transfer screen", style: "width:100%"});
+-      nat.onclick = () => window.PrivateTransfer && window.PrivateTransfer.enter();
+-      return el("div", {class: "t-note"}, "The lineup saved here is the Transfer lineup; it applies from the next game start. ", nat);
+-    }
+     function check() {
+       const R = S.d.roster; if (R.length < 11) throw new Error("At least 11 players needed"); if (R.length > 40) throw new Error("Max 40 players");
+       if (R[0].role !== 0) throw new Error("Slot 1 must be a goalkeeper"); if (R.slice(1, 11).some(p => p.role === 0)) throw new Error("Only 1 starting goalkeeper (slot 1)");
+@@ -428,7 +424,7 @@
+       s.body.textContent = "";
+       const vals = Object.assign({}, r.values.parameters), tiles = {}, pick = new Set();
+       const en = i => (r.fields.find(f => f.index === i) || {}).name || "#" + i;
+-      const MAX = 99;
++      const MAX = 127;
+       const cnt = el("b"), m = el("div", {class: "r-msg"});
+       const paint = () => { Object.keys(tiles).forEach(k => { const t = tiles[k]; t.el.classList.toggle("on", pick.has(k)); t.v.textContent = vals[k]; t.el.classList.toggle("mx", vals[k] >= MAX); });
+         cnt.textContent = pick.size ? pick.size + " selected" : "Tap stats to select"; apply.disabled = !pick.size; apply.textContent = pick.size ? "Apply · max " + pick.size + " stat" + (pick.size > 1 ? "s" : "") + " to " + MAX : "Apply"; };
+@@ -490,16 +486,28 @@
+         el("span", {class: "r-l", textContent: "Strong foot"}), seg("43", ["Right", "Left"]),
+         el("span", {class: "r-l", textContent: "Weak foot usage"}), seg("42", ["Rarely", "Occasionally", "Often", "Regularly"]),
+         el("span", {class: "r-l", textContent: "Weak foot accuracy"}), seg("45", ["Low", "Medium", "High", "Very high"])));
+-      // pitch map: tap a position to cycle 0 none / 1 partial / 2 full, long-press = primary position
+-      const XY = [[50, 92], [50, 76], [16, 72], [84, 72], [50, 62], [50, 50], [14, 48], [86, 48], [50, 36], [16, 22], [84, 22], [50, 22], [50, 9]];
+-      const pp = el("div", {class: "r-pp"}); const primary = el("select");
+-      names.forEach((n, i) => primary.append(el("option", {value: i, textContent: n, selected: +pos["0"] === i})));
+-      const drawP = () => { pp.textContent = ""; names.forEach((n, i) => { const k = String(i + 1); const v = +(pos[k] || 0); const b = el("button", {type: "button", class: +pos["0"] === i ? "main" : "", textContent: n});
+-        b.dataset.v = v; b.style.left = XY[i][0] + "%"; b.style.top = XY[i][1] + "%"; b.onclick = () => { pos[k] = (v + 1) % 3; drawP(); }; pp.append(b); }); };
+-      primary.onchange = () => { pos["0"] = +primary.value; pos[String(+primary.value + 1)] = 2; drawP(); };
+-      drawP();
+-      s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Position"}), el("p", {class: "r-hint", textContent: "Tap to cycle: grey = cannot play · yellow = can play · green = proficient. White border = main position."}),
+-        el("span", {class: "r-l", textContent: "Main position"}), primary, el("div", {style: "margin-top:10px"}, pp)));
++      const grid = el("div", {style:"display:grid;gap:8px"});
++      // Native 147-field order is CF, SS, wings, midfield, defence, GK.
++      const slot = [13,10,11,12,6,7,8,9,5,3,4,2,1];
++      if (slot[pos[0]]) pos[slot[pos[0]]] = 2;
++      const rows = [];
++      const refresh = () => rows.forEach(({main,level},i) => {
++        main.checked = Number(pos[0]) === i;
++        level.value = String(pos[slot[i]] ?? 0); level.disabled = main.checked;
++      });
++      names.forEach((name,i) => {
++        const main = el("input",{type:"radio",name:"primaryRole",style:"width:22px;height:22px"});
++        const level = el("select",{style:"min-height:48px;width:100%"});
++        level.setAttribute("aria-label",name + " proficiency");
++        ["None","Partial","Full"].forEach((label,v) => level.append(el("option",{value:v,textContent:label})));
++        main.onchange = () => { pos[0]=i; pos[slot[i]]=2; refresh(); };
++        level.onchange = () => { pos[slot[i]]=Number(level.value); };
++        rows.push({main,level});
++        grid.append(el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center"},
++          el("label",{style:"display:flex;align-items:center;gap:8px;min-height:48px"},main,name),level));
++      });
++      refresh();
++      s.body.append(el("div",{class:"r-card"},el("h3",{textContent:"Main role · Proficiency"}),grid));
+       s.body.append(saveBar("Save foot & positions", () => T("ui712_transfer_traits_apply", Object.assign(req(), {foot, positions: pos}))));
+     }
+ 
+@@ -555,15 +563,30 @@
+       const seg = (labels, cur, set) => { const g = el("div", {class: "r-seg", style: "grid-template-columns:repeat(" + labels.length + ",minmax(0,1fr))"});
+         labels.forEach(([val, l]) => { const b = el("button", {type: "button", class: val === cur ? "on" : "", textContent: l}); b.onclick = () => { set(val); [...g.children].forEach(x => x.classList.toggle("on", x === b)); }; g.append(b); }); return g; };
+       s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Sleeves"}), seg([["original", "Original"], ["short", "Short"], ["long", "Long"], ["inner", "Undershirt"], ["highneck", "High neck"]], sleeve, x => { sleeve = x; })));
++      const inner = el("input",{type:"color",value:col[8] || col[9] || "#ffffff",style:"height:44px"});
++      const custom = el("input",{type:"checkbox",checked:!!(col[8] || col[9])});
++      inner.oninput = () => { custom.checked = true; };
++      s.body.append(el("div",{class:"r-card"},el("label",{},custom," Custom undershirt colour"),inner,
++        el("p",{class:"r-hint",textContent:"Uncheck to use the kit colour. Applies to both neck styles."})));
+       const ac = el("div", {class: "r-card"}, el("h3", {textContent: "Accessories"}), el("p", {class: "r-hint", textContent: "Original = as in game · Off = never · On = always. Pick a colour for items that are on."}));
+-      Object.entries(r.accessory_choices || {}).forEach(([k, n]) => { const c = el("input", {type: "color", value: col[k] || "#ffffff", style: "width:44px;height:34px;padding:0;border:0;background:none"});
++      Object.entries(r.accessory_choices || {}).forEach(([k, n]) => { if (k==="8" || k==="9") return; const c = el("input", {type: "color", value: col[k] || "#ffffff", style: "width:44px;height:34px;padding:0;border:0;background:none"});
+         c.oninput = () => { col[k] = c.value; };
+         ac.append(el("span", {class: "r-l", textContent: n}), el("div", {style: "display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;align-items:center"}, seg([[0, "Original"], [1, "Off"], [2, "On"]], acc[k] ?? 0, x => { acc[k] = x; }), c)); });
+       s.body.append(ac);
+       const BAND = [[0, "Original"], [1, "White"], [2, "Black wide"], [3, "Yellow"]];
+       s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Wristband"}), el("span", {class: "r-l", textContent: "Left arm"}), seg(BAND, bl, x => { bl = x; }), el("span", {class: "r-l", textContent: "Right arm"}), seg(BAND, br, x => { br = x; })));
+       s.body.append(saveBar("Save accessories", () => { const a = {}, c = {}; Object.keys(r.accessory_choices || {}).forEach(k => { a[k] = +(acc[k] || 0); }); Object.entries(col).forEach(([k, x]) => { if (acc[k] === 2 && /^#[0-9a-f]{6}$/i.test(x)) c[k] = x; });
+-        return T("ui712_transfer_player_apply", Object.assign(req(), {values: {sleeve, accessories: a, accessory_colors: c, bandage_left: bl, bandage_right: br}})); }));
++        const layer = sleeve === "inner" || sleeve === "highneck";
++        if (sleeve !== "none") {
++          a[8] = layer ? 2 : sleeve === "original" ? 0 : 1;
++          a[9] = sleeve === "highneck" ? 2 : sleeve === "original" ? 0 : 1;
++          delete c[8]; delete c[9];
++          if (layer && custom.checked) {
++            c[8] = inner.value;
++            if (a[9] === 2) c[9] = inner.value;
++          }
++        }
++        return T("ui712_transfer_player_apply", Object.assign(req(), {replace_colors:true, values: {sleeve, accessories: a, accessory_colors: c, bandage_left: bl, bandage_right: br}})); }));
+     }
+ 
+     // RC30.81: card art and card background of this player (cards and native My League players alike).  The picture
+@@ -594,13 +617,12 @@
+         catch (e) { show(e.message, true); } copy.disabled = false; };
+       const rm = el("button", {type: "button", class: "r-btn", textContent: "Back to the game's own picture", style: "width:100%;margin-top:8px", disabled: !r.art});
+       rm.onclick = async () => { rm.disabled = true; try { await look({do: "clear_art"}); state.textContent = "This player uses the game's own card picture."; show("Removed. Reopen the app to see it."); } catch (e) { show(e.message, true); rm.disabled = false; } };
+-      s.body.append(
+-        el("div", {class: "r-card"}, el("h3", {textContent: "Your own picture"}), state,
+-          el("p", {class: "r-hint", textContent: "Opens the card studio with this player's ID filled in: choose the picture, line it up in the card and miniface frames, then Save to card."}), pick),
+-        el("div", {class: "r-card"}, el("h3", {textContent: "Copy from another card"}), el("p", {class: "r-hint", textContent: "Both pictures (card + miniface) of any eFootball card become this player's."}), src,
+-          el("label", {class: "r-l", style: "display:flex;gap:8px;align-items:center;margin-top:8px"}, withBg, el("span", {textContent: "Also copy that card's background"})), copy),
+-        el("div", {class: "r-card"}, rm), msg,
+-        el("div", {class: "r-note", textContent: "Pictures and background belong to this player ID in every mode. Fully close and reopen the app before playing."}));
++      const fold = (title,...children) => el("details",{class:"r-card"},
++        el("summary",{style:"padding:12px 0;font-weight:bold",textContent:title}),...children);
++      s.body.append(el("div",{class:"r-card"},state,pick),
++        fold("Copy card & miniface",src,el("label",{style:"display:flex;gap:8px;align-items:center;min-height:48px"},withBg,"Include background"),copy),
++        fold("Restore original picture",rm),msg,
++        el("p",{class:"r-hint",textContent:"Applies to this ID in all modes. Restart after saving."}));
+     }
+     async function cardBg() {
+       head("Card background · " + ctx.name, true); clear(); loading();
+@@ -634,7 +656,7 @@
+       async function poll() { for (;;) { const r = await face({op: "list"}); const j = r.job || {}; barI.style.width = (j.percent || 0) + "%"; show(j.message || "", j.state === "ERROR");
+         if (j.state !== "CONVERTING" && j.state !== "CANCELLING") { go.disabled = false; refresh(); if (j.state === "DONE" || j.state === "READY") show("Done. Fully close and reopen the app to see the new face."); return; } await new Promise(res => setTimeout(res, 1500)); } }
+       s.body.textContent = "";
+-      s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Import 3D face"}), el("p", {class: "r-hint", textContent: "One merged, rigged head as .glb (max 32 MB). Opens the card studio with this player's ID filled in: choose the file there, the phone converts it. Up to 5 players at once (3 slots are kept for built-in faces)."}), go, bar2, msg),
++      s.body.append(el("div", {class: "r-card"}, el("h3", {textContent: "Import 3D face"}), el("p", {class: "r-hint", textContent: "One merged, rigged head as .glb (max 64 MB). Opens the card studio with this player's ID filled in: choose the file there, the phone converts it. Up to 5 players at once (3 slots are kept for built-in faces)."}), go, bar2, msg),
+         el("div", {class: "r-card"}, el("h3", {textContent: "GLB faces in use"}), list));
+       try { const r = await refresh(); if (r.job && r.job.state === "CONVERTING") { go.disabled = true; poll(); } } catch (e) { show(e.message, true); }
+     }
+--- a/assets/launcher/rc30-tactics.js
++++ b/assets/launcher/rc30-tactics.js
+@@ -16,7 +16,7 @@
+   #tac .t-top h2{flex:1;margin:0;font-size:18px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   #tac .t-top small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   #tac .t-ic{flex:none;border:1px solid var(--line2);background:var(--s2);color:var(--text);border-radius:12px;padding:8px 12px;font:600 13.5px var(--disp)}
+-  #tac .t-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:#0f0e0b}
++  #tac .t-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:#0f0e0b}
+   #tac .t-tabs button{padding:9px 1px;font-size:11.5px!important;letter-spacing:-.2px;border:1px solid var(--line2);border-radius:10px;background:var(--s1);color:var(--muted);font:700 12.5px var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+   #tac .t-tabs button.on{background:var(--grad);border-color:transparent;color:#fff}
+   #tac .t-body{flex:1;overflow:auto;padding:12px 12px 16px;-webkit-overflow-scrolling:touch}
+@@ -193,14 +193,14 @@
+   function openTeam(t) {
+     S.team = Object.assign({}, t); S.squad = null; S.styleData = null;
+     drawHead(); tabs.hidden = false; tabs.textContent = "";
+-    [["line", "Lineup"], ["tac", "Tactics"], ["coach", "Manager"], ["squad", "Players"], ["goals", "Goals"], ["id", "Identity"]].forEach(([k, n]) => {
++    [["line", "Lineup"], ["tac", "Tactics"], ["coach", "Manager"], ["squad", "Players"], ["goals", "Goals"], ["id", "Identity"], ["days", "Lịch đấu"]].forEach(([k, n]) => {
+       const b = el("button", {type: "button", class: S.tab === k ? "on" : "", textContent: n});
+       b.onclick = () => { S.tab = k; [...tabs.children].forEach(x => x.classList.toggle("on", x === b)); renderTab(); }; tabs.append(b); });
+     renderTab();
+   }
+   function renderTab() {
+     body.textContent = ""; bar.textContent = ""; bar.hidden = true; body.scrollTop = 0;
+-    ({line: tabLine, tac: tabTactics, coach: tabCoach, squad: tabSquad, goals: tabGoals, id: tabIdentity})[S.tab]();
++    ({line: tabLine, tac: tabTactics, coach: tabCoach, squad: tabSquad, goals: tabGoals, id: tabIdentity, days: tabDays})[S.tab]();
+   }
+ 
+   function tabLine() {
+@@ -329,6 +329,36 @@
+     S.squad = r.players; S.styleData = st;
+   }
+   const styleName = (list, v) => ((list || []).find(o => o.value === v) || {}).label || (v ? "Style " + v : "—");
++  async function tabDays() {
++    const box = el("div",{class:"t-card",textContent:"Đang tải…"});
++    body.append(box);
++    const cid = S.comp, tid = S.team.id;
++    try {
++      const r = await api({rc30tac:"days",competition:cid,team:tid});
++      box.textContent = "";
++      box.append(el("h3",{textContent:"Mùa " + r.season + " · " + S.team.name}),
++        el("p",{class:"t-hint",textContent:"Thời tiết áp dụng cho cả vòng. Lịch tự bốc khi bắt đầu mùa mới."}));
++      for (const day of r.days) {
++        const sel = el("select",{disabled:day.locked,style:"min-height:46px;width:100%"});
++        ["Tự động","Nắng ngày","Mưa ngày","Trời quang đêm","Mưa đêm"].forEach((n,i) =>
++          sel.append(el("option",{value:i,textContent:n})));
++        sel.value = String(day.mode);
++        const status = el("small");
++        sel.onchange = async () => {
++          sel.disabled = true; status.textContent = "Đang lưu…";
++          try {
++            const mode = +sel.value;
++            await api({rc30tac:"day_save",competition:cid,team:tid,seasonKey:r.key,fixture:day.n,mode});
++            day.mode = mode; status.textContent = "Đã lưu";
++          } catch(e) { sel.value=String(day.mode); status.textContent=e.message; }
++          finally { sel.disabled=false; }
++        };
++        box.append(el("div",{style:"padding:12px 0;border-bottom:1px solid var(--line)"},
++          el("p",{textContent:"Vòng "+day.n+" · "+day.match}),sel,status));
++      }
++    } catch(e) { box.textContent=e.message; }
++  }
++
+   async function tabSquad() {
+     const m = msgBox();
+     body.append(el("div", {class: "t-msg", textContent: "Loading players…"}));
+@@ -398,11 +428,11 @@
+         [["All", Object.keys(lb.labels).map(Number)], ["Attacking", [14, 17, 18, 19, 20, 28]], ["Passing", [21, 22, 27]], ["Defending", [15, 23, 24, 25, 26]], ["Physical", [34, 35, 36, 37, 38, 39, 40]], ["Goalkeeping", lb.gk]].forEach(([n, ids]) => {
+           const x = el("button", {type: "button", textContent: n}); x.onclick = () => { const all = ids.every(i => stats.has(i)); ids.forEach(i => all ? stats.delete(i) : stats.add(i)); drawS(); }; grp.append(x); });
+         Object.entries(lb.labels).forEach(([k, n]) => { const x = el("button", {type: "button", textContent: n}); x.dataset.k = k; x.onclick = () => { stats.has(+k) ? stats.delete(+k) : stats.add(+k); drawS(); }; chips.append(x); });
+-        const mode = el("select"); [["max", "Max 99"], ["5", "+5 (up to 99)"], ["10", "+10 (up to 99)"], ["set", "Exact value…"]].forEach(([v, n]) => mode.append(el("option", {value: v, textContent: n})));
+-        const val = el("input", {type: "number", min: 40, max: 99, value: 99});
++        const mode = el("select"); [["max", "Max 127"], ["5", "+5 (up to 127)"], ["10", "+10 (up to 127)"], ["set", "Exact value…"]].forEach(([v, n]) => mode.append(el("option", {value: v, textContent: n})));
++        const val = el("input", {type: "number", min: 40, max: 127, value: 127});
+         const go = el("button", {type: "button", class: "t-btn p", textContent: "Apply stats", style: "width:100%;margin-top:8px"});
+         go.onclick = async () => { if (!need()) return; if (!stats.size) return fail(m, new Error("Select at least 1 stat")); go.disabled = true; ok(m, "Saving…");
+-          try { const mv = mode.value; const r = await ed("tbulk", {team_id: t.id, competition: S.comp, players: [...pick], stats: [...stats], mode: mv === "max" ? "max" : mv === "set" ? "set" : "step", step: +mv || 0, value: mv === "set" ? +val.value : 99});
++          try { const mv = mode.value; const r = await ed("tbulk", {team_id: t.id, competition: S.comp, players: [...pick], stats: [...stats], mode: mv === "max" ? "max" : mv === "set" ? "set" : "step", step: +mv || 0, value: mv === "set" ? +val.value : 127});
+             ok(m, "Stats saved for " + r.players.length + " players. Reopen the app before playing."); } catch (e) { fail(m, e); } go.disabled = false; };
+         b.append(el("span", {class: "t-l", style: "margin-top:0", textContent: "Stats · pick a group or single stats"}), grp, chips, el("div", {class: "t-2"}, mode, val), go);
+         if (sd) {
