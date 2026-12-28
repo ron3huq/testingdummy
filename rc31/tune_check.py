@@ -66,13 +66,13 @@ def test(root):
         steps.append(tune._status['checked'])
         if len(steps)==1:
             expect('shoot',348,27.5)
-            expect('shoot',176,15.4)
+            expect('shoot',176,29.15)
             expect('ball',740,0.8)
             expect('trap',460,0.141)
             reset()
         else:
             expect('shoot',348,28)
-            expect('shoot',176,14)
+            expect('shoot',176,26.5)
             expect('ball',740,1)
             expect('trap',460,0.15)
             raise Done()

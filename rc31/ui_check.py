@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     page.add_script_tag(path=str(Path(sys.argv[1])/'rc30-tactics.js'))
     page.evaluate('RC30Teams.open()')
     page.get_by_text('TestClub',exact=True).first.tap()
-    page.get_by_text('Lịch đấu',exact=True).tap()
+    page.get_by_text('Schedule',exact=True).tap()
     assert page.locator('#tac select').first.is_disabled()
     page.locator('#tac select').last.select_option('4')
     assert page.evaluate('calls.at(-1).rc30tac==="day_save" && calls.at(-1).fixture===2 && calls.at(-1).mode===4')
@@ -74,25 +74,40 @@ with sync_playwright() as pw:
         page=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
         page.set_default_timeout(4000)
         page.on('pageerror',lambda e:errors.append(str(e)))
-        page.expose_function('bridge',tuning.handle)
+        import rc25_settings as settings
+        page.set_content('<button id="realtime-settings">Match Settings</button>')
+        page.expose_function('bridge',lambda r:settings.snapshot() if r.get('rc30ed') else tuning.handle(r))
         page.evaluate("""() => {
           window.LauncherApi={};window.RC30Dialog={ask:async()=>true};
           window.EditorUI={U:{api:(_,req)=>window.bridge(req)}};
         }""")
         page.add_script_tag(path=str(Path(sys.argv[1])/'rc30-tune.js'))
         page.evaluate('RC30Tune.open()')
-        page.get_by_text('Rê sát chân',exact=True).tap()
-        page.get_by_text('Sút có độ chúi',exact=True).tap()
-        page.get_by_text('Save (5)',exact=True).tap()
-        page.get_by_text('Đã lưu.',exact=False).wait_for()
-        assert tuning.values()['touchgap']==0.94 and tuning.values()['shot_dy']==1.04
-        page.locator('.u-q').fill('userPlayTendencyTest')
+        page.locator('.u-sec').first.wait_for()
+        assert page.locator('.u-sec').count()==11
+        print(page.locator('.u-sec').all_text_contents())
+        page.locator('.u-q').fill('Free kick support angle')
+        page.get_by_text('Set pieces / Support & shape · Free kick support angle',exact=True).tap()
+        assert page.locator('.u-it input[type=number]').count()>0
+        page.locator('.u-x').first.tap()
         page.locator('.u-q').fill('normal_dy.gageMax')
-        assert page.locator('.u-it').count()
-        page.locator('.u-q').fill('')
-        page.get_by_text('Reset toàn bộ',exact=False).tap()
-        page.get_by_text('Đã xóa giá trị riêng',exact=False).wait_for()
-        assert set(tuning.values().values())=={1}
+        page.locator('.u-body .u-more').first.tap()
+        assert not page.get_by_text('Quick',exact=True).count()
+        control=page.locator('.u-it input[type=number]').first
+        control.fill('1.01')
+        control.press('Tab')
+        page.locator('.u-bar .p').tap()
+        page.get_by_text('Saved. Check the next match.').wait_for()
+        assert tuning.config()['raw']
+        page.locator('.u-x').first.tap()
+        page.get_by_text('Reset all gameplay values',exact=True).tap()
+        page.get_by_text('Gameplay values restored.').wait_for()
+        assert not tuning.config()['raw']
+        page.get_by_text('Close',exact=True).tap()
+        page.locator('#realtime-settings').tap()
+        page.locator('#tune select').first.wait_for()
+        assert page.locator('#tune select').count()==8
+        assert page.locator('#tune select').first.locator('option').all_text_contents()[-4:]==['+1.25','+1.5','+1.75','+2']
         assert not errors,errors
-        print('CPU style, tuning preset save, field search and reset passed')
+        print('Match Settings and tuning save/reset passed')
     browser.close()

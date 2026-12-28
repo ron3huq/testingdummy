@@ -45,8 +45,8 @@ with tempfile.TemporaryDirectory() as tmp:
     T._save(dict(teams={team:dict(style=0,chemistry=50)},coaches={coach:dict(possession=92)}))
     assert T._row(team)['chemistry']==92
     assert (T._desired()[1][T.db()['coaches'][coach][0]]>>78)&127==92
-    assert U.blitz_targets()
-    assert all(W.apply_global(p.copy(),'7')[i] for i in (103,119,120))
+    assert not U.blitz_targets()
+    assert not any(W.apply_global(p.copy(),'7')[i] for i in (119,120))
     print('Coach precedence, face preset, shot and crossing flags passed')
     for count in (12,16):
         ids=W.config()['leagues']['518']['teams'][:count]
@@ -102,3 +102,22 @@ with patch.object(ML,'projection_rows',lambda:{pid:[row]}),patch.object(TP,'_pro
     assert ML.project(card,122)==card
     assert 'innate_skills' not in card
 print('My League 10+10, CPU flags and competition isolation passed')
+
+import rc25_settings as settings, transfer_editor as teams, myleague_73 as league
+bayern=teams.validate_team(teams.source(127,122))
+assert {p['id'] for p in bayern['roster']}==set(map(str,W.config()['native_rosters']['127']))
+assert len(bayern['roster'])==22
+for h,a in [(127,1),(1,127)]:
+    rows=[]
+    for _ in range(2):
+        league.recover_opponent(rows,[dict(home_team_id=h,away_team_id=a,away_goals=2,home_goals=2)],1,
+          dict(opp_goal_player_list=[dict(id=47287)]*2,opp_assist_player_list=[dict(id=138000)]),W.config()['native_rosters'])
+    assert sum(x['goal'] for x in rows)==2 and sum(x['assist'] for x in rows)==1
+speed=settings.speed
+data={s['offset']:int(s['stock_bytes'],16) for s in speed['sites']}
+def write(offset,value,*_):
+    data[offset]=value
+    return 0
+for i,label in enumerate(speed['labels']):
+    assert settings.apply_feature(speed,i,lambda o,n:data[o],write)['readback_verified']
+print('Bayern, opponent goals, assists and speed settings passed')

@@ -23,7 +23,7 @@ subprocess.run(['patch','-p1','--batch','--forward','--fuzz=0','-i',str(HERE/'ch
 for path in sources:
     if path.suffix == '.js':
         subprocess.run(['node','--check',path],check=True)
-    else:
+    elif path.suffix == '.py':
         compile(path.read_bytes(),str(path),'exec')
 bundle = tools/'noodle_bundle.json'
 data = bundle.read_text()
@@ -48,6 +48,6 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
     sources[path] = None
 subprocess.run([sys.executable,'-B',HERE/'check.py',tools],check=True)
 subprocess.run([sys.executable,'-B',HERE/'tune_check.py',tools],check=True)
-with zipfile.ZipFile(ROOT.parent/'RC31.1-preview-over-RC30.zip','w',zipfile.ZIP_DEFLATED) as out:
+with zipfile.ZipFile(ROOT.parent/'RC32-preview-over-RC30.zip','w',zipfile.ZIP_DEFLATED) as out:
     for path in sorted(sources):
         out.write(path,path.relative_to(ROOT))

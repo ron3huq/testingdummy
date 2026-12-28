@@ -1238,3 +1238,691 @@
      box.append(el("div", {class: "u-s"}, s.rg, s.n, back),
        el("div", {class: "u-g", textContent: compact ? "game " + fmt(x.g) : "Game " + fmt(x.g) + " · range " + fmt(x.r[0]) + " → " + fmt(x.r[1])}));
      box.ctl = s; return box;
+--- a/assets/gateway-release/work/tools/myleague_73.py
++++ b/assets/gateway-release/work/tools/myleague_73.py
+@@ -66,6 +66,33 @@
+         m=own(fx)
+         if m:return idx,rows[idx],m
+     raise ValueError('selected team missing from season')
++
++def recover_opponent(rows,matches,own,req,rosters):
++    # Never guess a scorer. Only merge events missing from existing totals.
++    if not isinstance(req,dict):return
++    from collections import Counter
++    for match in matches:
++        h,a=int(match['home_team_id']),int(match['away_team_id'])
++        if own not in (h,a):continue
++        opp=a if h==own else h
++        limit=int(match.get('away_goals' if h==own else 'home_goals') or 0)
++        valid=set(map(str,rosters.get(str(opp),[])))
++        for stat in ('goal','assist'):
++            events=req.get('opp_'+stat+'_player_list')
++            if not isinstance(events,list) or not 0<len(events)<=limit:continue
++            counts=Counter(str(e.get('id')) for e in events if isinstance(e,dict) and str(e.get('id')) in valid)
++            existing=[r for r in rows if int(r['team_id'])==opp]
++            have=Counter()
++            for r in existing:have[str(r.get('player_id'))]+=int(r.get(stat) or 0)
++            missing=counts-have
++            if sum(have.values())+sum(missing.values())>limit:continue
++            for pid,n in missing.items():
++                r=next((r for r in existing if str(r.get('player_id'))==pid),None)
++                if r is None:
++                    r=dict(team_id=opp,player_id=int(pid),goal=0,assist=0)
++                    rows.append(r)
++                r[stat]=int(r.get(stat) or 0)+n
++
+ 
+ def project_registry(ziru,cfg):
+     names=copy.deepcopy(ziru.team_names());names.update(cfg.get('team_names',{}))
+@@ -160,7 +187,8 @@
+         for match in matches:
+             if own in (int(match['home_team_id']),int(match['away_team_id'])):
+                 actual_teams.update((int(match['home_team_id']),int(match['away_team_id'])))
+-        result=[r for r in original if int(r['team_id'])in actual_teams]
++        result=[dict(r) for r in original if int(r['team_id'])in actual_teams]
++        recover_opponent(result,matches,own,req,rosters)
+         previous=getattr(realism._event_context,'current',None)
+         realism._event_context.current=(s,int(fixture))
+         try:
+--- a/assets/gateway-release/work/tools/rc25_settings.py
++++ b/assets/gateway-release/work/tools/rc25_settings.py
+@@ -5,6 +5,14 @@
+ import copy,ctypes as C,hashlib,json,platform,threading,time
+ HERE=Path(__file__).resolve().parent;KEY='rc25_realtime_settings';ENGINE_SHA='efd257d9e41b622d6ecb8f51f7b0a8ee8820113fd427c5572025df1c8eecc7b8';LIB_SHA='698c5fb4946a08af0132ac07a847edbf12d27f03bf6c375884d548296b8e5287'
+ FEATURES=json.loads((HERE/'rc25_settings_presets.json').read_text())
++FEATURES=[f for f in FEATURES if f['name']!='Snow']
++speed=next(f for f in FEATURES if f['name']=='Game Speed')
++# Append to preserve old save indices.
++for level in (1.25,1.5,1.75):
++ row=speed['values'][3].copy()
++ row[1]=0x52800000 | (round((27+3*level)*16)<<5)
++ speed['labels'].append('+%g'%level)
++ speed['values'].append(row)
+ for feature in FEATURES:
+  for row in feature['values']:
+   for i,site in enumerate(feature['sites']):row[i]&=(1<<(site['length']*8))-1
+@@ -37,7 +45,7 @@
+   d=t.config();d['perf_mode']=int(v);t._save(d)
+ VIRTUAL={PERF:(_perf_get,_perf_set),BLITZ:(lambda:1 if _t().blitz_all() else 0,_blitz_set),MATCH_TIME:(lambda:MATCH_MINUTES.index(match_minutes()),_mt_set)}
+ FEATURES.append(dict(name=PERF,labels=['Default','Cool','Battery saver'],stock=0,sites=[],values=[[],[],[]],virtual=True))
+-FEATURES.append(dict(name=BLITZ,labels=['OFF','ON'],stock=1,sites=[],values=[[],[]],virtual=True))
++VIRTUAL.pop(BLITZ)
+ FEATURES.append(dict(name=MATCH_TIME,labels=['Game default']+['%d min'%m for m in MATCH_MINUTES[1:]],stock=0,sites=[],values=[[]]*len(MATCH_MINUTES),virtual=True))
+ def _hook_match_time():
+  """Wrap ml_event_entry._project_difficulty (called for the My League event only, every time the event list is built)
+@@ -119,7 +127,7 @@
+  return dict(name=f['name'],labels=f['labels'],stock=f['stock'],selected=_choices.get(f['name'],f['stock']),status=_status.get(f['name'],dict(state='pending'if f['name']in _choices else'default')))
+ 
+ def snapshot():
+- return dict(features=[_row(f)for f in FEATURES],engine_ready=_native is not None,note='Saved settings apply after Enter Game. Time/Snow should be selected before starting a match. Applied means native bytes were read back; visual results need device confirmation.')
++ return dict(features=[_row(f)for f in FEATURES],engine_ready=_native is not None,note='Saved settings apply after Enter Game. Time should be selected before starting a match. Applied means native bytes were read back; visual results need device confirmation.')
+ 
+ def _migrate(c,raw):
+  # RC30.24: drop settings that no longer exist (Slow Motion) and move old 5-step Game Speed choices onto the 8-step list
+--- a/assets/gateway-release/work/tools/rc30_editor.py
++++ b/assets/gateway-release/work/tools/rc30_editor.py
+@@ -5,7 +5,7 @@
+                 goalkeepers only get goalkeeping abilities, outfield players never get them."""
+ import functools, json
+ 
+-ALLOWED = {'ui712_stats_get', 'ui712_stats_apply', 'ui78_appearance_get', 'ui78_appearance_apply'}
++ALLOWED = {'rc25_settings_get','rc25_settings_save','ui712_stats_get', 'ui712_stats_apply', 'ui78_appearance_get', 'ui78_appearance_apply'}
+ # RC30.72: the launcher "Đội hình" tab and the player sheet use the Transfer actions directly (same data as the native screen)
+ ALLOWED |= {'ui712_transfer_get', 'ui712_transfer_save', 'ui712_transfer_kits', 'ui712_transfer_move', 'ui712_transfer_list',
+             'ui712_transfer_player_get', 'ui712_transfer_player_apply', 'ui712_transfer_traits_get',
+--- a/assets/gateway-release/work/tools/rc30_tactics.py
++++ b/assets/gateway-release/work/tools/rc30_tactics.py
+@@ -108,15 +108,7 @@
+ 
+ 
+ def blitz_all():
+-    """RC30.75: every outfield player gets Blitz Curler (curl shots become Blitz curlers). On unless switched off in the
+-    launcher (Teams home). Read per player projection, so cached on the config file's mtime."""
+-    try:
+-        stamp = CFG.stat().st_mtime_ns
+-    except OSError:
+-        return True
+-    if stamp != _blitz['stamp']:
+-        _blitz.update(stamp=stamp, v=bool(config().get('blitz_all', True)))
+-    return _blitz['v']
++    return False
+ 
+ 
+ def coach_decode(bits_hex):
+@@ -481,6 +473,8 @@
+             ids = [str(p['id']) for p in edited.get('roster', [])]
+     except Exception:
+         ids = []
++    if not ids and int(cid)==122 and int(tid)==127:
++        ids=[str(x) for x in myleague_worlds.config()['native_rosters']['127']]
+     if not ids:
+         try:
+             ids = [str(x) for x in (R._rankings._rosters().get(str(int(tid))) or [])]
+@@ -1416,7 +1410,7 @@
+         if s and int(s.get('competition_id', -1)) == cid and s.get('schedule_v2'):
+             break
+     else:
+-        raise ValueError('Hãy bắt đầu mùa My League của giải này trước.')
++        raise ValueError('Start a season in this league first.')
+     key = _season_key(s)
+     names = {int(t['id']): t['name'] for t in _team_list(cid)}
+     if tid not in names:
+@@ -1426,7 +1420,7 @@
+         d = config()
+         prefs = d.get('matchdays', {}).get(key, {})
+         for n, row in enumerate(s['schedule_v2'], 1):
+-            label = 'Nghỉ'
++            label = 'Bye'
+             for match in row['match_list']:
+                 h, a = int(match['home_team_id']), int(match['away_team_id'])
+                 if tid in (h, a):
+@@ -1439,7 +1433,7 @@
+             n, mode = req['fixture'], req['mode']
+             if (key != req['seasonKey'] or type(n) is not int or not 1 <= n <= len(days)
+                     or days[n-1]['locked'] or type(mode) is not int or mode not in range(5)):
+-                raise ValueError('Vòng đã khóa hoặc mùa đã đổi. Hãy mở lại lịch.')
++                raise ValueError('Round locked or season changed. Reload schedule.')
+             if mode:
+                 prefs[str(n)] = mode
+             else:
+--- a/assets/gateway-release/work/tools/rc30_tune.py
++++ b/assets/gateway-release/work/tools/rc30_tune.py
+@@ -106,7 +106,7 @@
+     """{key: multiplier} with the defaults of the spec for keys never set."""
+     c = config() if snapshot is None else snapshot; out = {}
+     for g in spec():
+-        v = c.get(g['key'], g['default'])
++        v = c.get(g['key'], 1.0) if c.get('direct_version')==32 else 1.0
+         try:
+             v = float(v)
+         except (TypeError, ValueError):
+@@ -144,6 +144,9 @@
+             c = {k:1.0 for k in keys}
+         else:
+             c = json.loads(CFG.read_text()) if CFG.exists() else {}
++        if c.get('direct_version')!=32:
++            for k in keys:c.pop(k,None)
++            c['direct_version']=32
+         quick = req.get('values',{}) if op == 'set' else req.get('quick',{})
+         updates = {req['vt']:req.get('values',{})} if op == 'set_raw' else req.get('tables',{})
+         for k,val in quick.items():
+--- a/assets/gateway-release/work/tools/transfer_editor.py
++++ b/assets/gateway-release/work/tools/transfer_editor.py
+@@ -86,6 +86,15 @@
+ 
+ def source(tid,cid):
+  exact=profiles.get(key(tid,cid));global_row=profiles.get(key(tid,0));native=captures();row=exact or global_row or native.get(key(tid,cid))or classic(tid,cid)or native.get(key(tid,0))
++ if tid==127 and cid==122 and not exact and not global_row:
++  import myleague_worlds
++  ids=list(map(str,myleague_worlds.config()['native_rosters']['127']))
++  numbers=[1,2,4,19,27,6,8,17,14,10,9,3,45,7,11,44,21,42,40,41,23,36]
++  if len(ids)==22 and (not row or {str(p['id']) for p in row['roster']}!=set(ids)):
++   slots=next(x['slots'] for x in formation_choices() if x['name']=='4-2-3-1')
++   order=[0,1,2,4,3]+list(range(5,22))
++   roster=[dict(slots[i] if i<11 else dict(role=0,x=0,y=0),id=ids[j],shirt=numbers[j]) for i,j in enumerate(order)]
++   row=dict(team_id=127,competition=122,name='FC Bayern München',roster=roster,captain=ids[0],kickers=[None]*6,source='UCL_CONFIG_4231')
+  if not row:return None
+  row=copy.deepcopy(row);row['team_id']=tid;row['competition']=cid
+  # Bench primary roles come from canonical native Player records, not guessed positions.
+--- a/assets/launcher/editor-private.js
++++ b/assets/launcher/editor-private.js
+@@ -119,7 +119,7 @@
+ })();
+ 
+ // Separate entry points reuse the native Transfer UI and its full controls.
+-for(const tool of ["event-ucl-edit","event-wc-edit","realtime-settings"]){
++for(const tool of ["event-ucl-edit","event-wc-edit"]){
+  const button=document.getElementById(tool);
+  if(button)button.addEventListener("click",()=>EditorUI.U.run("Opening…",()=>EditorUI.U.api("privateTool",{tool})));
+ }
+--- a/assets/launcher/index.html
++++ b/assets/launcher/index.html
+@@ -39,7 +39,7 @@
+ 
+     <p class="sec-h">Match</p>
+     <div class="quick-grid g2" id="grid-match">
+-<button class="quick" id="realtime-settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b>Match Settings</b><small>Performance · Speed · Camera · PC Mode · Time · Snow · Blitz · Match time</small></button>
++<button class="quick" id="realtime-settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><b>Match Settings</b><small>Speed · Duration · Camera · Performance</small></button>
+ <button class="quick" id="private-single-player" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M7 21v-5a5 5 0 0 1 10 0v5"/></svg><b>Single Player</b><small>Control one player by ID</small></button>
+     </div>
+ 
+--- a/assets/launcher/rc30-squad.js
++++ b/assets/launcher/rc30-squad.js
+@@ -408,7 +408,7 @@
+       const grp = (t, sub, ...items) => el("section", {class: "r-g"}, el("div", {class: "r-gh"}, t, el("small", {textContent: sub})), el("div", {class: "r-grid"}, ...items));
+       s.body.append(
+         grp("Ability", "how good he is", T_("📊", "Stats", "Tap stats, apply = max", abilities), T_("✦", "Skills & Boosters", "Toggle skills, 3 boosters", skills), T_("⚽", "Foot & positions", "Strong foot, weak foot, positions", footPos)),
+-        grp("Style", "how he plays", T_("🧭", "Playstyle", "Attacking and defensive playstyle", playstyle), T_("⚙", "CPU style", "Xu hướng AI · thử nghiệm", tendencies), T_("📈", "Form", "Condition in My League", form)),
++        grp("Style", "how he plays", T_("🧭", "Playstyle", "Attacking and defensive playstyle", playstyle), T_("⚙", "CPU style", "CPU tendencies · experimental", tendencies), T_("📈", "Form", "Condition in My League", form)),
+         grp("Look", "how he looks", T_("🎉", "Celebrations", "Goal celebrations", celebrate), T_("🧤", "Accessories & sleeves", "Socks, tape, gloves, undershirt, sleeves", gear), T_("🗿", "GLB face", "3D face from a .glb file", glb)),
+         grp("Card", "how his card looks", T_("🖼", "Card art", "Picture + miniface, copy from a card", cardArt), T_("🎴", "Card background", "Original, Epic, Big Time or any card", cardBg)),
+         el("div", {class: "r-note", textContent: "Changes apply to this player in the selected competition only. Save before playing, then reopen the app. Goals per season is set in the Goals tab."}));
+@@ -517,11 +517,11 @@
+       try { r=await T("ui712_transfer_player_get",req()); }
+       catch(e){ s.body.textContent=e.message; return; }
+       const flags=r.values.tendencies, changes={};
+-      const card=el("div",{class:"r-card"},el("h3",{textContent:"Xu hướng AI · thử nghiệm"}),
+-        el("p",{class:"r-hint",textContent:"Các cờ theo hồ sơ cầu thủ, không phải xác suất. Chưa xác nhận từng hành vi trên Android."}),
++      const card=el("div",{class:"r-card"},el("h3",{textContent:"CPU tendencies · experimental"}),
++        el("p",{class:"r-hint",textContent:"Preferences cannot force an action. Match behavior requires testing."}),
+         el("p",{class:"r-hint",textContent:r.data_source_label || ""}));
+-      const labels=["Trickster · động tác giả","Mazing Run · rê lắt léo","Speeding Bullet · bứt tốc",
+-        "Incisive Run · cắt vào trong","Long Ball Expert · chuyền dài","Early Cross · tạt sớm","Long Ranger · sút xa"];
++      const labels=["Trickster · feints","Mazing Run · close control","Speeding Bullet · acceleration",
++        "Incisive Run · cut inside","Long Ball Expert · long passes","Early Cross · early delivery","Long Ranger · distance shots"];
+       labels.forEach((label,i)=>{
+         const k=String(i+63);
+         const b=el("input",{type:"checkbox",checked:flags[k]===1,style:"height:24px;width:24px"});
+--- a/assets/launcher/rc30-tactics.js
++++ b/assets/launcher/rc30-tactics.js
+@@ -193,7 +193,7 @@
+   function openTeam(t) {
+     S.team = Object.assign({}, t); S.squad = null; S.styleData = null;
+     drawHead(); tabs.hidden = false; tabs.textContent = "";
+-    [["line", "Lineup"], ["tac", "Tactics"], ["coach", "Manager"], ["squad", "Players"], ["goals", "Goals"], ["id", "Identity"], ["days", "Lịch đấu"]].forEach(([k, n]) => {
++    [["line", "Lineup"], ["tac", "Tactics"], ["coach", "Manager"], ["squad", "Players"], ["goals", "Goals"], ["id", "Identity"], ["days", "Schedule"]].forEach(([k, n]) => {
+       const b = el("button", {type: "button", class: S.tab === k ? "on" : "", textContent: n});
+       b.onclick = () => { S.tab = k; [...tabs.children].forEach(x => x.classList.toggle("on", x === b)); renderTab(); }; tabs.append(b); });
+     renderTab();
+@@ -330,31 +330,31 @@
+   }
+   const styleName = (list, v) => ((list || []).find(o => o.value === v) || {}).label || (v ? "Style " + v : "—");
+   async function tabDays() {
+-    const box = el("div",{class:"t-card",textContent:"Đang tải…"});
++    const box = el("div",{class:"t-card",textContent:"Loading…"});
+     body.append(box);
+     const cid = S.comp, tid = S.team.id;
+     try {
+       const r = await api({rc30tac:"days",competition:cid,team:tid});
+       box.textContent = "";
+-      box.append(el("h3",{textContent:"Mùa " + r.season + " · " + S.team.name}),
+-        el("p",{class:"t-hint",textContent:"Thời tiết áp dụng cho cả vòng. Lịch tự bốc khi bắt đầu mùa mới."}));
++      box.append(el("h3",{textContent:"Season " + r.season + " · " + S.team.name}),
++        el("p",{class:"t-hint",textContent:"Weather applies to the entire round. New seasons draw a fresh schedule."}));
+       for (const day of r.days) {
+         const sel = el("select",{disabled:day.locked,style:"min-height:46px;width:100%"});
+-        ["Tự động","Nắng ngày","Mưa ngày","Trời quang đêm","Mưa đêm"].forEach((n,i) =>
++        ["Automatic","Clear · Day","Rain · Day","Clear · Night","Rain · Night"].forEach((n,i) =>
+           sel.append(el("option",{value:i,textContent:n})));
+         sel.value = String(day.mode);
+         const status = el("small");
+         sel.onchange = async () => {
+-          sel.disabled = true; status.textContent = "Đang lưu…";
++          sel.disabled = true; status.textContent = "Saving…";
+           try {
+             const mode = +sel.value;
+             await api({rc30tac:"day_save",competition:cid,team:tid,seasonKey:r.key,fixture:day.n,mode});
+-            day.mode = mode; status.textContent = "Đã lưu";
++            day.mode = mode; status.textContent = "Saved";
+           } catch(e) { sel.value=String(day.mode); status.textContent=e.message; }
+           finally { sel.disabled=false; }
+         };
+         box.append(el("div",{style:"padding:12px 0;border-bottom:1px solid var(--line)"},
+-          el("p",{textContent:"Vòng "+day.n+" · "+day.match}),sel,status));
++          el("p",{textContent:"Round "+day.n+" · "+day.match}),sel,status));
+       }
+     } catch(e) { box.textContent=e.message; }
+   }
+--- a/assets/launcher/rc30-tune.js
++++ b/assets/launcher/rc30-tune.js
+@@ -1,9 +1,4 @@
+-/* RC30.72 · Gameplay tuning.  Curated layout (rc30_tune_layout.json, built by rc30_tune_layout_src.py): 11 sections ->
+-   small sub-tabs -> items.  Each item is one setting: a slider + number box for one value, or a "whole group" slider for
+-   arrays (6 pitch surfaces, 6 power-curve points, 14 movement types...) with the single values behind "Show values".
+-   "Quick" sub-tab = the multipliers of rc30-tune.json (x1.00 = game value).  Exact values (other sub-tabs) are written as
+-   they are and win over the multipliers.  Python: rc30_tune.py (ops get / set / all / set_raw / reset).
+-   UI text English; explanations Vietnamese. */
++/* RC32 · Direct gameplay editing and match settings. */
+ (() => {
+   "use strict";
+   if (!(window.EditorUI && window.LauncherApi)) return;
+@@ -67,7 +62,7 @@
+   const fmt = v => String(+(+v).toFixed(4));
+   const clamp = (v, r) => Math.min(r[1], Math.max(r[0], v));
+ 
+-  let root, body, bar, D = null, Q = null, pend = {}, qpend = {}, view = {sec: null, tab: 0}, query = "", saveBtn = null;
++  let root, body, bar, D = null, Q = null, pend = {}, view = {sec: null, tab: 0}, query = "", saveBtn = null;
+   let F = {};   // "vt:off" -> {f, vt, off, g (game value), r (range), flag}
+ 
+   function open() { if (!root) build(); root.hidden = false; load(); }
+@@ -94,127 +89,165 @@
+     const used = new Set();
+     for (const sec of D.layout.sections) for (const tab of sec.tabs) for (const it of tab.items)
+       for (const off of it.offs) used.add(it.vt + ":" + off);
+-    const tabs = [];
+-    for (const t of D.tables) {
+-      const rest = t.fields.filter(f => !used.has(t.vt + ":" + f[0]));
+-      for (let start=0; start<rest.length; start+=24) {
+-        tabs.push({title:t.key + " " + (1+start/24),items:rest.slice(start,start+24).map(f => ({
+-          label:f[1],vt:t.vt,offs:[f[0]],readOnly:true,
+-          desc:t.key==="act" ? "userPlayTendencyTest · Chưa xác nhận đây là trọng số quyết định AI." : ((t.info || {})[f[0]] || t.label),
+-          note:"Nâng cao · " + (t.verified ? "Dữ liệu tệp" : "Cần đối chiếu trong trận")
+-        }))});
++    const extra={
++      team:["Support & shape",{
++        adjustAngle_FreeKickSupport:["Free kick support angle","Tăng để mở góc di chuyển hỗ trợ khi đá phạt."],
++        adjustSupportDist_FreeKick:["Free kick spacing","Tăng để giãn khoảng cách hỗ trợ đá phạt."],
++        adjustDfLineWidth_GoalKick:["Goal kick line width","Tăng để mở rộng hàng thủ khi phát bóng."],
++        adjustReturnDist:["Recovery distance","Tăng ngưỡng khoảng cách dùng khi cầu thủ quay về vị trí."]
++      }],
++      ground:["Pass distance",{
++        "angleY.distMin":["Short distance","Mốc gần của đường cong độ bổng theo cự ly chuyền."],
++        "angleY.distMax":["Long distance","Mốc xa của đường cong độ bổng. Giữ cao hơn mốc gần."],
++        "lob.enemyDistMin":["Near defender","Cự ly đối thủ gần nhất dùng để tính nhấc bóng."],
++        "lob.enemyDistMax":["Far defender","Tăng để mở khoảng xét đối thủ khi nhấc bóng."],
++        "lob.lobHeight":["Lift height","Tăng độ cao nhấc bóng khi chuyền qua chân đối thủ."]
++      }],
++      through:["Through ball timing",{
++        adjustDashSpeedRate:["Sprint adjustment","Tăng hệ số điều chỉnh theo tốc độ bứt phá."],
++        adjustFlyPassFrame:["Lofted timing","Tăng số khung hình hiệu chỉnh chọc khe bổng."],
++        adjustMoveSpeedMax:["Movement ceiling","Tăng giới hạn tốc độ khi chỉnh hướng chạy đón bóng."],
++        baseDistMin:["Near target","Mốc cự ly ngắn để tính đường chọc khe."],
++        baseDistMax:["Far target","Mốc cự ly dài để tính đường chọc khe."],
++        baseFrame:["Base timing","Tăng thời gian cơ sở tính bằng khung hình."]
++      }],
++      cross:["Cross targeting",{
++        adjustGageNearZ:["Near side power","Điều chỉnh mức lực theo khoảng cách ngang ở phía gần."],
++        limitBackX:["Trailing target","Mở giới hạn chọn người nhận phía sau theo trục dọc sân."],
++        limitFrontX:["Leading target","Mở giới hạn chọn người nhận phía trước theo trục dọc sân."]
++      }],
++      passget:["Receiving window",{
++        "autoFrontMove.pressure.circleDist":["Pressure radius","Tăng bán kính xét áp lực khi tự di chuyển đón bóng."],
++        "autoFrontMove.pressure.secDiff":["Pressure timing","Tăng độ lệch thời gian dùng khi xét áp lực."],
++        "inputMoveAir.ballHeight":["Aerial threshold","Tăng ngưỡng độ cao bóng khi điều khiển đón bóng bổng."],
++        "inputMoveAir.moveRange.length":["Aerial reach","Tăng phạm vi di chuyển dọc để đón bóng bổng."],
++        "inputMoveAir.moveRange.side":["Aerial width","Tăng phạm vi di chuyển ngang để đón bóng bổng."]
++      }]
++    };
++    for(const [key,title] of Object.entries({sp_ck:"Corner",sp_fknear:"Short FK",sp_fkmid:"Medium FK",sp_fkfar:"Long FK",sp_gk:"Goal kick"})){
++      extra[key]=[title+" · Spin",{
++        "rot.adjustDist.distMin":["Near spin threshold","Mốc bắt đầu hiệu chỉnh xoáy theo cự ly."],
++        "rot.adjustDist.distMax":["Far spin threshold","Mốc kết thúc hiệu chỉnh xoáy theo cự ly."],
++        "rot.adjustDist.addValue":["Extra rotation","Tăng phần xoáy cộng thêm theo cự ly đá."]
++      }];
++    }
++    const areas={team:"def",act:"att",shoot:"shoot",ground:"pass",fly:"pass",through:"pass",cross:"pass",passget:"pass",trap:"drib",rating:"rate",ball:"ball",move:"move",feint:"drib"};
++    const references=[];
++    for(const t of D.tables){
++      const sec=D.layout.sections.find(s=>s.id===(areas[t.key]||"sp"));
++      if(extra[t.key]){
++        const [title,defs]=extra[t.key], items=[];
++        for(const f of t.fields){
++          const id=t.vt+":"+f[0], pair=defs[f[1]];
++          if(!pair||used.has(id)||f[2]!=="f"||!(f[3]>0))continue;
++          const x=F[id];
++          if(!x.r||!(x.g>0))continue;
++          x.r=[x.g*0.9,x.g*1.1];
++          items.push({vt:t.vt,offs:[f[0]],label:pair[0],desc:pair[1],note:"Experimental · ±10% · "+f[1]});
++          used.add(id);
++        }
++        if(items.length)(t.key==="team"?D.layout.sections.find(s=>s.id==="sp"):sec).tabs.push({title,items});
+       }
+-    }
+-    if (tabs.length) D.layout.sections.push({id:"advanced",title:"Nâng cao",icon:"+",sub:"Tra cứu · chỉ đọc",tabs});
+-    pend = {}; qpend = {}; view.sec ? section(view.sec, view.tab) : home();
++      const rest=t.fields.filter(f=>!used.has(t.vt+":"+f[0]));
++      for(let j=0;j<rest.length;j+=18){
++        references.push([sec,{title:t.key.toUpperCase()+" · Data "+(1+j/18),items:rest.slice(j,j+18).map(f=>({
++          vt:t.vt,offs:[f[0]],label:f[1],readOnly:true,
++          desc:t.key==="act"?"Bảng đánh giá xu hướng người chơi. Chưa xác nhận tác động lên quyết định AI.":(t.info||{})[f[0]]||"Thông số nội bộ. Chưa đủ dữ liệu xác nhận khoảng chỉnh an toàn."
++        }))}]);
++      }
++    }
++    for(const [sec,tab] of references)sec.tabs.push(tab);
++    pend = {}; view.sec ? section(view.sec, view.tab) : home();
+     if (note) { const m = body.querySelector(".u-msg.top"); if (m) m.textContent = note; }
+   }
+   const setOf = vt => ((D.tables.find(t => t.vt === vt) || {}).set) || {};
+   const cur = x => { const p = (pend[x.vt] || {})[x.off]; if (p !== undefined && p !== null) return p; if (p === null) return x.g; const s = setOf(x.vt)[x.off]; return s !== undefined ? +s : x.g; };
+-  const isSet = x => { const p = (pend[x.vt] || {})[x.off]; return p !== undefined ? p !== null : setOf(x.vt)[x.off] !== undefined; };
+-  const put = (x, v) => { (pend[x.vt] = pend[x.vt] || {})[x.off] = v; dirty(); };
+-  const nPend = () => Object.values(pend).reduce((a, o) => a + Object.keys(o).length, 0) + Object.keys(qpend).length;
+-  const dirty = () => { if (saveBtn) { const n = nPend(); saveBtn.disabled = !n; saveBtn.textContent = n ? "Save (" + n + ")" : "Save"; } };
+-  const itemFields = it => it.offs.map(o => F[it.vt + ":" + o]).filter(Boolean);
+-  const quickOf = sec => Q.groups.filter(g => (sec.quick || []).includes(g.group));
+-  const changed = x => isSet(x);
+-  const secChanged = sec => sec.tabs.reduce((a, t) => a + t.items.filter(it => itemFields(it).some(changed)).length, 0) + quickOf(sec).filter(g => Math.abs((qpend[g.key] ?? g.value) - g.default) > 1e-6).length;
+-
+-  function saveBar(msg) {
+-    const reset = el("button", {type: "button", textContent: "Discard"}); saveBtn = el("button", {class: "p", type: "button"});
+-    reset.onclick = () => { pend = {}; qpend = {}; view.sec ? section(view.sec, view.tab) : home(); };
+-    saveBtn.onclick = async () => { saveBtn.disabled = true; msg.className = "u-msg top"; msg.textContent = "Saving…";
+-      try {
+-        await api({rc30tune:"batch", tables:pend, quick:qpend});
+-        await load("Đã lưu. Xem trạng thái áp dụng khi vào trận.");
++  const isSet=x=>Object.prototype.hasOwnProperty.call(pend[x.vt]||{},x.off)
++    ? pend[x.vt][x.off]!=null : Object.prototype.hasOwnProperty.call(setOf(x.vt),x.off);
++  const changed=isSet;
++  const itemFields=it=>it.offs.map(o=>F[it.vt+":"+o]).filter(Boolean);
++  const count=()=>Object.values(pend).reduce((n,t)=>n+Object.keys(t).length,0);
++  function dirty(){
++    saveBtn.disabled=!count();
++    saveBtn.textContent=count()?"Save ("+count()+")":"Save";
++  }
++  function put(x,v){
++    const original=setOf(x.vt)[x.off]??null;
++    if(v===original){if(pend[x.vt])delete pend[x.vt][x.off];}
++    else (pend[x.vt]??={})[x.off]=v;
++    dirty();
++  }
++  const button=(name,fn,cls="u-more")=>{const b=el("button",{type:"button",class:cls,textContent:name});b.onclick=fn;return b;};
++  function actions(msg){
++    saveBtn=button("Save",async()=>{
++      root.inert=true;
++      try{await api({rc30tune:"batch",tables:pend});await load("Saved. Check the next match.");}
++      catch(e){msg.textContent=e.message;body.scrollTop=0;}
++      finally{root.inert=false;dirty();}
++    },"p");
++    bar.replaceChildren(button("Discard",()=>{pend={};render();},""),saveBtn);
++    dirty();
++  }
++  const render=()=>view.sec?section(view.sec,view.tab):home();
++  function home(){
++    view.sec=null;
++    top("Gameplay Tuning","Direct controls · individual values override stock");
++    const msg=el("div",{class:"u-msg top"});
++    const q=el("input",{class:"u-q",type:"search",placeholder:"Find a field or setting…",value:query});
++    const grid=el("div",{class:"u-grid"}),results=el("div");
++    const index=[];
++    for(const s of D.layout.sections){
++      const items=s.tabs.flatMap(t=>t.items);
++      const n=items.filter(it=>itemFields(it).some(isSet)).length;
++      const b=button("",()=>section(s.id,0),"u-sec");
++      b.append(el("b",{textContent:s.title}),el("small",{textContent:items.filter(it=>!it.readOnly).length+" controls · "+items.filter(it=>it.readOnly).length+" read only"}));
++      if(n)b.append(el("em",{textContent:n+" edited"}));
++      grid.append(b);
++      for(const t of s.tabs)for(const it of t.items)index.push({s,t,it,text:[s.title,t.title,it.label,it.desc,...itemFields(it).map(x=>x.f[1])].join(" ").toLowerCase()});
++    }
++    q.oninput=()=>{
++      query=q.value;results.replaceChildren();
++      const word=query.trim().toLowerCase();grid.hidden=!!word;
++      if(!word)return;
++      const hits=index.filter(i=>i.text.includes(word));
++      results.append(el("p",{class:"u-note",textContent:hits.length+" matches"}));
++      let offset=0;
++      const next=button("Show more",()=>render());
++      function render(){
++        next.remove();
++        for(const {s,t,it} of hits.slice(offset,offset+60))results.append(button(s.title+" / "+t.title+" · "+it.label,()=>{
++        section(s.id,s.tabs.indexOf(t));body.querySelectorAll(".u-it")[t.items.indexOf(it)]?.scrollIntoView({block:"center"});
++      }));
++        offset+=60;
++        if(offset<hits.length)results.append(next);
+       }
+-      catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; saveBtn.disabled = false; } };
+-    bar.replaceChildren(reset, saveBtn); dirty();
+-  }
+-
+-  /* ---------- home: section tiles + search ---------- */
+-  function home() {
+-    view.sec = null; top("Gameplay tuning", "Giá trị tham chiếu · áp dụng khi vào trận");
+-    const msg = el("div", {class: "u-msg top"}), q = el("input", {class: "u-q", type: "search", placeholder: "Search a setting (dipping, knuckle, pressing, bounce…)", value: query});
+-    const grid = el("div", {class: "u-grid"}), res = el("div");
+-    D.layout.sections.forEach(sec => { const n = secChanged(sec);
+-      const b = el("button", {type: "button", class: "u-sec"}, el("i", {textContent: sec.icon}), el("b", {textContent: sec.title}), el("small", {textContent: sec.sub}), n ? el("em", {textContent: n + " changed"}) : null);
+-      b.onclick = () => section(sec.id, 0); grid.append(b); });
+-    const search = () => { query = q.value; res.textContent = ""; const k = query.trim().toLowerCase(); grid.hidden = !!k; if (!k) return;
+-      let hits = 0;
+-      D.layout.sections.forEach(sec => sec.tabs.forEach(t => t.items.forEach(it => {
+-        if (hits < 40 && (it.label + " " + it.desc + " " + t.title + " " + sec.title + " " + itemFields(it).map(x => x.f[1]).join(" ")).toLowerCase().includes(k)) { hits++; const r = item(it); r.prepend(el("div", {class: "u-d2", textContent: sec.title + " › " + t.title})); res.append(r); } })));
+-      if (!hits) res.append(el("div", {class: "u-note", textContent: "Nothing found."})); };
+-    q.oninput = search;
+-    const st = Q.status || {};
+-    const all = el("button", {type: "button", class: "u-more", textContent: "Reset toàn bộ tuning về ×1"});
+-    all.onclick = async () => { if (!await RC30Dialog.ask("Xóa giá trị riêng và đặt Quick về ×1? Công tắc Blitz vẫn giữ nguyên.", "Reset")) return; all.disabled = true;
+-      try { await api({rc30tune: "reset"}); await load("Đã xóa giá trị riêng và đặt Quick về ×1. Blitz có công tắc riêng."); } catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; all.disabled = false; } };
+-    const presets = el("div",{class:"u-grid"});
+-    const options = [
+-      ["Sút có độ chúi","Tăng độ bốc và giữ xoáy khi rơi. Không ép loại sút.",{shot_dy:1.04,ball_dip:1.06,ball_dip_drop:1.12}],
+-      ["Tạt căng, xoáy","Áp dụng cho cả hai biên.",{cross_curve:1.12,cross_speed:1.06}],
+-      ["Rê sát chân","Rút ngắn nhịp chạm và giảm đẩy bóng.",{touchgap:0.94,dribble_push:0.94}],
+-      ["Áp sát","Tăng áp lực phòng ngự. Không đổi luật phạt.",{press:1.15,matchup:1.1}]
+-    ];
+-    for (const [name,desc,params] of options) {
+-      const b=el("button",{type:"button",class:"u-sec"},el("b",{textContent:name}),el("small",{textContent:desc}));
+-      b.onclick=()=>{
+-        Object.assign(qpend,params);
+-        msg.textContent = Object.entries(params).map(([k,v])=>k+" ×"+v).join(" · ")+" · Bấm Save để lưu. Giá trị riêng được ưu tiên.";
+-        dirty();
+-      };
+-      presets.append(b);
+-    }
+-    const refresh=el("button",{type:"button",class:"u-more",textContent:"Kiểm tra trạng thái"});
+-    const state=el("p",{class:"u-note"});
+-    const statusLine=x=>{state.textContent=(x.state || "IDLE")+" · Đã kiểm tra "+(x.checked || 0)+" · Lỗi "+(x.failed || 0)+(x.error ? " · "+x.error : "");};
+-    statusLine(st);
+-    refresh.onclick=async()=>{try {statusLine((await api({rc30tune:"get"})).status);} catch(e){msg.textContent=e.message;}};
+-    body.replaceChildren(msg,state,refresh,q,grid,res,
+-      el("p",{class:"u-note",textContent:"Gợi ý thử nghiệm · Chọn rồi bấm Save. Có thể kết hợp các nhóm."}),presets,all);
+-    saveBar(msg); if (query) search();
+-  }
+-
+-  /* ---------- one section with small sub-tabs ---------- */
+-  function section(id, tab) {
+-    const sec = D.layout.sections.find(s => s.id === id); view.sec = id;
+-    const quick = quickOf(sec), tabs = (quick.length ? [{title: "Quick", quick: true}] : []).concat(sec.tabs);
+-    view.tab = Math.max(0, Math.min(tab, tabs.length - 1));
+-    top(sec.icon + " " + sec.title, sec.sub, () => { body.scrollTop = 0; home(); });
+-    const sub = el("div", {class: "u-sub"}), msg = el("div", {class: "u-msg top"}), list = el("div");
+-    tabs.forEach((t, i) => { const n = t.quick ? quick.filter(g => Math.abs((qpend[g.key] ?? g.value) - g.default) > 1e-6).length : t.items.filter(it => itemFields(it).some(changed)).length;
+-      const b = el("button", {type: "button", class: i === view.tab ? "on" : "", textContent: t.title + (n ? " · " + n : "")}); b.onclick = () => section(id, i); sub.append(b); });
+-    const t = tabs[view.tab];
+-    if (t.quick) {
+-      list.append(el("p", {class: "u-note", textContent: "Quick = multiply a whole group of engine values. ×1.00 = the game's own values. Auto bỏ giá trị riêng. Quick nhân trên giá trị nền, kể cả Blitz nếu bật."}));
+-      quick.forEach(g => list.append(quickRow(g)));
+-    } else t.items.forEach(it => list.append(item(it)));
+-    // RC30.80: put this one tab back to the game's own values (the other tabs keep their settings)
+-    const nTab = t.quick ? quick.filter(g => Math.abs(g.value - 1) > 1e-6).length : t.items.reduce((a, it) => a + itemFields(it).filter(isSet).length, 0);
+-    const rt = el("button", {type: "button", class: "u-more", textContent: "Reset \"" + t.title + "\" to defaults" + (nTab ? " (" + nTab + ")" : "")});
+-    rt.disabled = !nTab && !nPend();
+-    rt.onclick = async () => { if (!await RC30Dialog.ask("Put every setting of \"" + t.title + "\" back to the game's own values? Quick and individual settings are separate.", "Reset")) return;
+-      rt.disabled = true; msg.className = "u-msg top"; msg.textContent = "Resetting…";
+-      try {
+-        const by={},mult={};
+-        if (t.quick) quick.forEach(g=>{mult[g.key]=1;});
+-        else t.items.forEach(it=>itemFields(it).forEach(x=>{
+-          (by[x.vt]=by[x.vt]||{})[x.off]=null;
+-        }));
+-        await api({rc30tune:"batch",tables:by,quick:mult});
+-        for (const key of Object.keys(mult)) delete qpend[key];
+-        for (const [vt,fields] of Object.entries(by)) for (const off in fields) if (pend[vt]) delete pend[vt][off];
+-        const pending=pend, multipliers=qpend;
+-        await load();
+-        pend=pending; qpend=multipliers;
+-        section(view.sec,view.tab);
+-      } catch (e) { msg.className = "u-msg top err"; msg.textContent = e.message; rt.disabled = false; } };
+-    if (id !== "advanced") list.append(rt);
+-    body.replaceChildren(sub, msg, list); body.scrollTop = 0; saveBar(msg);
+-    const on = sub.querySelector(".on"); if (on) sub.scrollLeft = Math.max(0, on.offsetLeft - 40);
+-  }
+-
++      render();
++    };
++    const state=el("div",{class:"u-note"});
++    const paint=x=>state.textContent=(x.state||"Idle")+" · "+(x.checked||0)+" checked · "+(x.failed||0)+" errors";
++    paint(Q.status);
++    const reset=button("Reset all gameplay values",async()=>{
++      if(!await RC30Dialog.ask("Clear all saved and pending gameplay edits?","Reset"))return;
++      try{await api({rc30tune:"reset"});await load("Gameplay values restored.");}catch(e){msg.textContent=e.message;}
++    });
++    body.replaceChildren(msg,q,grid,results,state,button("Refresh status",async()=>{try{paint((await api({rc30tune:"get"})).status);}catch(e){msg.textContent=e.message;}}),reset);
++    q.oninput();actions(msg);body.scrollTop=0;
++  }
++  function section(id,i){
++    const s=D.layout.sections.find(x=>x.id===id);
++    view={sec:id,tab:i};
++    top(s.title,s.sub,home);
++    const nav=el("div",{class:"u-sub"}),msg=el("div",{class:"u-msg top"});
++    s.tabs.forEach((t,j)=>nav.append(button(t.title,()=>section(id,j),i===j?"on":"")));
++    const tab=s.tabs[i];
++    body.replaceChildren(nav,msg,...tab.items.map(item));
++    if(tab.items.some(it=>!it.readOnly))body.append(button("Restore this tab",()=>{
++      tab.items.filter(it=>!it.readOnly).flatMap(itemFields).forEach(x=>put(x,null));section(id,i);
++      body.querySelector(".u-msg.top").textContent="Press Save to confirm.";
++    }));
++    actions(msg);body.scrollTop=0;
++    nav.querySelector(".on")?.scrollIntoView({inline:"center",block:"nearest"});
++  }
+   function slider(r, step, v, onv) {
+     const rg = el("input", {type: "range", min: String(r[0]), max: String(r[1]), step: String(step), value: String(v)});
+     const n = el("input", {type: "number", step: "any", value: fmt(v)});
+@@ -223,22 +256,47 @@
+     return {rg, n, set: x => { rg.value = String(x); n.value = fmt(x); }};
+   }
+ 
+-  function quickRow(g) {
+-    const row = el("div", {class: "u-it"}), v0 = g.key in qpend ? qpend[g.key] : g.value;
+-    const overridden = g.fields.filter(off => {
+-      const x = F[g.vt+":"+off];
+-      return x && isSet(x);
+-    }).length;
+-    if (overridden) row.append(el("div",{class:"u-note",textContent:overridden+" giá trị riêng đang ưu tiên hơn Quick."}));
+-    const mark = v => row.classList.toggle("ch", Math.abs(v - g.default) > 1e-6);
+-    const s = slider([g.lo, g.hi], 0.01, v0, v => { qpend[g.key] = v; mark(v); dirty(); });
+-    const def = el("button", {type: "button", textContent: "×" + (+g.default).toFixed(2)}); def.title = "Mod default";
+-    def.onclick = () => { qpend[g.key] = g.default; s.set(g.default); mark(g.default); dirty(); };
+-    row.append(el("div", {class: "u-h"}, el("b", {textContent: (D.layout.quick_names || {})[g.key] || g.label}), el("small", {textContent: "multiplier"})),
+-      el("div", {class: "u-d", textContent: g.desc}), el("div", {class: "u-s"}, s.rg, s.n, def));
+-    mark(v0); return row;
+-  }
+-
++  const matchTile=document.getElementById("realtime-settings");
++  async function matchSettings(){
++    if(!root)build();
++    root.hidden=false;
++    top("Match Settings","Match rules · Camera · Performance");
++    body.replaceChildren("Loading…");bar.replaceChildren();
++    const call=(action,req={})=>api({rc30ed:"call",action:"rc25_settings_"+action,req});
++    let data;
++    try{data=await call("get");}catch(e){body.textContent=e.message;return;}
++    const changes={},fields=new Map(data.features.map(f=>[f.name,f]));
++    const msg=el("div",{class:"u-msg top",textContent:"Save before entering a match."});
++    body.replaceChildren(msg);
++    const save=button("Save",async()=>{
++      save.disabled=true;
++      try{
++        const r=await call("save",{values:changes});
++        const selected=r.features.filter(f=>f.name in changes);
++        msg.textContent=selected.map(f=>f.name+" · "+(f.status.error||f.status.state)).join(" / ");
++        for(const f of selected)if(f.status.state!=="conflict"){fields.get(f.name).selected=f.selected;delete changes[f.name];}
++      }catch(e){msg.textContent=e.message;}
++      save.disabled=!Object.keys(changes).length;body.scrollTop=0;
++    },"p");
++    save.disabled=true;
++    for(const [title,names] of [["Match",["Game Speed","Match time (My League)","Time"]],["Camera",["Zoom","Height","Angle"]],["Display",["Performance mode","PC Mode"]]]){
++      const card=el("div",{class:"u-it"},el("h3",{textContent:title}));
++      for(const name of names){
++        const f=fields.get(name);if(!f)continue;
++        const select=el("select",{style:"width:100%;padding:12px;border-radius:10px;background:#202029;color:white;border:1px solid #494952"});
++        const opts=f.labels.map((v,i)=>({v,i}));
++        if(name==="Game Speed")opts.sort((a,b)=>Number(a.v)-Number(b.v));
++        for(const {v,i} of opts)select.append(el("option",{value:i,textContent:({stock:"Default",siang:"Day",malam:"Night"})[v]||v}));
++        select.value=f.selected;
++        select.onchange=()=>{if(+select.value===f.selected)delete changes[name];else changes[name]=+select.value;save.disabled=!Object.keys(changes).length;};
++        card.append(el("label",{style:"display:block;margin:15px 0 6px;color:#f4d78e"},name,select));
++        if(name==="Game Speed")card.append(el("div",{class:"u-d",textContent:"0 = original speed. Fractional steps are experimental. Applied confirms readback only."}));
++      }
++      body.append(card);
++    }
++    bar.replaceChildren(button("Discard",matchSettings,""),save);
++  }
++  if(matchTile)matchTile.onclick=matchSettings;
+   function item(it) {
+     const fs = itemFields(it), row = el("div", {class: "u-it"});
+     const mark = () => row.classList.toggle("ch", fs.some(changed));
+@@ -247,7 +305,7 @@
+     if (it.note) row.append(el("div", {class: "u-d2", textContent: it.note}));
+     if (!fs.length) { row.append(el("div", {class: "u-g", textContent: "Not available in this game version."})); return row; }
+     if (it.readOnly) {
+-      row.append(el("div",{class:"u-g",textContent:"Chỉ đọc · " + (fs[0].g == null ? "Chưa có dữ liệu" : fmt(fs[0].g))}));
++      row.append(el("div",{class:"u-g",textContent:"Read only · " + (fs[0].g == null ? "No data" : fmt(fs[0].g))}));
+       return row;
+     }
+     if (fs.length === 1) { row.append(single(fs[0], mark)); mark(); return row; }
+@@ -257,7 +315,7 @@
+     const els = el("div", {class: "u-els", hidden: true}), ctl = [];
+     const apply = m => { fs.forEach((x, i) => { if (!scal.includes(x)) return; let v = isKeep(x.f[1]) ? 1 - (1 - x.g) / Math.max(m, 0.01) : x.g * m; if (x.f[2] !== "f") v = Math.round(v); v = clamp(v, x.r); put(x, +v.toFixed(5)); if (ctl[i]) ctl[i].set(v); }); mark(); };
+     const g = slider([0, 3], 0.01, ratio(), apply);
+-    const back = el("button", {type: "button", textContent: "Auto"}); back.onclick = () => { fs.forEach((x, i) => { put(x, null); if (ctl[i]) ctl[i].set(x.g ?? 0); }); g.set(1); mark(); };
++    const back = el("button", {type: "button", textContent: "Default"}); back.onclick = () => { fs.forEach((x, i) => { put(x, null); if (ctl[i]) ctl[i].set(x.g ?? 0); }); g.set(1); mark(); };
+     head.append(el("small", {textContent: fs.length + " values"}));
+     row.append(el("div", {class: "u-s"}, g.rg, g.n, back), el("div", {class: "u-g", textContent: "Whole group × (1.00 = game values" + (fs.some(x => isKeep(x.f[1])) ? "; higher = less friction, the ball rolls farther)" : ")")}));
+     const more = el("button", {type: "button", class: "u-more", textContent: "Show the " + fs.length + " values ▾"});
+@@ -269,7 +327,7 @@
+   function single(x, onchange, compact) {
+     const box = el("div");
+     if (x.g == null) {
+-      box.append(el("div",{class:"u-g",textContent:"Chưa đọc được giá trị trong trận. Tạm khóa."}));
++      box.append(el("div",{class:"u-g",textContent:"Awaiting match data."}));
+       return box;
+     }
+     if (x.flag) {
+@@ -285,7 +343,7 @@
+     }
+     const step = x.f[2] === "f" ? (nice((x.r[1] - x.r[0]) / 400) || 0.0005) : 1;
+     const s = slider(x.r, step, cur(x), v => { put(x, x.f[2] === "f" ? v : Math.round(v)); onchange(); });
+-    const back = el("button", {type: "button", textContent: "Auto"}); back.onclick = () => { put(x, null); s.set(x.g); onchange(); };
++    const back = el("button", {type: "button", textContent: "Default"}); back.onclick = () => { put(x, null); s.set(x.g); onchange(); };
+     box.append(el("div", {class: "u-s"}, s.rg, s.n, back),
+       el("div", {class: "u-g", textContent: compact ? "game " + fmt(x.g) : "Game " + fmt(x.g) + " · range " + fmt(x.r[0]) + " → " + fmt(x.r[1])}));
+     box.ctl = s; return box;

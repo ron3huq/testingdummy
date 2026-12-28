@@ -51,3 +51,13 @@ CheckConditionForFoul, CheckFoulKindDetail và CheckDemoTypeFoulJudgement xuất
 ### Hiệu ứng đặc biệt
 
 Engine có EGimmickSkill cho StrongKnuckleShoot, StrongBlitzCurve, StrongLowShoot, ShootSpeedUp, MoveSpeedUp, ParameterAll120 và PowerTackle. Các tên EMatchEffectType có biến thể Aura và Armor. Chưa xác minh liên kết với ID thẻ Bale, Naruto hoặc điều kiện xuất hiện tia sét. ParameterAll120 không chứng minh trần chỉ số ở mọi chế độ là 120. Không kích hoạt cưỡng bức các trạng thái này.
+
+## RC32 · đối chiếu Resource v9 và launcher
+
+Trong dt220, common/demo/anime/FoxAnim có 3 thư mục. FixDemo có 62 tệp gồm idle.gani và cả dữ liệu khung xương như body_anim_skel.ask. Interface có 205 tệp, một động tác khoanh tay armfolding_01_1 có cả bản mặt, mắt và tay riêng. InterfaceLoad có 15 tệp, gồm edit_idle và edit_idle_foldarms. Không thể cộng số tệp thành số cảnh. Mười ba bảng chọn cảnh thuộc đường dẫn khác là common/demo/fixdemo. Ví dụ table_foul.bin dài 9.857 byte, table_goal.bin dài 511.436 byte, table_seamlessGoal.bin dài 125.797 byte.
+
+Trong dt270 có 34 tệp rep, 34 trep và một erep. Ba tệp gimmick cùng tên gốc gimmick_replay_01. Trong dt230 năm tệp dribbleMatching có tiền tố 78 da giống luồng zlib. Đây không phải bảng số thực để đưa trực tiếp vào thanh chỉnh. Chưa xác định được khóa liên kết giữa sự kiện trận và các tệp này.
+
+Trong libUE4, cả sáu tên kỹ năng được hỏi đều có cặp hậu tố _Aura và _Armor trong EMatchEffectType. EGimmickSkillState có None, Active và Cooling. PowerDribble và SuperBlock cũng có cặp tên hiệu ứng nhưng không có tên tương ứng trong danh sách EGimmickSkill tìm thấy. Ghép ID hiệu ứng và kỹ năng theo thứ tự sẽ thiếu căn cứ. Chưa định vị được nguồn cấp kỹ năng, thời gian hồi hay điều kiện kích hoạt theo chế độ.
+
+UI 360 × 740 hiển thị 279 mục chỉnh và 555 mục tra cứu trong 11 nhóm. Một mục có thể gom nhiều giá trị. 112 điểm biên trong kiểm thử là của API hệ số cũ. Đây không phải số mục hoặc số tác động được đo trên sân.
