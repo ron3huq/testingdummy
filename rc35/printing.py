@@ -7,9 +7,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 import texture2ddecoder
 
-# V9 pc0103 has 11 of the 20 teams. The others use a substitute with
-# similar kit lettering. These are not verified historical typefaces.
-SUBSTITUTE = {44: 50, 40: 50, 53: 8, 11: 49, 15: 5, 57: 45, 32: 7, 55: 14, 46: 24}
+# V9 pc0103 has 11 of the 20 teams. These substitutes are only used
+# for previews and old virtual IDs. Native matches use the actual kit IDs.
+SUBSTITUTE = {44: 50, 40: 50, 53: 8, 11: 5, 15: 5, 57: 45, 32: 7, 55: 14, 46: 24}
 DIRECT = {8, 24, 9, 5, 45, 49, 50, 7, 14, 6, 52}
 LAYERS = {"FontBack": 1.0, "FontChest": 0.96, "FontLeg": 0.66, "FontName": 0.8}
 

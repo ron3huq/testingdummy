@@ -160,7 +160,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       ink.drawImage(tile,-w/2,-height/2,w,height);ink.restore();
     }
     if(label){
-      stamp(label,512,id==="9"?727:665,70,79,0,strip.numbers);
+      stamp(label,512,id==="9"?727:["52","14"].includes(id)?706:665,70,79,0,strip.numbers);
       const idOnBack=number!=null?team.captain:String(playerId);
       const surname=(ronaldo?"RONALDO":team.surnames?.[idOnBack]||"").toUpperCase()
           .replace(/Æ/g,"AE").replace(/Ø/g,"O").normalize("NFD").replace(/[^A-Z]/g,"");

@@ -100,11 +100,13 @@ else:
 print('Card preview, exact serial, local model update and readback passed')
 
 # Check the same uniform IDs in the editor, default match route, and home/away selections.
-with patch.dict(sys.modules,{'ziru_data':SimpleNamespace()}):
+with patch.dict(sys.modules,{'ziru_data':SimpleNamespace(teams=lambda:{})}):
     import team_kits
     exact=[]
     for tid,rec in worlds.RETRO.items():
         cid=rec['row']['competition']
+        if cid==113:
+            assert rec['kit']=={6:5160,8:5151}.get(int(tid),int(tid))
         choices=teams.kit_choices(int(tid),cid)
         assert choices==[rec['kit']*16384,rec['kit']*16384+1,None,None]
         assert team_kits.route(int(tid),rec['kit'])==(rec['kit'],choices[:2])

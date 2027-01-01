@@ -55,7 +55,9 @@ with sync_playwright() as pw:
     for(let side=0;side<2;side++){
       await v.dress(id,side?"away":"home",captain);
       c.font="bold 20px sans-serif";c.fillStyle="#efd19d";
-      c.fillText(RC35Data.uniforms[id].team.toUpperCase()+"    /    "+(side?"AWAY":"HOME")+"   ·   2018",300+600*side,44);
+      c.fillText(RC35Data.uniforms[id].team.toUpperCase()+"    /    "+(side?"AWAY":"HOME") ,300+600*side,44);
+      c.font="14px sans-serif";c.fillStyle="#bdcede";
+      c.fillText(RC35Data.uniforms[id][side?"away":"home"].source,300+600*side,68);
       for(let k=0;k<2;k++){
         const x=150+600*side+300*k;
         c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.ellipse(x,618,93,12,0,0,2*Math.PI);c.fill();

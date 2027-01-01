@@ -132,6 +132,11 @@ for team in sorted(expected):
             window = np.s_[y - 22 : y + 22, x - 22 : x + 22]
             err = np.mean(np.abs(decoded[window] - expected_image[window]))
             assert err < 23, (prefix, x, y, err)
+        # Striped stock outfits and submitted artwork are deliberately
+        # non-uniform. Compare every decoded area with its source texture.
+        if "source" in style:
+            assert np.mean(abs(decoded-expected_image)) < 8, prefix
+            continue
         for x, y, key in [
             (110, 502, "socks"),
             (915, 502, "socks"),

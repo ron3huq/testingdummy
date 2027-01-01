@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RC35 · Kit room</title>
+<title>RC35.1 · Kit room</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:24px 12px 60px;max-width:980px;background:#102320;color:#ebf5ee;font:15px/1.5 system-ui}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -30,11 +30,11 @@ h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}a{color:#bc
 strong{color:#d4f776}small{color:#acc7c0;display:block}summary{cursor:pointer;padding:8px 0}#info{font-size:14px}
 @media(max-width:780px){main{grid-template-columns:1fr}article,section{padding:12px}.figure{gap:1px}.figure>div{width:134px;height:290px}.person{transform:scale(.32)}}
 </style>
-<header><h1>RC35 · Kit room</h1><select aria-label="Team"></select></header>
+<header><h1>RC35.1 · Kit room</h1><select aria-label="Team"></select></header>
 <p id="summary"></p>
-<main><section><a id="full" target="_blank"><img id="model" width="1200" height="680" alt="3D home and away comparison" style="width:100%;height:auto;border-radius:12px"></a><div id="kits"></div><p>The 3D preview shows the outfield kit with the listed captain’s number, including when a goalkeeper is captain. Names use simplified lettering. Only Portugal uses a player-specific face. Flat previews below use the packed jersey layout. Numbers show the captain's shirt. Open either atlas to inspect the sleeve, sock and shorts panels.</p></section>
+<main><section><a id="full" target="_blank"><img id="model" width="1200" height="680" alt="3D home and away comparison" style="width:100%;height:auto;border-radius:12px"></a><div id="kits"></div><p>The 3D preview shows the outfield kit with the listed captain’s number, including when a goalkeeper is captain. Names use simplified lettering. Only Portugal uses a player-specific face. For generic kits, use the V9 menu images below to check the in-game selection. Open either atlas to inspect the sleeve, sock and shorts panels.</p></section>
 <article><h2 id="titles"></h2><div id="info"></div><div id="squad"></div><details><summary>Missing cards and stand-ins</summary><p id="missing"></p></details></article></main>
-<p>Lineup sources include the World Cup Database and <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a>. Set pieces use observed players where available. Other assignments stay automatic. Kit colors and patterns are reconstructions.</p>
+<p>Lineup sources include the World Cup Database and <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a>. Set pieces use observed players where available. Other assignments stay automatic. My League uses the native national kits for 18 teams. A menu reference is shown where the game generates the kit. The number 10 is part of the original menu picture.</p>
 <script>
 const teams=__DATA__;
 const $=q=>document.querySelector(q);
@@ -50,6 +50,9 @@ function draw(){
  $('#titles').textContent='Starting XI';
  $('#kits').innerHTML=['home','away'].map(side=>{
    const pic=t.kit+'/'+side+'.png',c=t[side],num=t.players.find(p=>p.captain)?.number||1;
+   if(r)return '<h2>'+side.toUpperCase()+'</h2><small>'+c.source+'</small>'+
+      (c.native?'<img height="220" alt="Original V9 menu preview" src="'+t.kit+'/'+side+'.webp"><small>Native uniform '+c.native+'</small>':'')+
+      '<a href="'+pic+'">'+(c.menu==='f'?'Preview layout only':'UV atlas')+'</a>';
    return '<h2>'+side.toUpperCase()+' · <a href="'+pic+'">UV atlas</a></h2><div class="colors">'+
     ['body','shorts','socks','numbers','leg_numbers'].map(k=>'<span style="--sw:'+c[k]+'">'+k.replace('_',' ')+'</span>').join('')+'</div>'+
     '<div class="figure" style="--img:url('+pic+');--short:'+c.shorts+';--ink:'+c.numbers+';--legink:'+c.leg_numbers+'">'+

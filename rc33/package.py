@@ -73,6 +73,7 @@ from motion import generate
 from runtime_check import verify
 sys.path.insert(0,str(MOBILE))
 from mesh import Rig
+import national
 rig=Rig(RESOURCES,launcher)
 generate(APK,poses,rig)
 subprocess.run(['node','--check',poses],check=True)
@@ -83,7 +84,7 @@ for slot, (tid, (code, *_)) in enumerate(designs.items(), 5151):
     records[str(tid)]['short'] = code
 worlds = TOOLS/'myleague_worlds.py'
 assert worlds.read_text().count('__RC33_SQUADS__') == 1
-worlds.write_text(worlds.read_text().replace('__RC33_SQUADS__', repr(records)))
+worlds.write_text(worlds.read_text().replace('__RC33_SQUADS__', repr(national.routes(records))))
 for path in changes:
     if path.suffix == '.js':
         subprocess.run(['node','--check',path],check=True)
@@ -105,6 +106,7 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
 
 textures = OUT/'textures'
 run('kits.py',textures,ROOT/'assets')
+national.prepare(APK,rig.blobs,records,textures)
 extra=rig.finish(textures/'5160/home.png',records)
 run('uniforms.py',ROOT/'assets',textures)
 (GW/'livedata/kitbuilder-original').rename(OUT/'kitbuilder-original')
@@ -127,12 +129,12 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
 delta = {p for p in files if original.get(p)!=updated[p]}
 assert delta.issuperset(changes)
-(ROOT/'README-RC35-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
-files.add(ROOT/'README-RC35-VI.md')
-sums = archive('FULL8-RC35',files,ROOT)
-sums += archive('RC35-over-RC34-RC33-or-RC32.7',delta,ROOT)
+(ROOT/'README-RC35.1-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
+files.add(ROOT/'README-RC35.1-VI.md')
+sums = archive('FULL8-RC35.1',files,ROOT)
+sums += archive('RC35.1-over-RC35-RC34-RC33-or-RC32.7',delta,ROOT)
 from gallery import publish
 run('../rc35/qa.py',launcher,textures)
 publish(textures,records)
-sums += archive('RC35-Kit-Templates',textures.rglob('*'),textures)
+sums += archive('RC35.1-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

@@ -78,7 +78,7 @@
         teamKey=data.uniforms[id]?id:isRonaldo?"6":"8";
         const kitTeam=el("select",{"aria-label":"Reference kit",style:"max-width:56%;height:36px"});
         for(const [id,item] of Object.entries(data.uniforms).sort((a,b)=>a[1].team.localeCompare(b[1].team)))
-          kitTeam.append(el("option",{textContent:item.team,value:id}));
+          kitTeam.append(el("option",{textContent:item.team+(item.home.proxy?" · Approx.":""),value:id}));
         kitTeam.value=teamKey;
         const flip=el("button",{type:"button",textContent:"Home",class:"r-chip"});
         const changeKit=async()=>{

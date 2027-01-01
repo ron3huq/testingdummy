@@ -256,7 +256,9 @@ def compile_model(data, part):
         mask = slot == 3
         coord[mask, 0] = (
             np.where(
-                pos[mask, 0] < 0,
+                # Vertices at the inseam can cross x=0. A triangle must
+                # always sample a single leg island, including at the seam.
+                x[mask] < 512,
                 np.clip((x[mask] - 16) * 1.415 + 3, 3, 327),
                 np.clip((x[mask] - 778) * 1.415 + 696, 696, 1020),
             )
@@ -336,6 +338,7 @@ def mobile_files(resources):
     import shutil
 
     wanted = {
+        "1000": [],
         "0101": ["SK_001a01.uasset", "SK_Hand_pl.uasset"],
         "0102": ["SK_Base_Face.uasset", "T_Base_Face_D.ubulk"],
         "0103": [
@@ -362,6 +365,9 @@ def mobile_files(resources):
                     ) as dest:
                         shutil.copyfileobj(src, dest)
                 toc = Toc(str(Path(tmp) / (key + ".utoc")))
+                if group in ("0101","1000"):
+                    import national
+                    national.collect(toc, blobs, group)
                 if group == "0103":
                     import printing
 
@@ -628,6 +634,8 @@ def wardrobe(folder, records):
             with Image.open(stem.with_suffix(".png")) as im:
                 im.save(stream, format="WEBP", quality=94, method=3)
             team[side] = dict(
+                source=colors["source"],
+                proxy=colors.get("menu")=="f",
                 image=b64(stream.getvalue()),
                 numbers=colors["numbers"],
                 leg=colors["leg_numbers"],
