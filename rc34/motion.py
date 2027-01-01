@@ -6,7 +6,7 @@ on PYTHONPATH. No APK, textures, faces or raw animation assets in the output.
 import base64
 import json
 import re
-import shutil
+import zlib
 import struct
 import sys
 import tempfile
@@ -126,10 +126,81 @@ def pack(data):
     return [frames-1,base64.b64encode(raw).decode('ascii')]
 
 
+def read_strings(data):
+    header=struct.unpack_from('<15I',data)
+    ends=(0,)+struct.unpack_from('<%dI'%header[1],data,header[8])
+    base=header[13]
+    assert ends[-1]+base==len(data)
+    return [data[base+a:base+b].decode('utf-8') for a,b in zip(ends,ends[1:])]
+
+
+def scene_links(cpk,previews,choices):
+    """Follow the V19.1 player field lookup, not the order of the string lists."""
+    import rc30_cpk
+    _,files,blob=rc30_cpk.read(str(cpk))
+
+    def get(name):
+        entry,=[item for item in files if item['name'].endswith('/'+name)]
+        raw=blob[entry['off']:entry['off']+entry['size']]
+        return zlib.decompress(raw[16:]) if raw[4:8]==b'WESYS' else raw
+
+    data=get('table_seamlessGoal.bin')
+    fixed=read_strings(get('table_goal.bin'))
+    names=read_strings(data)
+    header=struct.unpack_from('<15I',data)
+    count,=struct.unpack_from('<H',data,header[11])
+    max_goal,max_special=struct.unpack_from('<2H',data,header[11]+2*(count+1))
+    assert (count,max_goal,max_special)==(522,342,50)
+    # Each of 522 scenes has two names and six 32-bit fields. The next
+    # array maps Goal IDs 0..342, then Special 1..50 to one-based scene rows.
+    base=header[10]
+    lookup=struct.unpack_from('<%dI'%(max_goal+max_special+1),data,base+count*24)
+    assert lookup[0]==0
+    fixed_refs={}
+    for row in range(count):
+        ref,=struct.unpack_from('<I',data,base+row*24+8)
+        fixed_refs.setdefault(ref,[]).append(row)
+    out={}
+    for field,items in choices.items():
+        out[field]={}
+        for item in items:
+            index=item['id']
+            if index==0:
+                continue
+            row=lookup[index+(max_goal if field=='60' else 0)]-1
+            assert 0<=row<count
+            name=names[row*2]
+            assert re.fullmatch('GOAL_CELEBRATE_[0-9]{4}',name)
+            code=name[-4:]
+            ref,=struct.unpack_from('<I',data,base+row*24+8)
+            variants=sorted(k for k in previews if k[:4]==code)
+            # Two memorial names have no primary file. Retain their distinct
+            # scene name, with a reference preview of the shared fixed demo.
+            if not variants and len(fixed_refs[ref])==2:
+                other,=[r for r in fixed_refs[ref] if r!=row]
+                sibling=names[other*2][-4:]
+                variants=sorted(k for k in previews if k[:4]==sibling)
+            out[field][index]=dict(scene=code,clips=variants)
+            if field=='59' and index==212:
+                assert row==211 and name=='GOAL_CELEBRATE_0460' and ref==0x300e1
+                assert fixed[(ref&0xffff)-1]==name+'_FIX'
+    assert out['59'][109]['clips']==['0279']
+    assert out['59'][212]['clips']==['0460']
+    assert out['59'][220]['clips']==['0574']
+    assert out['60'][14]['scene']=='0401'
+    missing=[(k,i) for k,items in out.items() for i,x in items.items() if not x['clips']]
+    assert missing==[('59',128)],missing
+    print('Scene lookup',[(k,len(items)) for k,items in out.items()],'without a clip',missing)
+    return out
+
+
 def generate(apk,output):
+    import rc30_cpk
+    choices=json.loads(Path(rc30_cpk.__file__).with_name('celebration_choices.json').read_text())
     from rc30_iostore import Toc
     with tempfile.TemporaryDirectory() as tmp:
         with zipfile.ZipFile(apk) as z:
+            cpk=z.extract('assets/dt220_mobile_all.cpk',tmp)
             for ext in ['utoc','ucas']:
                 z.extract('assets/pc0010_mobile_and.'+ext,tmp)
         toc=Toc(str(Path(tmp)/'assets/pc0010_mobile_and.utoc'))
@@ -144,9 +215,11 @@ def generate(apk,output):
                 previews[code]=pack(toc.read(i))
             except Exception as exc:
                 raise ValueError(code) from exc
+        links=scene_links(cpk,previews,choices)
     print('Preview tracks',len(previews),'scenes',len({k[:4] for k in previews}))
     assert len(previews)>=407 and '0109' in previews
-    output.write_text('window.RC34Tracks='+json.dumps(previews,sort_keys=True,separators=(',',':'))+';\n')
+    output.write_text('window.RC34Links='+json.dumps(links,sort_keys=True,separators=(',',':'))+
+                      ';\nwindow.RC34Tracks='+json.dumps(previews,sort_keys=True,separators=(',',':'))+';\n')
 
 
 if __name__=='__main__':

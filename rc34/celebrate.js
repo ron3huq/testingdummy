@@ -60,25 +60,39 @@
       const choices=()=>r.celebration_choices[key]||[];
       const storageKey=()=>"rc34.preview."+key+"."+cur[key];
       const readLink=()=>{try{return localStorage.getItem(storageKey());}catch{return null;}};
+      const mapped=()=>window.RC34Links?.[key]?.[cur[key]];
+      const variants=row();
       function selectScene(code){
         selected=code;pick.value=code;
         studio.load(code,tracks[code]);
         link.disabled=!code||!cur[key];
         unlink.disabled=!readLink();
-        const linked=readLink()===code;
-        const matching=key==="59"&&Number(code.slice(0,4))===cur[key];
-        const tag=names[key]+" #"+cur[key];
-        note.textContent=!code?"No scene selected.":linked?"Your local reference for "+tag+".":matching?
-          "Scene number matches "+tag+". In-match link unverified.":
-          "Browsing V19.1 scenes · no verified link to "+tag+".";
+        const tag=names[key]+" #"+cur[key],record=mapped();
+        variants.replaceChildren();
+        if(record?.clips.length>1){
+          for(const item of record.clips){
+            const b=btn(item,()=>selectScene(item));
+            b.disabled=item===code;variants.append(b);
+          }
+        }
+        if(!code){
+          note.textContent=cur[key]?tag+" · Scene "+(record?.scene||"unknown")+" has no main track in V19.1. Browse scenes below.":tag+" · Default. No single animation assigned.";
+        }else if(readLink()===code){
+          note.textContent="Your local reference for "+tag+".";
+        }else if(record?.clips.includes(code)){
+          note.textContent=tag+" · V19.1 scene "+record.scene+
+            (code.slice(0,4)===record.scene?" · Main player":" · Shared cutscene reference "+code);
+        }else{
+          note.textContent="Browsing scenes · "+tag+" stays selected.";
+          if(record?.clips.length)variants.append(btn("Back to "+tag,showCard));
+        }
       }
       function showCard(){
         const title=names[key]+" celebration #"+cur[key];
         if(title!==activeClip){activeClip=title;video.show(title);}
         if(!codes.length)return;
-        const stored=readLink(),candidate=String(cur[key]).padStart(4,"0");
-        const same=key==="59"&&cur[key]?codes.find(n=>n.slice(0,4)===candidate):null;
-        selectScene(tracks[stored]?stored:same||selected||codes[0]);
+        const stored=readLink();
+        selectScene(tracks[stored]?stored:mapped()?.clips[0]||"");
       }
       const link=btn("Link preview",()=>{
         if(!selected||!cur[key])return;
@@ -90,8 +104,9 @@
         catch{note.textContent="Local storage unavailable.";}
       });
       function stepScene(dir){
-        if(codes.length)selectScene(codes[(codes.indexOf(selected)+dir+codes.length)%codes.length]);
+        if(codes.length)selectScene(codes[selected?(codes.indexOf(selected)+dir+codes.length)%codes.length:dir>0?0:codes.length-1]);
       }
+      pick.append(el("option",{value:"",textContent:"Browse scenes",disabled:true}));
       pick.onchange=()=>selectScene(pick.value);
       const chooser=row(btn("‹ Scene",()=>stepScene(-1)),pick,btn("Scene ›",()=>stepScene(1)));
       function choose(id){
@@ -116,7 +131,7 @@
         const pos=hits.scrollTop;
         hits.replaceChildren();
         for(const o of shown){
-          const b=el("button",{type:"button",class:o.id===cur[key]?"on":""},"#"+o.id+(o.id===cur[key]?" ✓":""),el("small",{textContent:o.label}));
+          const b=el("button",{type:"button",class:o.id===cur[key]?"on":""},"#"+o.id+(o.id===cur[key]?" ✓":""),el("small",{textContent:(window.RC34Links?.[key]?.[o.id]?.scene?"Scene "+window.RC34Links[key][o.id].scene+" · ":"")+o.label}));
           b.onclick=()=>choose(o.id);hits.append(b);
         }
         if(!shown.length)hits.textContent="No match";
@@ -139,7 +154,7 @@
         return "Saved and read back. Reopen before playing.";
       });
       link.disabled=unlink.disabled=true;
-      s.body.replaceChildren(row(...tabs),studio.panel,chooser,note,row(link,unlink),help,
+      s.body.replaceChildren(row(...tabs),studio.panel,chooser,note,variants,row(link,unlink),help,
         el("div",{class:"r-card"},row(btn("‹ ID",()=>stepId(-1)),idLabel,btn("ID ›",()=>stepId(1))),owner,
           query,row(count,restore),hits,clipBox),save);
       redraw(true);showCard();
@@ -148,6 +163,6 @@
         if(revision!==s.revision)return;
         codes=Object.keys(tracks).sort();
         for(const n of codes)pick.append(el("option",{value:n,textContent:"Scene "+n+" · "+(tracks[n][0]/30).toFixed(1)+" s"}));
-        showCard();
+        redraw(false);showCard();
       }catch(e){if(revision===s.revision)note.textContent=e.message;}
     }

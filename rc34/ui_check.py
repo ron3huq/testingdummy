@@ -65,10 +65,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     def open_card():
         page.evaluate("RC30Squad.player({team:{id:8},comp:113,name:'Test',role:0,id:8574,teams:[]})")
         tap('Celebrations')
-        page.wait_for_function("document.querySelectorAll('[aria-label=\"Preview scene\"] option').length===447")
+        page.wait_for_function("document.querySelectorAll('[aria-label=\"Preview scene\"] option').length===448")
     open_card()
     pick=page.get_by_label('Preview scene',exact=True)
-    assert pick.input_value()=='0006'
+    assert pick.input_value()=='0002'
     canvas=page.locator('#rsq canvas')
     tap('Pause')
     slider=page.get_by_label('Scene timeline')
@@ -83,35 +83,42 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     tap('1×')
     tap('Scene ›')
     chosen=pick.input_value()
-    assert chosen!='0006' and not saves
+    assert chosen!='0002' and not saves
     tap('Link preview')
     tap('ID ›')
     tap('‹ ID')
     assert pick.input_value()==chosen
     tap('Unlink')
-    assert pick.input_value()=='0006'
+    assert pick.input_value()=='0002'
     # Exercise every track and its last frame, including lettered variants.
     page.evaluate("""()=>{
       const pick=document.querySelector('[aria-label="Preview scene"]'),range=document.querySelector('[aria-label="Scene timeline"]');
       for(const option of pick.options){
-        pick.value=option.value;pick.onchange();range.value=1000;range.oninput();
+        if(!option.value)continue;pick.value=option.value;pick.onchange();range.value=1000;range.oninput();
         if(range.disabled||!window.RC34Tracks[option.value])throw Error(option.value);
       }
     }""")
     query=page.get_by_placeholder('Name, card ID or #code')
     query.fill('#109')
     page.locator('.r-hits button').tap()
-    assert pick.input_value()=='0109'
+    assert pick.input_value()=='0279'
+    query.fill('#128')
+    page.locator('.r-hits button').tap()
+    assert not pick.input_value() and slider.is_disabled()
+    query.fill('#212')
+    page.locator('.r-hits button').tap()
+    assert pick.input_value()=='0460'
     tap('Special #0')
+    assert not pick.input_value()
     tap('ID ›')
-    assert not saves
+    assert pick.input_value()=='0369' and not saves
     tap('Save celebrations')
     page.get_by_text('Saved and read back. Reopen before playing.').wait_for()
-    assert saves==[{'59':109,'60':choices['60'][1]['id']}],saves
+    assert saves==[{'59':212,'60':choices['60'][1]['id']}],saves
     open_card()
-    assert pick.input_value()=='0109'
+    assert pick.input_value()=='0460'
     page.evaluate("void RC30Squad.player({name:'Test',id:'8574',serial:3,ownedPreview:'celebrations'})")
-    page.wait_for_function("document.querySelectorAll('[aria-label=\"Preview scene\"] option').length===447")
+    page.wait_for_function("document.querySelectorAll('[aria-label=\"Preview scene\"] option').length===448")
     query.fill('#6')
     page.locator('.r-hits button').tap()
     tap('Save celebrations')
