@@ -41,14 +41,14 @@
     },
     {
      "id": "101334",
-     "role": 4,
+     "role": 5,
      "shirt": 13,
      "x": 19,
      "y": 64
     },
     {
      "id": "45023",
-     "role": 4,
+     "role": 5,
      "shirt": 6,
      "x": 19,
      "y": 40
@@ -61,9 +61,9 @@
      "y": 84
     },
     {
-     "id": "100967",
+     "id": "60906",
      "role": 6,
-     "shirt": 8,
+     "shirt": 12,
      "x": 31,
      "y": 20
     },
@@ -82,6 +82,13 @@
      "y": 52
     },
     {
+     "id": "100967",
+     "role": 5,
+     "shirt": 8,
+     "x": 0,
+     "y": 0
+    },
+    {
      "id": "70374649860902",
      "role": 1,
      "shirt": 3,
@@ -92,13 +99,6 @@
      "id": "110626",
      "role": 12,
      "shirt": 11,
-     "x": 0,
-     "y": 0
-    },
-    {
-     "id": "60906",
-     "role": 5,
-     "shirt": 12,
      "x": 0,
      "y": 0
     },
@@ -148,11 +148,11 @@
    "captain": "8574",
    "kickers": [
     null,
+    "42316",
     null,
-    null,
-    null,
-    null,
-    null
+    "42316",
+    "42316",
+    "42316"
    ]
   },
   "name": "France",
@@ -184,6 +184,61 @@
    "46498": "Djibril Sidibé",
    "46487": "Florian Thauvin",
    "42825": "Alphonse Aréola"
+  },
+  "reference": {
+   "match": "Uruguay vs France",
+   "date": "2018-07-06",
+   "numbers": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    12,
+    13,
+    21
+   ],
+   "match_id": "M-2018-57",
+   "statsbomb": 8649,
+   "roles": {
+    "10": "Right Wing",
+    "1": "Goalkeeper",
+    "9": "Center Forward",
+    "13": "Right Center Midfield",
+    "2": "Right Back",
+    "12": "Left Wing",
+    "21": "Left Back",
+    "4": "Right Center Back",
+    "7": "Center Attacking Midfield",
+    "5": "Left Center Back",
+    "6": "Left Center Midfield"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [
+     7,
+     7,
+     10,
+     6
+    ],
+    [
+     7
+    ],
+    [],
+    [
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    []
+   ],
+   "penalty_match": "M-2018-05"
   }
  },
  "24": {
@@ -213,23 +268,23 @@
      "y": 40
     },
     {
-     "id": "105699145192905",
+     "id": "105575664905651",
      "role": 3,
-     "shirt": 19,
+     "shirt": 18,
      "x": 13,
      "y": 88
     },
     {
-     "id": "38439",
+     "id": "70372233875217",
      "role": 2,
-     "shirt": 4,
+     "shirt": 7,
      "x": 13,
      "y": 16
     },
     {
-     "id": "16824612",
+     "id": "105699145192905",
      "role": 4,
-     "shirt": 11,
+     "shirt": 19,
      "x": 19,
      "y": 52
     },
@@ -241,23 +296,23 @@
      "y": 68
     },
     {
-     "id": "70372233875217",
+     "id": "43135",
      "role": 5,
-     "shirt": 7,
+     "shirt": 8,
      "x": 25,
      "y": 36
     },
     {
-     "id": "105575664905651",
+     "id": "107479",
      "role": 10,
-     "shirt": 18,
+     "shirt": 20,
      "x": 39,
      "y": 84
     },
     {
-     "id": "107479",
+     "id": "38439",
      "role": 9,
-     "shirt": 20,
+     "shirt": 4,
      "x": 39,
      "y": 20
     },
@@ -269,9 +324,9 @@
      "y": 52
     },
     {
-     "id": "43135",
-     "role": 5,
-     "shirt": 8,
+     "id": "16824612",
+     "role": 4,
+     "shirt": 11,
      "x": 0,
      "y": 0
     }
@@ -279,11 +334,11 @@
    "captain": "34098",
    "kickers": [
     null,
-    null,
-    null,
-    null,
-    null,
-    null
+    "38439",
+    "70372233875217",
+    "34098",
+    "34098",
+    "34098"
    ]
   },
   "name": "Croatia",
@@ -315,6 +370,71 @@
    "107479": "Marko Pjaca",
    "104749": "Andrej Kramarić",
    "43135": "Mateo Kovačić"
+  },
+  "reference": {
+   "match": "Iceland vs Croatia",
+   "date": "2018-06-26",
+   "numbers": [
+    4,
+    5,
+    8,
+    9,
+    10,
+    12,
+    13,
+    15,
+    19,
+    20,
+    22
+   ],
+   "match_id": "M-2018-39",
+   "statsbomb": 7561,
+   "roles": {
+    "8": "Left Center Midfield",
+    "20": "Right Wing",
+    "9": "Center Forward",
+    "10": "Right Center Midfield",
+    "4": "Left Wing",
+    "5": "Right Center Back",
+    "19": "Center Defensive Midfield",
+    "15": "Left Center Back",
+    "22": "Left Back",
+    "13": "Right Back",
+    "12": "Goalkeeper"
+   },
+   "absent": [
+    5,
+    12,
+    13,
+    22
+   ],
+   "replacements": [
+    1,
+    6,
+    7,
+    18
+   ],
+   "set_pieces": [
+    [
+     10
+    ],
+    [
+     4,
+     7
+    ],
+    [],
+    [
+     10,
+     8,
+     7
+    ],
+    [
+     10,
+     10
+    ],
+    []
+   ],
+   "penalty_match": "M-2018-08"
   }
  },
  "9": {
@@ -351,16 +471,16 @@
      "y": 32
     },
     {
-     "id": "37827",
+     "id": "44379",
      "role": 5,
-     "shirt": 6,
+     "shirt": 7,
      "x": 21,
      "y": 64
     },
     {
-     "id": "44379",
+     "id": "37827",
      "role": 5,
-     "shirt": 7,
+     "shirt": 6,
      "x": 21,
      "y": 40
     },
@@ -461,9 +581,9 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    "44379",
+    "44379",
+    "88033407832198"
    ]
   },
   "name": "Belgium",
@@ -495,6 +615,61 @@
    "60534": "Adnan Januzaj",
    "44401": "Michy Batshuayi",
    "59802": "Leander Dendoncker"
+  },
+  "reference": {
+   "match": "Belgium vs Japan",
+   "date": "2018-07-02",
+   "numbers": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    14,
+    15
+   ],
+   "match_id": "M-2018-54",
+   "statsbomb": 7584,
+   "roles": {
+    "5": "Left Center Back",
+    "7": "Right Center Midfield",
+    "4": "Center Back",
+    "15": "Right Wing Back",
+    "9": "Center Forward",
+    "1": "Goalkeeper",
+    "10": "Left Attacking Midfield",
+    "14": "Right Attacking Midfield",
+    "11": "Left Wing Back",
+    "6": "Left Center Midfield",
+    "2": "Right Center Back"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [
+     7
+    ],
+    [],
+    [],
+    [
+     7,
+     9,
+     7,
+     10,
+     7,
+     7
+    ],
+    [
+     7,
+     7
+    ],
+    []
+   ],
+   "penalty_match": "M-2018-27"
   }
  },
  "5": {
@@ -566,16 +741,16 @@
      "y": 16
     },
     {
-     "id": "47287",
+     "id": "45268",
      "role": 12,
-     "shirt": 9,
+     "shirt": 10,
      "x": 43,
      "y": 64
     },
     {
-     "id": "45268",
+     "id": "47287",
      "role": 12,
-     "shirt": 10,
+     "shirt": 9,
      "x": 43,
      "y": 40
     },
@@ -642,8 +817,8 @@
     null,
     null,
     null,
-    null,
-    null
+    "100299",
+    "47287"
    ]
   },
   "name": "England",
@@ -675,6 +850,60 @@
    "110638": "Marcus Rashford",
    "113405": "T. Alexander-Arnold",
    "103830": "Nick Pope"
+  },
+  "reference": {
+   "match": "England vs Panama",
+   "date": "2018-06-24",
+   "numbers": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    18,
+    21
+   ],
+   "match_id": "M-2018-30",
+   "statsbomb": 7554,
+   "roles": {
+    "2": "Right Center Back",
+    "10": "Right Center Forward",
+    "5": "Center Back",
+    "7": "Right Center Midfield",
+    "12": "Right Midfield",
+    "6": "Left Center Back",
+    "1": "Goalkeeper",
+    "21": "Left Center Midfield",
+    "8": "Center Defensive Midfield",
+    "18": "Left Midfield",
+    "9": "Left Center Forward"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [
+     12,
+     18,
+     18,
+     8
+    ],
+    [],
+    [],
+    [],
+    [
+     12,
+     12,
+     12
+    ],
+    [
+     9,
+     9
+    ]
+   ]
   }
  },
  "45": {
@@ -805,10 +1034,10 @@
    "captain": "39173",
    "kickers": [
     null,
+    "40352",
     null,
-    null,
-    null,
-    null,
+    "40352",
+    "38297",
     null
    ]
   },
@@ -841,6 +1070,70 @@
    "16882245": "Roberto Firmino",
    "36945": "Fágner",
    "46815": "Ederson Moraes"
+  },
+  "reference": {
+   "match": "Brazil vs Switzerland",
+   "date": "2018-06-17",
+   "numbers": [
+    1,
+    2,
+    3,
+    5,
+    9,
+    10,
+    11,
+    12,
+    14,
+    15,
+    19
+   ],
+   "match_id": "M-2018-11",
+   "statsbomb": 7533,
+   "roles": {
+    "14": "Right Back",
+    "9": "Center Forward",
+    "2": "Right Center Back",
+    "19": "Right Wing",
+    "11": "Left Center Midfield",
+    "10": "Left Wing",
+    "5": "Center Defensive Midfield",
+    "15": "Right Center Midfield",
+    "1": "Goalkeeper",
+    "3": "Left Center Back",
+    "12": "Left Back"
+   },
+   "absent": [
+    3,
+    15
+   ],
+   "replacements": [
+    8,
+    13
+   ],
+   "set_pieces": [
+    [
+     10,
+     11,
+     10,
+     10
+    ],
+    [
+     10
+    ],
+    [],
+    [
+     10,
+     10,
+     11,
+     10,
+     19
+    ],
+    [
+     19,
+     19
+    ],
+    []
+   ]
   }
  },
  "49": {
@@ -905,9 +1198,9 @@
      "y": 88
     },
     {
-     "id": "128417",
+     "id": "61525",
      "role": 6,
-     "shirt": 7,
+     "shirt": 10,
      "x": 27,
      "y": 16
     },
@@ -926,9 +1219,9 @@
      "y": 40
     },
     {
-     "id": "61525",
-     "role": 8,
-     "shirt": 10,
+     "id": "128417",
+     "role": 5,
+     "shirt": 7,
      "x": 0,
      "y": 0
     },
@@ -964,10 +1257,10 @@
    "captain": "105561974671019",
    "kickers": [
     null,
-    null,
-    null,
-    null,
-    null,
+    "34881",
+    "35477",
+    "61525",
+    "47920",
     null
    ]
   },
@@ -1000,6 +1293,55 @@
    "53945326154479": "Gastón Silva",
    "108129": "Lucas Torreira",
    "52786490286273": "Sebastián Coates"
+  },
+  "reference": {
+   "match": "Egypt vs Uruguay",
+   "date": "2018-06-15",
+   "numbers": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8,
+    9,
+    10,
+    15,
+    21,
+    22
+   ],
+   "match_id": "M-2018-02",
+   "statsbomb": 7578,
+   "roles": {
+    "21": "Left Center Forward",
+    "9": "Right Center Forward",
+    "8": "Right Wing",
+    "22": "Left Back",
+    "3": "Left Center Back",
+    "15": "Right Center Midfield",
+    "10": "Left Wing",
+    "2": "Right Center Back",
+    "6": "Left Center Midfield",
+    "4": "Right Back",
+    "1": "Goalkeeper"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [],
+    [
+     9,
+     21
+    ],
+    [],
+    [
+     10
+    ],
+    [
+     4
+    ],
+    []
+   ]
   }
  },
  "50": {
@@ -1043,16 +1385,16 @@
      "y": 16
     },
     {
-     "id": "41163",
-     "role": 4,
-     "shirt": 15,
+     "id": "35250",
+     "role": 5,
+     "shirt": 7,
      "x": 19,
      "y": 52
     },
     {
-     "id": "35250",
+     "id": "41163",
      "role": 5,
-     "shirt": 7,
+     "shirt": 15,
      "x": 25,
      "y": 68
     },
@@ -1064,25 +1406,32 @@
      "y": 36
     },
     {
-     "id": "7511",
+     "id": "37106",
      "role": 10,
-     "shirt": 10,
+     "shirt": 11,
      "x": 39,
      "y": 84
     },
     {
-     "id": "37106",
+     "id": "105633",
      "role": 9,
-     "shirt": 11,
+     "shirt": 22,
      "x": 39,
      "y": 20
+    },
+    {
+     "id": "7511",
+     "role": 12,
+     "shirt": 10,
+     "x": 43,
+     "y": 52
     },
     {
      "id": "88044682118054",
      "role": 12,
      "shirt": 19,
-     "x": 43,
-     "y": 52
+     "x": 0,
+     "y": 0
     },
     {
      "id": "41281",
@@ -1118,22 +1467,15 @@
      "shirt": 21,
      "x": 0,
      "y": 0
-    },
-    {
-     "id": "105633",
-     "role": 10,
-     "shirt": 22,
-     "x": 0,
-     "y": 0
     }
    ],
    "captain": "7511",
    "kickers": [
     null,
+    "7511",
     null,
-    null,
-    null,
-    null,
+    "37106",
+    "7511",
     null
    ]
   },
@@ -1166,6 +1508,64 @@
    "41083": "Eduardo Salvio",
    "47179": "Paulo Dybala",
    "105633": "Cristian Pavón"
+  },
+  "reference": {
+   "match": "France vs Argentina",
+   "date": "2018-06-30",
+   "numbers": [
+    2,
+    3,
+    7,
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    22
+   ],
+   "match_id": "M-2018-49",
+   "statsbomb": 7580,
+   "roles": {
+    "11": "Right Wing",
+    "17": "Right Center Back",
+    "16": "Left Center Back",
+    "22": "Left Wing",
+    "10": "Center Forward",
+    "7": "Left Center Midfield",
+    "14": "Center Defensive Midfield",
+    "3": "Left Back",
+    "15": "Right Center Midfield",
+    "2": "Right Back",
+    "12": "Goalkeeper"
+   },
+   "absent": [
+    14
+   ],
+   "replacements": [
+    20
+   ],
+   "set_pieces": [
+    [
+     7,
+     7,
+     11
+    ],
+    [
+     10
+    ],
+    [],
+    [
+     11,
+     7
+    ],
+    [
+     10,
+     11
+    ],
+    []
+   ]
   }
  },
  "7": {
@@ -1195,9 +1595,9 @@
      "y": 40
     },
     {
-     "id": "57353",
+     "id": "16820090",
      "role": 3,
-     "shirt": 2,
+     "shirt": 4,
      "x": 13,
      "y": 88
     },
@@ -1251,9 +1651,9 @@
      "y": 52
     },
     {
-     "id": "16820090",
-     "role": 1,
-     "shirt": 4,
+     "id": "57353",
+     "role": 3,
+     "shirt": 2,
      "x": 0,
      "y": 0
     },
@@ -1319,14 +1719,21 @@
      "shirt": 23,
      "x": 0,
      "y": 0
+    },
+    {
+     "id": "63497",
+     "role": 5,
+     "shirt": 7,
+     "x": 0,
+     "y": 0
     }
    ],
    "captain": "52787295558817",
    "kickers": [
     null,
+    "52781926875605",
     null,
-    null,
-    null,
+    "42556",
     null,
     null
    ]
@@ -1335,7 +1742,6 @@
   "kit": 5158,
   "formation": "4-3-3",
   "missing": [
-   "7 Saúl",
    "16 Nacho Monreal"
   ],
   "names": {
@@ -1359,7 +1765,58 @@
    "35876": "César Azpilicueta",
    "46666": "Iago Aspas",
    "103420": "Marco Asensio",
-   "105625862277578": "Pepe Reina"
+   "105625862277578": "Pepe Reina",
+   "63497": "Saúl Ñíguez"
+  },
+  "reference": {
+   "match": "Portugal vs Spain",
+   "date": "2018-06-15",
+   "numbers": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    8,
+    15,
+    18,
+    19,
+    21,
+    22
+   ],
+   "match_id": "M-2018-04",
+   "statsbomb": 7576,
+   "roles": {
+    "21": "Right Wing",
+    "1": "Goalkeeper",
+    "22": "Left Wing",
+    "19": "Center Forward",
+    "8": "Right Center Midfield",
+    "15": "Left Center Back",
+    "4": "Right Back",
+    "5": "Center Defensive Midfield",
+    "18": "Left Back",
+    "3": "Right Center Back",
+    "6": "Left Center Midfield"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [],
+    [
+     21
+    ],
+    [],
+    [
+     22,
+     8,
+     21,
+     22,
+     22
+    ],
+    [],
+    []
+   ]
   }
  },
  "14": {
@@ -1478,8 +1935,8 @@
     null,
     null,
     null,
-    null,
-    null,
+    "52780047830946",
+    "45944",
     null
    ]
   },
@@ -1512,6 +1969,66 @@
    "60380": "Leon Goretzka",
    "60928": "Julian Brandt",
    "61672": "Marc ter Stegen"
+  },
+  "reference": {
+   "match": "Germany vs Sweden",
+   "date": "2018-06-23",
+   "numbers": [
+    1,
+    3,
+    7,
+    8,
+    9,
+    11,
+    13,
+    16,
+    17,
+    18,
+    19
+   ],
+   "match_id": "M-2018-29",
+   "statsbomb": 7551,
+   "roles": {
+    "16": "Left Center Back",
+    "7": "Left Wing",
+    "9": "Center Forward",
+    "11": "Center Attacking Midfield",
+    "13": "Right Wing",
+    "1": "Goalkeeper",
+    "8": "Left Defensive Midfield",
+    "17": "Right Center Back",
+    "18": "Right Back",
+    "19": "Right Defensive Midfield",
+    "3": "Left Back"
+   },
+   "absent": [
+    3,
+    17,
+    19
+   ],
+   "replacements": [
+    5,
+    15,
+    21
+   ],
+   "set_pieces": [
+    [
+     8,
+     8
+    ],
+    [],
+    [],
+    [
+     8,
+     8,
+     9
+    ],
+    [
+     11,
+     13
+    ],
+    []
+   ]
   }
  },
  "6": {
@@ -1541,9 +2058,9 @@
      "y": 40
     },
     {
-     "id": "46819",
+     "id": "42535",
      "role": 3,
-     "shirt": 15,
+     "shirt": 21,
      "x": 13,
      "y": 88
     },
@@ -1555,16 +2072,16 @@
      "y": 16
     },
     {
-     "id": "52778974112979",
+     "id": "9138",
      "role": 5,
-     "shirt": 14,
+     "shirt": 8,
      "x": 25,
      "y": 64
     },
     {
-     "id": "9138",
+     "id": "52778974112979",
      "role": 5,
-     "shirt": 8,
+     "shirt": 14,
      "x": 25,
      "y": 40
     },
@@ -1583,16 +2100,16 @@
      "y": 16
     },
     {
-     "id": "4522",
+     "id": "107674",
      "role": 12,
-     "shirt": 7,
+     "shirt": 17,
      "x": 43,
      "y": 64
     },
     {
-     "id": "107674",
+     "id": "4522",
      "role": 12,
-     "shirt": 17,
+     "shirt": 7,
      "x": 43,
      "y": 40
     },
@@ -1644,16 +2161,23 @@
      "shirt": 19,
      "x": 0,
      "y": 0
+    },
+    {
+     "id": "46819",
+     "role": 3,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
     }
    ],
    "captain": "4522",
    "kickers": [
+    "4522",
+    "4522",
     null,
-    null,
-    null,
-    null,
-    null,
-    null
+    "9138",
+    "104226",
+    "4522"
    ]
   },
   "name": "Portugal",
@@ -1662,7 +2186,6 @@
   "missing": [
    "4 Manuel Fernandes",
    "20 Ricardo Quaresma",
-   "21 Cédric",
    "22 Beto",
    "23 Adrien Silva"
   ],
@@ -1684,7 +2207,68 @@
    "111800": "Rúben Dias",
    "60512": "Bruno Fernandes",
    "70376528913527": "Gelson Martins",
-   "105587207672174": "Mário Rui"
+   "105587207672174": "Mário Rui",
+   "42535": "Cédric Soares"
+  },
+  "reference": {
+   "match": "Portugal vs Morocco",
+   "date": "2018-06-20",
+   "numbers": [
+    1,
+    3,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    14,
+    17,
+    21
+   ],
+   "match_id": "M-2018-18",
+   "statsbomb": 7542,
+   "roles": {
+    "8": "Right Center Midfield",
+    "11": "Right Midfield",
+    "21": "Right Back",
+    "6": "Left Center Back",
+    "10": "Left Midfield",
+    "17": "Right Center Forward",
+    "1": "Goalkeeper",
+    "7": "Left Center Forward",
+    "5": "Left Back",
+    "14": "Left Center Midfield",
+    "3": "Right Center Back"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [
+     7,
+     3,
+     8,
+     3,
+     8,
+     3,
+     3
+    ],
+    [
+     7,
+     7
+    ],
+    [],
+    [
+     8,
+     8
+    ],
+    [
+     11,
+     11
+    ],
+    []
+   ],
+   "penalty_match": "M-2018-04"
   }
  },
  "44": {
@@ -1749,16 +2333,16 @@
      "y": 84
     },
     {
-     "id": "45685",
+     "id": "41581",
      "role": 6,
-     "shirt": 20,
+     "shirt": 10,
      "x": 31,
      "y": 20
     },
     {
-     "id": "41581",
+     "id": "45685",
      "role": 8,
-     "shirt": 10,
+     "shirt": 20,
      "x": 31,
      "y": 52
     },
@@ -1808,10 +2392,10 @@
    "captain": "31044",
    "kickers": [
     null,
+    "41581",
     null,
     null,
-    null,
-    null,
+    "45685",
     null
    ]
   },
@@ -1844,6 +2428,63 @@
    "109629": "Mateus Uribe",
    "109947": "Jefferson Lerma",
    "60855": "Miguel Borja"
+  },
+  "reference": {
+   "match": "Poland vs Colombia",
+   "date": "2018-06-24",
+   "numbers": [
+    1,
+    4,
+    5,
+    8,
+    9,
+    10,
+    11,
+    13,
+    17,
+    20,
+    23
+   ],
+   "match_id": "M-2018-32",
+   "statsbomb": 7555,
+   "roles": {
+    "9": "Center Forward",
+    "23": "Left Center Back",
+    "1": "Goalkeeper",
+    "5": "Left Defensive Midfield",
+    "11": "Right Wing",
+    "17": "Left Back",
+    "20": "Center Attacking Midfield",
+    "10": "Left Wing",
+    "4": "Right Back",
+    "8": "Right Defensive Midfield",
+    "13": "Right Center Back"
+   },
+   "absent": [
+    8
+   ],
+   "replacements": [
+    16
+   ],
+   "set_pieces": [
+    [
+     23,
+     20
+    ],
+    [
+     10
+    ],
+    [],
+    [],
+    [
+     20,
+     20,
+     10,
+     10,
+     20
+    ],
+    []
+   ]
   }
  },
  "40": {
@@ -1873,9 +2514,9 @@
      "y": 40
     },
     {
-     "id": "105553116307125",
+     "id": "105590160402145",
      "role": 3,
-     "shirt": 7,
+     "shirt": 17,
      "x": 13,
      "y": 88
     },
@@ -1887,23 +2528,23 @@
      "y": 16
     },
     {
-     "id": "40665",
-     "role": 4,
-     "shirt": 6,
-     "x": 19,
-     "y": 64
-    },
-    {
      "id": "59995",
      "role": 4,
      "shirt": 16,
      "x": 19,
+     "y": 64
+    },
+    {
+     "id": "40665",
+     "role": 4,
+     "shirt": 6,
+     "x": 19,
      "y": 40
     },
     {
-     "id": "53876338230181",
+     "id": "105553116307125",
      "role": 7,
-     "shirt": 11,
+     "shirt": 7,
      "x": 31,
      "y": 84
     },
@@ -1915,16 +2556,16 @@
      "y": 20
     },
     {
-     "id": "105590160402145",
+     "id": "53876338230181",
      "role": 8,
-     "shirt": 17,
+     "shirt": 11,
      "x": 31,
      "y": 52
     },
     {
-     "id": "57330",
+     "id": "17593796693708",
      "role": 12,
-     "shirt": 9,
+     "shirt": 14,
      "x": 43,
      "y": 52
     },
@@ -1948,6 +2589,13 @@
      "shirt": 20,
      "x": 0,
      "y": 0
+    },
+    {
+     "id": "57330",
+     "role": 12,
+     "shirt": 9,
+     "x": 0,
+     "y": 0
     }
    ],
    "captain": "87964151481654",
@@ -1955,9 +2603,9 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    "105553116307125",
+    "105553116307125",
+    "53876338230181"
    ]
   },
   "name": "Mexico",
@@ -1969,7 +2617,6 @@
    "3 Carlos Salcedo",
    "8 Marco Fabián",
    "10 Giovani dos Santos",
-   "14 Javier Hernández",
    "15 Héctor Moreno",
    "18 Andrés Guardado",
    "19 Oribe Peralta"
@@ -1988,7 +2635,72 @@
    "57330": "Raúl Jiménez",
    "118918": "Érick Gutiérrez",
    "105553116303042": "Alfredo Talavera",
-   "105577275503261": "Javier Aquino"
+   "105577275503261": "Javier Aquino",
+   "17593796693708": "Chicharito"
+  },
+  "reference": {
+   "match": "South Korea vs Mexico",
+   "date": "2018-06-23",
+   "numbers": [
+    3,
+    7,
+    11,
+    13,
+    14,
+    15,
+    16,
+    18,
+    21,
+    22,
+    23
+   ],
+   "match_id": "M-2018-28",
+   "statsbomb": 7553,
+   "roles": {
+    "14": "Center Forward",
+    "7": "Right Wing",
+    "11": "Center Attacking Midfield",
+    "18": "Left Defensive Midfield",
+    "3": "Right Center Back",
+    "21": "Right Back",
+    "22": "Left Wing",
+    "15": "Left Center Back",
+    "16": "Right Defensive Midfield",
+    "23": "Left Back",
+    "13": "Goalkeeper"
+   },
+   "absent": [
+    3,
+    15,
+    18
+   ],
+   "replacements": [
+    4,
+    6,
+    17
+   ],
+   "set_pieces": [
+    [
+     7,
+     7,
+     7,
+     7,
+     4,
+     17
+    ],
+    [],
+    [],
+    [
+     7,
+     7
+    ],
+    [
+     7
+    ],
+    [
+     11
+    ]
+   ]
   }
  },
  "52": {
@@ -2032,16 +2744,16 @@
      "y": 16
     },
     {
-     "id": "88038776507625",
-     "role": 4,
-     "shirt": 17,
+     "id": "16346",
+     "role": 5,
+     "shirt": 7,
      "x": 19,
      "y": 64
     },
     {
-     "id": "16346",
-     "role": 4,
-     "shirt": 7,
+     "id": "88038776507625",
+     "role": 5,
+     "shirt": 17,
      "x": 19,
      "y": 40
     },
@@ -2156,9 +2868,9 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    "16346",
+    "15446",
+    "15320"
    ]
   },
   "name": "Japan",
@@ -2190,6 +2902,59 @@
    "16364": "Oshima Ryota",
    "39026": "Sakai Gotoku",
    "16812": "Nakamura Kosuke"
+  },
+  "reference": {
+   "match": "Colombia vs Japan",
+   "date": "2018-06-19",
+   "numbers": [
+    1,
+    3,
+    5,
+    7,
+    8,
+    10,
+    14,
+    15,
+    17,
+    19,
+    22
+   ],
+   "match_id": "M-2018-15",
+   "statsbomb": 7541,
+   "roles": {
+    "1": "Goalkeeper",
+    "22": "Right Center Back",
+    "19": "Right Back",
+    "15": "Center Forward",
+    "17": "Left Center Midfield",
+    "3": "Left Center Back",
+    "10": "Center Attacking Midfield",
+    "14": "Left Wing",
+    "5": "Left Back",
+    "7": "Right Center Midfield",
+    "8": "Right Wing"
+   },
+   "absent": [],
+   "replacements": [],
+   "set_pieces": [
+    [
+     7
+    ],
+    [],
+    [],
+    [
+     7,
+     7,
+     7
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     10
+    ]
+   ]
   }
  },
  "53": {
@@ -2205,23 +2970,23 @@
      "y": 52
     },
     {
-     "id": "15971",
+     "id": "16793762",
      "role": 1,
-     "shirt": 19,
+     "shirt": 20,
      "x": 11,
      "y": 64
     },
     {
-     "id": "115445",
+     "id": "15971",
      "role": 1,
-     "shirt": 3,
+     "shirt": 19,
      "x": 11,
      "y": 40
     },
     {
-     "id": "16793762",
+     "id": "115445",
      "role": 3,
-     "shirt": 20,
+     "shirt": 3,
      "x": 13,
      "y": 88
     },
@@ -2233,46 +2998,46 @@
      "y": 16
     },
     {
-     "id": "39187",
-     "role": 5,
-     "shirt": 16,
-     "x": 25,
+     "id": "111581",
+     "role": 4,
+     "shirt": 8,
+     "x": 19,
      "y": 64
     },
     {
-     "id": "111581",
-     "role": 5,
-     "shirt": 8,
-     "x": 25,
+     "id": "39187",
+     "role": 4,
+     "shirt": 16,
+     "x": 19,
      "y": 40
     },
     {
      "id": "125036",
      "role": 7,
      "shirt": 18,
-     "x": 27,
-     "y": 88
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "116294",
+     "role": 6,
+     "shirt": 11,
+     "x": 31,
+     "y": 20
     },
     {
      "id": "64935",
-     "role": 6,
+     "role": 8,
      "shirt": 17,
-     "x": 27,
-     "y": 16
+     "x": 31,
+     "y": 52
     },
     {
      "id": "43063",
      "role": 12,
      "shirt": 7,
      "x": 43,
-     "y": 64
-    },
-    {
-     "id": "116294",
-     "role": 12,
-     "shirt": 11,
-     "x": 43,
-     "y": 40
+     "y": 52
     },
     {
      "id": "61414",
@@ -2306,16 +3071,16 @@
    "captain": "39187",
    "kickers": [
     null,
+    "43063",
     null,
-    null,
-    null,
-    null,
+    "43063",
+    "43063",
     null
    ]
   },
   "name": "South Korea",
   "kit": 5164,
-  "formation": "4-4-2",
+  "formation": "4-2-3-1",
   "missing": [
    "2 Lee Yong",
    "4 Oh Ban-suk",
@@ -2342,6 +3107,67 @@
    "117944": "Lee Seung-Woo",
    "16497": "Jung Woo-Young",
    "39033": "Kim Jin-Hyeon"
+  },
+  "reference": {
+   "match": "South Korea vs Mexico",
+   "date": "2018-06-23",
+   "numbers": [
+    2,
+    7,
+    8,
+    11,
+    12,
+    16,
+    17,
+    18,
+    19,
+    20,
+    23
+   ],
+   "match_id": "M-2018-28",
+   "statsbomb": 7553,
+   "roles": {
+    "7": "Center Forward",
+    "16": "Left Defensive Midfield",
+    "19": "Left Center Back",
+    "20": "Right Center Back",
+    "2": "Right Back",
+    "12": "Left Back",
+    "23": "Goalkeeper",
+    "11": "Left Wing",
+    "17": "Center Attacking Midfield",
+    "8": "Right Defensive Midfield",
+    "18": "Right Wing"
+   },
+   "absent": [
+    2,
+    12
+   ],
+   "replacements": [
+    3,
+    14
+   ],
+   "set_pieces": [
+    [
+     8
+    ],
+    [
+     7
+    ],
+    [],
+    [
+     7,
+     7,
+     7,
+     7
+    ],
+    [
+     7,
+     7,
+     17
+    ],
+    []
+   ]
   }
  },
  "11": {
@@ -2357,16 +3183,16 @@
      "y": 52
     },
     {
-     "id": "109124",
+     "id": "59486",
      "role": 1,
-     "shirt": 5,
+     "shirt": 22,
      "x": 11,
      "y": 64
     },
     {
-     "id": "59486",
+     "id": "109124",
      "role": 1,
-     "shirt": 22,
+     "shirt": 5,
      "x": 11,
      "y": 40
     },
@@ -2385,16 +3211,16 @@
      "y": 16
     },
     {
-     "id": "42424",
+     "id": "113338",
      "role": 4,
-     "shirt": 10,
+     "shirt": 17,
      "x": 19,
      "y": 64
     },
     {
-     "id": "113338",
+     "id": "42424",
      "role": 4,
-     "shirt": 17,
+     "shirt": 10,
      "x": 19,
      "y": 40
     },
@@ -2406,16 +3232,16 @@
      "y": 84
     },
     {
-     "id": "109126",
+     "id": "111138",
      "role": 6,
-     "shirt": 4,
+     "shirt": 8,
      "x": 31,
      "y": 20
     },
     {
-     "id": "111138",
+     "id": "109126",
      "role": 8,
-     "shirt": 8,
+     "shirt": 4,
      "x": 31,
      "y": 52
     },
@@ -2446,8 +3272,8 @@
     null,
     null,
     null,
-    null,
-    null,
+    "43467",
+    "40422",
     null
    ]
   },
@@ -2484,6 +3310,68 @@
   },
   "stand_in": {
    "2": "Silvan Widmer (not in the World Cup 2018 squad)"
+  },
+  "reference": {
+   "match": "Switzerland vs Costa Rica",
+   "date": "2018-06-27",
+   "numbers": [
+    1,
+    2,
+    5,
+    7,
+    10,
+    11,
+    13,
+    15,
+    18,
+    22,
+    23
+   ],
+   "match_id": "M-2018-44",
+   "statsbomb": 7568,
+   "roles": {
+    "10": "Left Defensive Midfield",
+    "23": "Right Wing",
+    "22": "Right Center Back",
+    "11": "Right Defensive Midfield",
+    "2": "Right Back",
+    "13": "Left Back",
+    "7": "Left Wing",
+    "5": "Left Center Back",
+    "1": "Goalkeeper",
+    "15": "Center Attacking Midfield",
+    "18": "Center Forward"
+   },
+   "absent": [
+    11,
+    15,
+    18
+   ],
+   "replacements": [
+    4,
+    8,
+    17
+   ],
+   "set_pieces": [
+    [
+     23,
+     10,
+     23
+    ],
+    [],
+    [],
+    [
+     13,
+     13,
+     13
+    ],
+    [
+     23,
+     23,
+     23
+    ],
+    []
+   ]
   }
  },
  "15": {
@@ -2506,9 +3394,9 @@
      "y": 64
     },
     {
-     "id": "103845",
+     "id": "36807",
      "role": 1,
-     "shirt": 6,
+     "shirt": 13,
      "x": 11,
      "y": 40
     },
@@ -2520,46 +3408,46 @@
      "y": 88
     },
     {
-     "id": "36807",
+     "id": "112433",
      "role": 2,
-     "shirt": 13,
+     "shirt": 3,
      "x": 13,
      "y": 16
     },
     {
+     "id": "103845",
+     "role": 5,
+     "shirt": 6,
+     "x": 19,
+     "y": 64
+    },
+    {
      "id": "40150",
-     "role": 4,
+     "role": 5,
      "shirt": 8,
      "x": 19,
-     "y": 52
-    },
-    {
-     "id": "112433",
-     "role": 5,
-     "shirt": 3,
-     "x": 25,
-     "y": 68
-    },
-    {
-     "id": "40871",
-     "role": 5,
-     "shirt": 10,
-     "x": 25,
-     "y": 36
+     "y": 40
     },
     {
      "id": "105057",
-     "role": 10,
+     "role": 7,
      "shirt": 20,
-     "x": 39,
+     "x": 31,
      "y": 84
     },
     {
      "id": "60622",
-     "role": 9,
+     "role": 6,
      "shirt": 11,
-     "x": 39,
+     "x": 31,
      "y": 20
+    },
+    {
+     "id": "40871",
+     "role": 8,
+     "shirt": 10,
+     "x": 31,
+     "y": 52
     },
     {
      "id": "47076",
@@ -2588,14 +3476,14 @@
     null,
     null,
     null,
-    null,
-    null,
-    null
+    "40871",
+    "40871",
+    "40871"
    ]
   },
   "name": "Denmark",
   "kit": 5166,
-  "formation": "4-3-3",
+  "formation": "4-2-3-1",
   "missing": [
    "2 Michael Krohn-Dehli",
    "5 Jonas Knudsen",
@@ -2622,6 +3510,61 @@
    "47076": "Andreas Cornelius",
    "113707": "Kasper Dolberg",
    "104289": "Jonas Lössl"
+  },
+  "reference": {
+   "match": "Croatia vs Denmark",
+   "date": "2018-07-01",
+   "numbers": [
+    1,
+    4,
+    5,
+    6,
+    8,
+    10,
+    11,
+    13,
+    14,
+    20,
+    21
+   ],
+   "match_id": "M-2018-52",
+   "statsbomb": 7581,
+   "roles": {
+    "13": "Left Center Back",
+    "10": "Secondary Striker",
+    "1": "Goalkeeper",
+    "6": "Right Center Midfield",
+    "11": "Left Wing",
+    "14": "Right Back",
+    "8": "Left Center Midfield",
+    "4": "Right Center Back",
+    "20": "Right Wing",
+    "21": "Center Forward",
+    "5": "Left Back"
+   },
+   "absent": [
+    5
+   ],
+   "replacements": [
+    3
+   ],
+   "set_pieces": [
+    [],
+    [],
+    [],
+    [
+     11,
+     10,
+     10
+    ],
+    [
+     10
+    ],
+    [
+     10,
+     4
+    ]
+   ]
   }
  },
  "57": {
@@ -2651,9 +3594,9 @@
      "y": 40
     },
     {
-     "id": "57393",
+     "id": "61715",
      "role": 3,
-     "shirt": 7,
+     "shirt": 8,
      "x": 13,
      "y": 88
     },
@@ -2665,23 +3608,23 @@
      "y": 16
     },
     {
-     "id": "61715",
+     "id": "47417",
      "role": 4,
-     "shirt": 8,
+     "shirt": 22,
      "x": 19,
      "y": 64
     },
     {
      "id": "105566806539502",
-     "role": 4,
+     "role": 5,
      "shirt": 13,
      "x": 19,
      "y": 40
     },
     {
-     "id": "16841948",
+     "id": "57393",
      "role": 7,
-     "shirt": 11,
+     "shirt": 7,
      "x": 31,
      "y": 84
     },
@@ -2693,16 +3636,16 @@
      "y": 20
     },
     {
-     "id": "47417",
+     "id": "16892787",
      "role": 8,
-     "shirt": 22,
+     "shirt": 14,
      "x": 31,
      "y": 52
     },
     {
-     "id": "16892787",
+     "id": "16841948",
      "role": 12,
-     "shirt": 14,
+     "shirt": 11,
      "x": 43,
      "y": 52
     },
@@ -2720,7 +3663,7 @@
     null,
     null,
     null,
-    null,
+    "105566806539502",
     null
    ]
   },
@@ -2753,6 +3696,70 @@
    "47417": "Jackson Irvine",
    "16892787": "Jamie MacLaren",
    "16883066": "Dimitri Petratos"
+  },
+  "reference": {
+   "match": "France vs Australia",
+   "date": "2018-06-16",
+   "numbers": [
+    1,
+    5,
+    7,
+    10,
+    11,
+    13,
+    15,
+    16,
+    19,
+    20,
+    23
+   ],
+   "match_id": "M-2018-05",
+   "statsbomb": 7530,
+   "roles": {
+    "1": "Goalkeeper",
+    "13": "Left Center Midfield",
+    "20": "Right Center Back",
+    "16": "Left Back",
+    "7": "Right Midfield",
+    "19": "Right Back",
+    "11": "Center Forward",
+    "5": "Left Center Back",
+    "15": "Right Center Midfield",
+    "23": "Center Attacking Midfield",
+    "10": "Left Midfield"
+   },
+   "absent": [
+    5,
+    10,
+    15,
+    19,
+    20,
+    23
+   ],
+   "replacements": [
+    2,
+    6,
+    8,
+    14,
+    17,
+    22
+   ],
+   "set_pieces": [
+    [
+     13,
+     13,
+     13,
+     13,
+     13
+    ],
+    [],
+    [],
+    [],
+    [
+     13
+    ],
+    []
+   ]
   }
  },
  "32": {
@@ -2782,16 +3789,16 @@
      "y": 40
     },
     {
-     "id": "113960",
+     "id": "36967",
      "role": 3,
-     "shirt": 2,
+     "shirt": 16,
      "x": 13,
      "y": 88
     },
     {
-     "id": "104745",
+     "id": "113960",
      "role": 2,
-     "shirt": 21,
+     "shirt": 2,
      "x": 13,
      "y": 16
     },
@@ -2803,9 +3810,9 @@
      "y": 64
     },
     {
-     "id": "114191",
+     "id": "109386",
      "role": 4,
-     "shirt": 18,
+     "shirt": 15,
      "x": 19,
      "y": 40
     },
@@ -2817,9 +3824,9 @@
      "y": 84
     },
     {
-     "id": "114238",
+     "id": "114191",
      "role": 6,
-     "shirt": 19,
+     "shirt": 18,
      "x": 31,
      "y": 20
     },
@@ -2831,16 +3838,37 @@
      "y": 52
     },
     {
-     "id": "101444",
+     "id": "123176",
      "role": 12,
-     "shirt": 13,
+     "shirt": 9,
      "x": 43,
      "y": 52
     },
     {
-     "id": "123176",
+     "id": "104745",
+     "role": 4,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "114238",
      "role": 12,
-     "shirt": 9,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "101444",
+     "role": 12,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "123171",
+     "role": 0,
+     "shirt": 22,
      "x": 0,
      "y": 0
     }
@@ -2850,7 +3878,7 @@
     null,
     null,
     null,
-    null,
+    "53877948849848",
     null,
     null
    ]
@@ -2864,11 +3892,8 @@
    "8 Karim El Ahmadi",
    "12 Munir Mohamedi",
    "14 Mbark Boussoufa",
-   "15 Youssef Aït Bennasser",
-   "16 Nordin Amrabat",
    "17 Nabil Dirar",
    "20 Aziz Bouhaddouz",
-   "22 Ahmed Reda Tagnaouti",
    "23 Mehdi Carcela"
   ],
   "names": {
@@ -2883,7 +3908,68 @@
    "114238": "Youssef En Nesyri",
    "53877948849848": "Younès Belhanda",
    "101444": "Khalid Boutaïb",
-   "123176": "Ayoub El Kaabi"
+   "123176": "Ayoub El Kaabi",
+   "109386": "Youssef A. Bennasser",
+   "36967": "Noureddine Amrabat",
+   "123171": "Ahmed Tagnaouti"
+  },
+  "reference": {
+   "match": "Morocco vs Iran",
+   "date": "2018-06-15",
+   "numbers": [
+    2,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "match_id": "M-2018-03",
+   "statsbomb": 7577,
+   "roles": {
+    "16": "Right Back",
+    "6": "Left Center Back",
+    "9": "Center Forward",
+    "14": "Left Center Midfield",
+    "12": "Goalkeeper",
+    "8": "Right Center Midfield",
+    "7": "Right Wing",
+    "10": "Center Attacking Midfield",
+    "18": "Left Wing",
+    "5": "Right Center Back",
+    "2": "Left Back"
+   },
+   "absent": [
+    8,
+    12,
+    14
+   ],
+   "replacements": [
+    1,
+    11,
+    15
+   ],
+   "set_pieces": [
+    [
+     2,
+     7
+    ],
+    [],
+    [],
+    [
+     10,
+     10,
+     7,
+     7
+    ],
+    [],
+    []
+   ]
   }
  },
  "55": {
@@ -2931,35 +4017,35 @@
      "role": 4,
      "shirt": 6,
      "x": 19,
-     "y": 64
+     "y": 52
     },
     {
      "id": "50443986",
-     "role": 4,
+     "role": 5,
      "shirt": 5,
-     "x": 19,
-     "y": 40
-    },
-    {
-     "id": "59589",
-     "role": 7,
-     "shirt": 18,
-     "x": 31,
-     "y": 84
+     "x": 25,
+     "y": 68
     },
     {
      "id": "16889557",
-     "role": 6,
+     "role": 5,
      "shirt": 2,
-     "x": 31,
-     "y": 20
+     "x": 25,
+     "y": 36
     },
     {
-     "id": "50452490",
-     "role": 8,
-     "shirt": 14,
-     "x": 31,
-     "y": 52
+     "id": "59589",
+     "role": 10,
+     "shirt": 18,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "16883166",
+     "role": 9,
+     "shirt": 17,
+     "x": 39,
+     "y": 20
     },
     {
      "id": "16838918",
@@ -2969,9 +4055,16 @@
      "y": 52
     },
     {
-     "id": "16883166",
-     "role": 12,
-     "shirt": 17,
+     "id": "16892887",
+     "role": 4,
+     "shirt": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "50452490",
+     "role": 8,
+     "shirt": 14,
      "x": 0,
      "y": 0
     },
@@ -2986,7 +4079,7 @@
    "captain": "16816987",
    "kickers": [
     null,
-    null,
+    "16882154",
     null,
     null,
     null,
@@ -2995,9 +4088,8 @@
   },
   "name": "Iran",
   "kit": 5169,
-  "formation": "4-2-3-1",
+  "formation": "4-3-3",
   "missing": [
-   "4 Rouzbeh Cheshmi",
    "7 Masoud Shojaei",
    "9 Omid Ebrahimi",
    "10 Karim Ansarifard",
@@ -3021,7 +4113,62 @@
    "50452490": "Saman Ghoddos",
    "16838918": "Sardar Azmoun",
    "16883166": "Mehdi Taremi",
-   "115093": "Amir Abedzadeh"
+   "115093": "Amir Abedzadeh",
+   "16892887": "Roozbeh Cheshmi"
+  },
+  "reference": {
+   "match": "Iran vs Portugal",
+   "date": "2018-06-25",
+   "numbers": [
+    1,
+    3,
+    6,
+    8,
+    9,
+    11,
+    17,
+    18,
+    19,
+    20,
+    23
+   ],
+   "match_id": "M-2018-36",
+   "statsbomb": 7557,
+   "roles": {
+    "8": "Right Center Back",
+    "20": "Center Forward",
+    "9": "Right Center Midfield",
+    "17": "Left Midfield",
+    "1": "Goalkeeper",
+    "19": "Left Center Back",
+    "3": "Left Back",
+    "23": "Right Back",
+    "18": "Right Midfield",
+    "11": "Left Center Midfield",
+    "6": "Center Defensive Midfield"
+   },
+   "absent": [
+    9,
+    11
+   ],
+   "replacements": [
+    2,
+    5
+   ],
+   "set_pieces": [
+    [
+     8,
+     23,
+     18
+    ],
+    [
+     23
+    ],
+    [],
+    [],
+    [],
+    []
+   ]
   }
  },
  "46": {
@@ -3037,16 +4184,16 @@
      "y": 52
     },
     {
-     "id": "105624251772466",
+     "id": "45788",
      "role": 1,
-     "shirt": 4,
+     "shirt": 5,
      "x": 11,
      "y": 64
     },
     {
-     "id": "45788",
+     "id": "105624251772466",
      "role": 1,
-     "shirt": 5,
+     "shirt": 4,
      "x": 11,
      "y": 40
     },
@@ -3086,16 +4233,16 @@
      "y": 84
     },
     {
-     "id": "103997",
+     "id": "109772",
      "role": 6,
-     "shirt": 14,
+     "shirt": 20,
      "x": 31,
      "y": 20
     },
     {
-     "id": "109772",
+     "id": "103997",
      "role": 8,
-     "shirt": 20,
+     "shirt": 14,
      "x": 31,
      "y": 52
     },
@@ -3167,6 +4314,59 @@
    "61577": "Carlos Cáceda",
    "61049": "Wilder Cartagena",
    "48134": "Pedro Aquino"
+  },
+  "reference": {
+   "match": "Australia vs Peru",
+   "date": "2018-06-26",
+   "numbers": [
+    1,
+    4,
+    6,
+    8,
+    9,
+    13,
+    15,
+    17,
+    18,
+    19,
+    20
+   ],
+   "match_id": "M-2018-37",
+   "statsbomb": 7562,
+   "roles": {
+    "18": "Right Midfield",
+    "6": "Left Back",
+    "8": "Center Attacking Midfield",
+    "17": "Right Back",
+    "13": "Right Defensive Midfield",
+    "20": "Left Midfield",
+    "1": "Goalkeeper",
+    "19": "Left Defensive Midfield",
+    "15": "Right Center Back",
+    "9": "Center Forward",
+    "4": "Left Center Back"
+   },
+   "absent": [
+    8,
+    15
+   ],
+   "replacements": [
+    5,
+    14
+   ],
+   "set_pieces": [
+    [
+     19,
+     13,
+     19,
+     17
+    ],
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
   }
  },
  "181": {

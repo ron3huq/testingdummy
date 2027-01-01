@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC33 · Kit room</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 12px 60px;max-width:980px;background:#102320;color:#ebf5ee;font:15px/1.5 system-ui}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:26px;letter-spacing:-1px;margin:0}select,button{background:#21443d;color:inherit;border:1px solid #467869;border-radius:9px;padding:10px;font:inherit;max-width:100%}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}section,article{border-radius:16px;padding:16px;background:#17332e}
+h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}a{color:#bcf4c3}p{color:#c2d5cb;font-size:14px}
+.figure{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 22px}
+.figure>div{width:148px;height:330px;overflow:hidden}
+.person{position:relative;transform:scale(.35);transform-origin:0 0;width:414px;height:916px}
+.person i{position:absolute;background-image:var(--img);background-repeat:no-repeat;background-size:1024px}
+.shirt,.rear{width:264px;height:424px;left:75px;top:0;background-position:-380px -490px;clip-path:polygon(0 6%,29% 0,41% 5%,59% 5%,71% 0,100% 6%,98% 94%,90% 100%,10% 100%,2% 94%)}
+.rear{background-position:-380px -36px;transform:rotate(180deg);clip-path:none;border-radius:12px}
+.left,.right{width:105px;height:165px;top:25px;background-position:-182px -120px;transform:skew(-12deg);left:18px}
+.right{left:291px;transform:skew(12deg);background-position:-725px -120px}
+.leg,.other{width:163px;height:240px;top:400px;left:43px;background-position:-1px -708px;transform:rotate(90deg);clip-path:polygon(0 14%,100% 18%,100% 85%,0 83%)}
+.other{left:207px;background-position:-861px -633px;transform:rotate(-90deg)}
+.waist{position:absolute;top:406px;left:75px;width:264px;height:62px;background:var(--short)}
+.s1,.s2{width:92px;height:240px;top:633px;left:79px;background-position:-13px -355px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.s2{left:243px;background-position:-812px -355px}
+.person:has(.rear) .leg,.person:has(.rear) .other{background:var(--short)}.person b{position:absolute;left:75px;width:264px;text-align:center;top:85px;font-size:166px;color:var(--ink);text-shadow:1px 2px 3px #0006}
+.person em{position:absolute;right:90px;top:473px;font:bold 75px system-ui;color:var(--legink)}
+.colors{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:#c9dad3}
+.colors span:before{content:"";display:inline-block;background:var(--sw);border:1px solid #ffffff33;width:13px;height:13px;border-radius:20px;margin-right:5px;vertical-align:-2px}
+.player{display:grid;grid-template-columns:28px 42px 1fr;gap:6px;padding:8px 0;border-top:1px solid #b2d3c426}
+strong{color:#d4f776}small{color:#acc7c0;display:block}summary{cursor:pointer;padding:8px 0}#info{font-size:14px}
+@media(max-width:780px){main{grid-template-columns:1fr}article,section{padding:12px}.figure{gap:1px}.figure>div{width:134px;height:290px}.person{transform:scale(.32)}}
+</style>
+<header><h1>RC33 · Kit room</h1><select aria-label="Team"></select></header>
+<p id="summary"></p>
+<main><section><div id="kits"></div><p>Approximate flat previews of the game textures. Numbers show the captain's shirt. Open either atlas to inspect the sleeve, sock and shorts panels.</p></section>
+<article><h2 id="titles"></h2><div id="info"></div><div id="squad"></div><details><summary>Missing cards and stand-ins</summary><p id="missing"></p></details></article></main>
+<p>Lineup sources include the World Cup Database and <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a>. Set pieces use observed players where available. Other assignments stay automatic. Kit colors and patterns are reconstructions.</p>
+<script>
+const teams=__DATA__;
+const $=q=>document.querySelector(q);
+const select=$('select');
+teams.forEach((t,i)=>select.add(new Option(t.name,i)));
+select.value=teams.findIndex(t=>t.name==='Portugal');
+const roles=['GK','CB','LB','RB','DMF','CMF','LMF','RMF','AMF','LWF','RWF','SS','CF'];
+function draw(){
+ const t=teams[select.value],r=t.ref;
+ $('#summary').textContent=(r?'World Cup 2018':'Y17 · '+t.season)+' / '+t.name+' · '+t.formation+' · '+t.players.length+' cards';
+ $('#titles').textContent='Starting XI';
+ $('#kits').innerHTML=['home','away'].map(side=>{
+   const pic=t.kit+'/'+side+'.png',c=t[side],num=t.players.find(p=>p.captain)?.number||1;
+   return '<h2>'+side.toUpperCase()+' · <a href="'+pic+'">UV atlas</a></h2><div class="colors">'+
+    ['body','shorts','socks','numbers','leg_numbers'].map(k=>'<span style="--sw:'+c[k]+'">'+k.replace('_',' ')+'</span>').join('')+'</div>'+
+    '<div class="figure" style="--img:url('+pic+');--short:'+c.shorts+';--ink:'+c.numbers+';--legink:'+c.leg_numbers+'">'+
+    ['shirt','rear'].map(panel=>'<div><div class="person"><i class="left"></i><i class="right"></i><i class="'+panel+
+    '"></i><div class="waist"></div><i class="leg"></i><i class="other"></i><i class="s1"></i><i class="s2"></i>'+
+    (panel==='rear'?'<b>'+num+'</b>':'<em>'+num+'</em>')+'</div></div>').join('')+'</div>';
+ }).join('');
+ $('#info').textContent=r?r.match+' · '+r.date+' · '+(11-r.absent.length)+'/11 starting numbers matched.':'Club selection for '+t.season;
+ $('#missing').textContent=t.missing.join(', ')+'. '+Object.values(t.extra).join(' ');
+ $('#squad').replaceChildren();
+ t.players.forEach((p,i)=>{
+  if(i===11){const h=document.createElement('h2');h.textContent='Bench';$('#squad').append(h)}
+  const e=document.createElement('div');e.className='player';e.innerHTML='<strong></strong><small></small><div></div>';
+  e.children[0].textContent=p.number;
+  e.children[1].textContent=roles[p.role];
+  e.children[2].textContent=p.name+(p.captain?' (C)':'');
+  const tags=p.tasks.map(j=>['Long FK','Short FK','2nd FK','Left corner','Right corner','Penalty'][j]);
+  if(i<11&&r?.replacements.includes(p.number))tags.push('Stand-in');
+  if(t.extra[p.number])tags.push('Outside final squad');
+  if(tags.length){const s=document.createElement('small');s.textContent=tags.join(' · ');e.children[2].append(s)}
+  $('#squad').append(e)
+ });
+}
+select.onchange=draw;draw();
+</script>
+</html>

@@ -93,5 +93,7 @@ assert delta.issuperset(changes)
 files.add(ROOT/'README-RC33-VI.md')
 sums = archive('FULL8-RC33-Preview',files,ROOT)
 sums += archive('RC33-over-RC32.7',delta,ROOT)
+from gallery import publish
+publish(textures,records)
 sums += archive('RC33-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

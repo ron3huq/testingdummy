@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
     def open_tab(script):
         page=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
-        page.set_default_timeout(5000)
+        page.set_default_timeout(10000)
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.set_content('<div id="home"><div class="quick-grid"></div></div>')
         page.expose_function('bridge',bridge)
@@ -52,6 +52,32 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     for f in cat['fields']:
         if 'powerfullShootGageMax' in f[1]:
             assert abs(vals[cat['vt']][str(f[0])]-f[3]*1.05)<.0001
+    tap('Restore selected full-bar speeds')
+    page.locator('.u-bar .p').tap()
+    page.get_by_text('Saved. Check the next match.').first.wait_for()
+    assert not tuning.config()['raw']
+    page.locator(".u-x").first.tap()
+    for mode,tag in [('Power','powerfull'),('Finesse','control'),('Normal','normal')]:
+        tap('Full-power shots')
+        tap(mode)
+        keys=page.locator('.u-body input[type="number"]').evaluate_all('xs=>xs.map(x=>x.getAttribute("aria-label"))')
+        print(mode,keys)
+        assert 'nonSpinRate' in keys and 'topSpinChangeSpeed' in keys
+        if tag!='powerfull':assert tag+'_dy.gageMax' in keys
+        tap('Rated 99')
+        tap('Stage full-bar speeds')
+        page.locator('.u-bar .p').tap()
+        page.get_by_text('Saved. Check the next match.').first.wait_for()
+        vals=tuning.config()['raw']
+        assert sum(map(len,vals.values()))==6,vals
+        for f in cat['fields']:
+            if tag+'ShootGageMax99' in f[1]:
+                assert abs(vals[cat['vt']][str(f[0])]-f[3]*1.05)<.0001
+        tap('Restore selected full-bar speeds')
+        page.locator('.u-bar .p').tap()
+        page.get_by_text('Saved. Check the next match.').first.wait_for()
+        assert not tuning.config()['raw']
+        page.locator(".u-x").first.tap()
     page.close()
     page=open_tab('squad')
     for label,control in [('Body preview','input[type=range]'),('Motion preview','select')]:

@@ -55,6 +55,30 @@ def test(root):
     def read(k,off):
         mem.seek(tune.OBJS[key(k)][0]+off)
         return tune._unpack(mem.read(4),0,'f')
+    allowed,extra=tune._allowed()
+    wanted=allowed|extra
+    plan={}
+    expected={}
+    for t in cat.values():
+        vt=t['vt']
+        for f in t['fields']:
+            if (vt,str(f[0])) not in wanted:continue
+            o,n,k,g=f[:4]
+            lo,hi=tune.edit_range(f,g,t.get('info',{}).get(str(o),''))
+            if (vt,str(o)) in extra:lo,hi=g*.9,g*1.1
+            # Per-frame friction is already close to 1. Scale both ends down
+            # together to preserve ordering, even when Max is near its ceiling.
+            if k=='f':
+                val=g*(.999 if lo==.9 else 1.01) if g else min(.01,hi)
+                if val>hi:val=max(lo,g*.99)
+                val=max(lo,min(val,hi))
+            else:
+                val=g+1 if g+1<=hi else g-1
+            assert val!=g and lo<=val<=hi,(n,k,g,val,lo,hi)
+            plan.setdefault(vt,{})[str(o)]=val
+            expected[t['key'],o]=(g,val,k)
+
+    assert len(expected)==941
     maxima={str(f[0]):f[3] for f in cat['shoot']['fields'] if 'powerfullShootGageMax' in f[1]}
     assert len(maxima)==12
     adjusted={off:round(v*1.05,4) for off,v in maxima.items()}
@@ -74,21 +98,29 @@ def test(root):
             expect('ball',740,0.8)
             expect('trap',460,0.141)
             reset()
-        else:
+        elif len(steps)==2:
             for off,v in maxima.items():expect('shoot',int(off),v)
             expect('shoot',348,28)
             expect('shoot',176,26.5)
             expect('ball',740,1)
             expect('trap',460,0.15)
-            raise Done()
+            save(tables=plan)
+        else:
+            for (k,off),(g,v,kind) in expected.items():
+                mem.seek(tune.OBJS[key(k)][0]+off)
+                got=tune._unpack(mem.read(4),0,kind)
+                target=v if len(steps)==3 else g
+                assert abs(got-target)<max(1e-6,1e-6*abs(target)),(k,off,got,target)
+            if len(steps)==3:reset()
+            else:raise Done()
     with patch.dict(sys.modules,{'rc30_ball':types.SimpleNamespace(_mod_ready=lambda:True)}), \
          patch.object(tune,'_base',lambda:base), patch.object(tune,'_match_hint',lambda:False), \
          patch.object(tactics,'_open_mem',lambda:mem), patch.object(tactics,'lowprio',lambda:None), \
          patch.object(tune,'_wait',cycle):
         try:tune._worker()
         except Done:pass
-    assert len(steps)==2 and min(steps)>0,tune._status
-    print('Simulated live readback and reset OK',steps)
+    assert len(steps)==4 and min(steps)>0,tune._status
+    print('941 editable fields, simulated readback and reset OK',steps)
 
 with tempfile.TemporaryDirectory() as tmp:
     test(Path(tmp))

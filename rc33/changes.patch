@@ -696,7 +696,48 @@
   if tid==127 and cid==122 and not exact and not global_row:
    import myleague_worlds
    ids=list(map(str,myleague_worlds.config()['native_rosters']['127']))
-@@ -237,11 +241,11 @@
+@@ -154,8 +158,12 @@
+   tmp=editor.PATH.with_suffix('.transfer-restore.tmp');tmp.write_text(encoded);tmp.replace(editor.PATH)
+  editor._config=None
+ 
+-def kit_choices(tid):
++def kit_choices(tid,cid=0):
+  import team_kits,myleague_worlds
++ era=myleague_worlds.era(tid,cid)
++ if era:
++  home=era['kit']*16384
++  return [home,home+1,None,None]
+  alias=myleague_worlds.config().get('kit_aliases',{}).get(str(tid),tid);ids=team_kits._ui712_original(tid)if hasattr(team_kits,'_ui712_original')else team_kits.uniform_ids(tid)
+  if alias!=tid:ids=[int(alias)*16384+i for i in range(team_kits.VIRTUAL_KIT_SLOTS.get(int(alias),2)if hasattr(team_kits,'VIRTUAL_KIT_SLOTS')else 2)]
+  return [ids[i]if i<len(ids)else None for i in range(4)]
+@@ -165,7 +173,7 @@
+  values=row.get('kits')if isinstance(row,dict)else None
+  if not isinstance(values,list):return
+  import team_kits,myleague_worlds
+- virtual=set(map(int,myleague_worlds.config()['kit_aliases'].values()))
++ virtual=set(map(int,myleague_worlds.config()['kit_aliases'].values())) | set(team_kits.VIRTUAL_KIT_SLOTS)
+  slots=getattr(team_kits,'VIRTUAL_KIT_SLOTS',{})
+  row['kits']=[None if isinstance(uid,int)and uid//16384 in virtual and uid%16384>=slots.get(uid//16384,2)else uid for uid in values]
+ def validate_kits(row):
+@@ -173,7 +181,7 @@
+  if values is None:return
+  if not isinstance(values,list)or len(values)!=4:raise ValueError('Four kit slots required')
+  import team_kits,myleague_worlds
+- known=team_names();virtual=set(map(int,myleague_worlds.config()['kit_aliases'].values()))
++ known=team_names();virtual=set(map(int,myleague_worlds.config()['kit_aliases'].values())) | set(team_kits.VIRTUAL_KIT_SLOTS)
+  for uid in values:
+   if uid is None:continue
+   integer(uid,1,2**32-1);tid,slot=uid//16384,uid%16384
+@@ -195,7 +203,7 @@
+   for p in row['roster']:p.pop('name',None)
+   # A roster/formation edit is not a kit edit. Native captures can include valid
+   # GK/alternate slots absent from the ordinary selectable-kit catalogue.
+-  current_kits=current.get('kits',kit_choices(tid))
++  current_kits=current.get('kits',kit_choices(tid,cid))
+   if row.get('kits',current_kits)!=current_kits:validate_kits(row)
+   elif not current.get('ui712_transfer'):row.pop('kits',None)
+   row['ui712_transfer']=True;row['source']='USER_EDIT_OF_NATIVE_TEAM';validate_team(row);updated[key(tid,cid)]=row
+@@ -237,11 +245,11 @@
    load(c)
    if action=='ui712_transfer_list':
     cid=integer(req.get('competition',122),0,1000)
@@ -710,7 +751,24 @@
    if action in ['ui712_transfer_traits_get','ui712_transfer_traits_apply']:
     import transfer_traits
     return transfer_traits.manage(c,action,req)
-@@ -296,6 +300,13 @@
+@@ -253,14 +261,14 @@
+   if action=='ui712_transfer_get':
+    row=source(tid,cid)
+    if row is None:return {'ready':False,'team_id':tid,'name':team_names().get(tid),'reason':'Enter Game once to collect native rosters/formations automatically, then fully close and reopen the app. No lineup is guessed.'}
+-   out=display(row);out['kits']=row.get('kits',kit_choices(tid))
++   out=display(row);out['kits']=row.get('kits',kit_choices(tid,cid))
+    options={}
+    if tid==127 and cid==122:
+     try:options=bayern_options()
+     except (KeyError,ValueError,StopIteration):pass
+    return {'ready':True,'bayern':options,'team':out,'formation_choices':formation_choices(),'roles':catalog()['roles'],'kit_teams':[{'id':t,'name':n}for t,n in team_names().items()]}
+   if action=='ui712_transfer_kits':
+-   donor=integer(req.get('donor'),1,262143);ids=kit_choices(donor);return {'kits':[{'id':uid,'label':team_names().get(donor,'Team')+' · '+('Home'if i==0 else'Away'if i==1 else'Slot'+str(i+1))}for i,uid in enumerate(ids)if uid is not None]}
++   donor=integer(req.get('donor'),1,262143);ids=kit_choices(donor,cid);return {'kits':[{'id':uid,'label':team_names().get(donor,'Team')+' · '+('Home'if i==0 else'Away'if i==1 else'Slot'+str(i+1))}for i,uid in enumerate(ids)if uid is not None]}
+   if action=='ui712_transfer_save':return save(c,[req])
+   if action=='ui712_transfer_move':
+    src=source(tid,cid);other={'team_id':req.get('target_team'),'competition':cid};dest_id,_=identity(other);dest=source(dest_id,cid)
+@@ -296,6 +304,13 @@
  def configure(hook):
   hook.editor_kit_add.argtypes=[C.c_uint]*4;hook.editor_kit_add.restype=C.c_uint
   import rc25_event_editor
@@ -724,7 +782,7 @@
   for row in list(profiles.values())+list(rc25_event_editor.transfer().profiles.values()):
    for slot,uid in enumerate(row.get('kits',[])):
     if uid is not None and hook.editor_kit_add(row['team_id'],row['competition'],slot,uid)!=1:raise ValueError('Native kit slot rejected')
-@@ -336,6 +347,8 @@
+@@ -336,6 +351,8 @@
   old=native.activate_context;base=copy.deepcopy(catalog()['base_rosters']);base.update({str(k):list(v)for k,v in myleague_worlds.config()['native_rosters'].items()})
   def activate(cid):
    result=old(cid);rows={k:list(v)for k,v in base.items()}

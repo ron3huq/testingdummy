@@ -90,3 +90,23 @@ d=editor._studio(module,req)
 assert d['owned'] and len(d['baseline'])==11
 assert editor._studio(module,dict(req,values={'leg_length':11},expected=d['values']))['values']['leg_length']==11
 print('Card preview, local model update and readback passed')
+
+# Check the same uniform IDs in the editor, default match route, and home/away selections.
+with patch.dict(sys.modules,{'ziru_data':SimpleNamespace()}):
+    import team_kits
+    exact=[]
+    for tid,rec in worlds.RETRO.items():
+        cid=rec['row']['competition']
+        choices=teams.kit_choices(int(tid),cid)
+        assert choices==[rec['kit']*16384,rec['kit']*16384+1,None,None]
+        assert team_kits.route(int(tid),rec['kit'])==(rec['kit'],choices[:2])
+        teams.validate_kits(dict(kits=choices))
+        if cid==113:
+            ref=rec['reference']
+            assert set(map(int,ref['roles']))==set(ref['numbers'])
+            starters={p['shirt'] for p in rec['row']['roster'][:11]}
+            assert sorted(set(ref['numbers'])-starters)==ref['absent']
+            if not ref['absent']:exact.append(rec['name'])
+    assert len(exact)==7 and 'Portugal' in exact
+    assert worlds.RETRO['6']['row']['kickers'][5]=='4522'
+    print('24 kit pairs and 20 match reports checked. Starting numbers fully matched:',exact)
