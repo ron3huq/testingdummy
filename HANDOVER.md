@@ -1,5 +1,30 @@
 # Bàn giao 73eFootball Android
 
+## RC34 · 01/01/2027, 12:44 UTC theo đồng hồ môi trường
+
+Nhánh codex/rc34, mã đóng gói 54c06fa. [Xem Goal 212 hai góc](docs/rc34/goal212.gif). Đây là hình nhân, cùng 11 tỷ lệ cơ thể của ba thẻ Ronaldo có Goal 212, dùng khớp trong APK V19.1. Hai cảnh 0279 và 0508 ở commit 43abfea là hình so sánh. 0279 ứng với Goal 109. Lần chạy trước 53139248766 thiếu bảng tra, không phải bản cuối.
+
+[GitHub Actions 53139847177](https://github.com/ron3huq/testingdummy/actions/runs/53139847177) đã thành công · [Tải RC34](https://github.com/ron3huq/testingdummy/actions/runs/53139847177/artifacts/18401497852). Hướng dẫn cài trong rc34/README.md.
+
+### Kết quả và bằng chứng
+
+- Dựng sạch trên Linux, cả ba ZIP qua SHA256SUMS. So SHA-256 nội dung từng tệp khi ghép 26 tệp của gói nhỏ lên hai nền RC32.7 và RC33. Khớp 1.063 tệp cài đặt bản đầy đủ ở cả hai nền, không tính README và mục thư mục ZIP. Kích thước đo tại máy dựng là 474.686.140 byte cho FULL8 và 39.988.889 byte cho gói nhỏ. ZIP trên Actions có thể khác do môi trường dựng.
+- Thử riêng với gateway trên V19.1, cầu thủ số 7 Bồ Đào Nha giải 113, team 6, player_id 4522 mặc định Goal 212, Special 0. ui712_transfer_player_apply đổi 212 sang 109 rồi khôi phục 212. ui712_transfer_player_get đọc lại đúng cả hai lần. player_model.baseline khớp cả 11 trường của bản xem trước.
+
+- Tái hiện lỗi trong hai ảnh ở embedded_gateway.initialize trên máy dựng với V19.1 ghép RC33. FULL8 riêng lẻ thiếu bản tin đăng nhập. Khi cung cấp phần còn lại của APK, gateway trả source_version_mismatch cho dt870_mobile_and.cpk. Bản custom-resources/legends-v10 vẫn là 7.868.416 byte, cùng SHA-256 với cache trong chẩn đoán. Hai bản livedata mới là 7.970.816 byte. Các dòng manifest riêng lẻ của RC33 đều đúng nên bộ thử cũ bỏ sót bất nhất này.
+- RC34 đồng bộ ba tệp cả khi dựng và khi xuất kit. rc34/runtime_check.py dùng app.imy và gateway của gói cài, giả lập lớp Java trên Python 3.12. Lần đầu với cache cũ, lần mở lại và lần thiếu cache đều nhận ready, sửa được cache và đọc được 56 nhóm, 19 bảng. Không truy cập save của người chơi. Nhật ký cũ còn có lỗi riêng No shared hook page in branch range ở select-team, chưa xác minh lại trên Android.
+- rc34/motion.py đọc common/demo/fixdemo/table_seamlessGoal.bin và goal/table_goal.bin từ dt220. Goal 212 đi tới hàng 212, tham chiếu 0x300E1 và GOAL_CELEBRATE_0460_FIX. A_dml_goal_celebrate_0460.uasset thuộc pc0010. Không thể dùng tên tệp trùng ID hoặc số thứ tự chuỗi thay cho bảng tra. Goal 220 được chuyển sang hàng 266. Có khoảng trống giữa ID 255 và 306.
+- 447 đoạn của 422 cảnh. Khung xem là 20 điểm trên hình nhân trung tính, dữ liệu lấy mẫu, camera theo hông. 284 Goal và 31 Special khác 0 có đoạn xem. Special 22 và 24 trỏ tới bản tham khảo cùng khóa cảnh cố định. Goal 128 trỏ tới 9500 nhưng LS_goal_celebrate_9500_pl.uasset không có liên kết chuyển động chính đã xác minh. Danh sách pc0010 V32-r2 cũng không có thêm tệp ăn mừng. Bản 0 là mặc định. Chưa tái tạo đồng đội, mặt, sân, hiệu ứng hoặc các biến thể do bối cảnh trong trận.
+- rc34/ui_check.py qua kiểm tra Chromium 360 px, chuỗi 109 → 128 → 212, đọc lại sau save và đổi Special độc lập. Thử riêng với gateway thật trên bản sao tạm, My Team trả 11 trường body và 8 motion, lưu Goal 212 cùng Special 14 rồi đọc lại trực tiếp ở gameplayers và phục hồi giá trị gốc. Chạy và dẫn bóng dùng mô phỏng gần đúng. Hiệu ứng trong trận chưa xác minh.
+
+### Ba bước tiếp theo
+
+1. Kiểm chứng trên Android với bản sao save, thử Gameplay tuning rồi Enter Game, mở lại và đối chiếu tình trạng tài nguyên. Chưa có máy Android nối với môi trường này.
+2. Đối chiếu một pha ghi bàn Goal 212 với GIF ở trên. Kiểm tra thêm 109, Special 22 và 24, thu thập đường dẫn gói chuyển động bổ sung của 9500 nếu có.
+3. Thử hai sân của giải 113 và 518 theo danh sách kiểm tra RC33 bên dưới, nhất là ghi nhận bàn và kiến tạo của đối thủ. Chưa đối chiếu bảng gốc trong trận.
+
+Hiện không có câu hỏi chờ quyết định. Lịch sử RC33 và RC32 được giữ bên dưới.
+
 ## RC33 Preview · 01/01/2027, 07:23 UTC theo đồng hồ môi trường
 
 Nhánh codex/rc33-preview. Mã gói thử mới tại 62ddc2f. Hai mốc 7855265 và c18a52c dùng bản đồ áo cũ. Không gộp vào main và không thay Release nền. Các ghi chép RC32 bên dưới là lịch sử. Quy trình RC33 ở AGENTS.md, hướng dẫn người chơi ở rc33/README.md.

@@ -6,6 +6,32 @@
 Người chơi dùng MT Manager để áp mod lên V19.1 với Resource v9, chỉnh cầu thủ, My League và gameplay trong launcher.
 Đích bàn giao là ZIP đầy đủ và ZIP cập nhật từ RC30, có kiểm tra toàn vẹn, vào được trận và giữ mùa đang chơi.
 
+## RC34 · nhánh codex/rc34
+
+Đọc rc34/README.md khi cài hoặc thử trên Android. Gói nhỏ RC34 dùng cho RC33 Preview hoặc RC32.7 Gameplay sạch. Gói đầy đủ dùng cho V19.1 với Resource v9. Phần RC33 và RC32 bên dưới ghi quy trình ở các nhánh cũ. Trên nhánh này rc33/package.py và .github/workflows/rc33.yml đã chuyển sang RC34.
+
+- Cần môi trường như phần RC33, thêm unrar và hai phần V19.1 ở Release releasee. Dùng thư mục tạm có đủ chỗ cho các bản sao APK và dữ liệu giải nén. Chạy từ gốc kho.
+- Trình dựng áp rc33/changes.patch trước, rc34/changes.patch sau, rồi điền rc34/studio.js và rc34/celebrate.js vào rc30-squad.js. Đối chiếu patch thứ hai với bản RC33 đã dựng. Chỉ sửa nguồn bên trong kho.
+- kitbuilder/kitbuild.py và rc30_kitexport.py đồng bộ dt870 ở livedata, bản ui74 và custom-resources/legends-v10. Cả ba phải trùng byte và khớp kits_bundle.json cùng hai manifest. Chạy rc34/runtime_check.py khi thay luồng khởi động.
+- rc34/motion.py đọc bảng trong dt220 và khớp của nhân vật chính trong pc0010 của chính APK. Với Goal dùng chỉ số ID trong bảng tra. Với Special khác 0 dùng 342 + ID, ví dụ 342 + 14 = 356. Chỉ số hàng trả về tính từ 1. Mã 0 để mặc định. Không gán cảnh theo tên người hoặc số trùng. Ghi rõ nếu hai mục dùng chung cảnh hoặc thiếu chuyển động.
+- rc34/ui_check.py kiểm tra trình xem và hai đường lưu với thẻ mẫu. Mốc hoàn thành trên máy dựng là cả gateway, bộ kiểm tra RC33, kiểm tra RC34 và các ZIP đạt. Mốc trên thiết bị cần vào trận và mở lại save thật trên bản sao. Đối chiếu Goal 212 với docs/rc34/goal212.gif.
+
+```bash
+set -eu
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+source "$work/venv/bin/activate"
+python3 -m pip install -r rc33/requirements.txt
+if test -x /usr/bin/chromium; then export CHROMIUM=/usr/bin/chromium; else python3 -m playwright install chromium; fi
+release=https://github.com/ron3huq/testingdummy/releases/download/releasee
+for file in FULL8-RC32.7-Gameplay.zip 73efootball-V19.1.part1.rar 73efootball-V19.1.part2.rar; do
+  curl -fsSL --retry 5 "$release/$file" -o "$work/$file"
+done
+(cd "$work" && unrar e -y 73efootball-V19.1.part1.rar '*.apk')
+python3 -Bu rc33/package.py "$work/FULL8-RC32.7-Gameplay.zip" "$work/out" "$work/73efootball-V19.1.apk"
+(cd "$work/out" && sha256sum -c SHA256SUMS)
+```
+
 ## RC33 Preview · nhánh codex/rc33-preview
 
 Phần này áp dụng cho RC33. Các lệnh dựng từ RC26 và RC30 bên dưới dành riêng cho RC32 cũ. RC33 dùng bản FULL8 RC32.7 do chủ dự án tải lên Release. Gói nhỏ của RC33 chỉ cho nền RC32.7 sạch.
