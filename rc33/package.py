@@ -1,4 +1,4 @@
-"""Build in a fresh output folder using only the pinned full RC32.7 zip."""
+"""Build in a fresh output folder using the pinned RC32.7 ZIP and V19.1 APK."""
 from pathlib import Path
 import hashlib, json, subprocess, sys, zipfile
 from kits import designs
@@ -6,6 +6,8 @@ from kits import designs
 HERE = Path(__file__).resolve().parent
 SOURCE = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2]).resolve()
+APK = Path(sys.argv[3]).resolve()
+STUDIO = HERE.parent/'rc34'
 ROOT = OUT / 'payload'
 GW = ROOT / 'assets/gateway-release'
 TOOLS = GW / 'work/tools'
@@ -29,6 +31,8 @@ def archive(name, paths, base):
         print(name, len(z.namelist()), 'files', dst.stat().st_size, 'bytes')
     return digest(dst) + '  ' + dst.name + '\n'
 
+if digest(APK) != '9c0b249557eeab1543ce143af4d08269b6e9a5a965472242815dba5712c76469':
+    raise ValueError('Expected the project V19.1 APK')
 if digest(SOURCE) != PIN:
     raise ValueError('Expected FULL8-RC32.7-Gameplay.zip')
 ROOT.mkdir(parents=True)
@@ -39,9 +43,26 @@ with zipfile.ZipFile(SOURCE) as z:
             file = Path(z.extract(item,ROOT))
             original[file] = digest(file)
 
-patch = HERE / 'changes.patch'
-changes = [ROOT / l[6:] for l in patch.read_text().splitlines() if l.startswith('--- a/assets/')]
-subprocess.run(['patch','-p1','--batch','--forward','--fuzz=0','-i',patch], cwd=ROOT, check=True)
+changed = set()
+for patch in [HERE/'changes.patch', STUDIO/'changes.patch']:
+    changed.update(ROOT / l[6:] for l in patch.read_text().splitlines() if l.startswith('--- a/assets/'))
+    subprocess.run(['patch','-p1','--batch','--forward','--fuzz=0','-i',patch], cwd=ROOT, check=True)
+changes=sorted(changed)
+launcher=ROOT/'assets/launcher'
+squad=launcher/'rc30-squad.js'
+source=squad.read_text()
+for token,fragment in [('STAGE','studio.js'),('CELEBRATE','celebrate.js')]:
+    marker='    /* RC34_'+token+' */'
+    assert source.count(marker)==1
+    source=source.replace(marker,(STUDIO/fragment).read_text())
+squad.write_text(source)
+poses=launcher/'rc34-poses.js'
+sys.path.insert(0,str(TOOLS))
+sys.path.insert(0,str(STUDIO))
+from motion import generate
+from runtime_check import verify
+generate(APK,poses)
+subprocess.run(['node','--check',poses],check=True)
 records = json.loads((HERE/'squads.json').read_text())
 assert set(map(int, records)) == set(designs)
 for slot, (tid, (code, *_)) in enumerate(designs.items(), 5151):
@@ -74,12 +95,15 @@ run('kits.py',textures,ROOT/'assets')
 run('uniforms.py',ROOT/'assets',textures)
 (GW/'livedata/kitbuilder-original').rename(OUT/'kitbuilder-original')
 (TOOLS/'kitbuilder-report.json').rename(OUT/'kitbuilder-report.json')
+verify(GW)
 run('../rc31/check.py',TOOLS)
 run('check.py',TOOLS)
 run('tune_check.py',TOOLS)
 run('ui_check.py',ROOT/'assets/launcher')
+run('../rc34/ui_check.py',launcher)
+run('../rc34/runtime_check.py',APK,ROOT,SOURCE)
 files = {p for p in ROOT.rglob('*') if p.is_file()}
-assert files == original.keys(), sorted(files ^ original.keys())
+assert files == original.keys() | {poses}, sorted(files ^ original.keys())
 updated = {p:digest(p) for p in files}
 for name in ['release-manifest.json','ui6-runtime-manifest.json']:
     rows = json.loads((GW/name).read_text())['files']
@@ -87,13 +111,13 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         p = GW/row['path']
         if name=='release-manifest.json' and p not in original:continue
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
-delta = {p for p in files if original[p]!=updated[p]}
+delta = {p for p in files if original.get(p)!=updated[p]}
 assert delta.issuperset(changes)
-(ROOT/'README-RC33-VI.md').write_bytes((HERE/'README.md').read_bytes())
-files.add(ROOT/'README-RC33-VI.md')
-sums = archive('FULL8-RC33-Preview',files,ROOT)
-sums += archive('RC33-over-RC32.7',delta,ROOT)
+(ROOT/'README-RC34-VI.md').write_bytes((STUDIO/'README.md').read_bytes())
+files.add(ROOT/'README-RC34-VI.md')
+sums = archive('FULL8-RC34',files,ROOT)
+sums += archive('RC34-over-RC33-or-RC32.7',delta,ROOT)
 from gallery import publish
 publish(textures,records)
-sums += archive('RC33-Kit-Templates',textures.rglob('*'),textures)
+sums += archive('RC34-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

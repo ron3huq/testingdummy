@@ -1,0 +1,244 @@
+--- a/assets/gateway-release/work/tools/rc30_kitexport.py
++++ b/assets/gateway-release/work/tools/rc30_kitexport.py
+@@ -19,7 +19,8 @@
+ KEY_BASE = 6001
+ TEMPLATE_TEAM = 351
+ INPUTS = ('livedata/pc9303_mobile_and.pak', 'livedata/pc9303_mobile_and.utoc', 'livedata/pc9303_mobile_and.ucas',
+-          'livedata/dt870_mobile_and.cpk', 'livedata/dt870_ui74_mobile_and.cpk')
++          'livedata/dt870_mobile_and.cpk', 'livedata/dt870_ui74_mobile_and.cpk',
++          'custom-resources/legends-v10/dt870_mobile_and.cpk')
+ MANIFESTS = ('release-manifest.json', 'ui6-runtime-manifest.json')
+ SKIP_DIRS = {'rc30-kits', 'kitexport-stage', 'portrait-cache', 'outputs', 'Download', 'kitbuilder-original', '__pycache__'}
+ _job = {'state': 'IDLE'}
+@@ -238,6 +239,8 @@
+     nd = out.read_bytes(); overlay['livedata/dt870_mobile_and.cpk'] = nd
+     if 'livedata/dt870_ui74_mobile_and.cpk' in before:
+         overlay['livedata/dt870_ui74_mobile_and.cpk'] = nd
++    if 'custom-resources/legends-v10/dt870_mobile_and.cpk' in before:
++        overlay['custom-resources/legends-v10/dt870_mobile_and.cpk'] = nd
+     # 4. pins
+     job.update(percent=85, message='Updating the file checks…')
+     changed = {rel: (before[rel], data) for rel, data in overlay.items() if before.get(rel) != data}
+--- a/assets/launcher/rc30-squad.js
++++ b/assets/launcher/rc30-squad.js
+@@ -423,11 +423,14 @@
+     const s = shell(); const P = {ctx, view: "home", styles: null};
+     const head = (title, back) => { s.top.textContent = ""; const b = el("button", {class: "r-ic", type: "button", textContent: back ? "←" : "Close"});
+       b.onclick = back ? () => home() : () => { s.root.hidden = true; if (ctx.onClose) ctx.onClose(); }; s.top.append(b, el("h2", {textContent: title})); };
+-    const req = () => ({team_id: ctx.team.id, competition: ctx.comp, player_id: String(ctx.id)});
++    const req = () => ctx.ownedPreview
++      ? {my_card:true,player_id:String(ctx.id),serial:ctx.serial}
++      : {team_id: ctx.team.id, competition: ctx.comp, player_id: String(ctx.id)};
+     const clear = () => { s.revision=(s.revision||0)+1; s.body.textContent = ""; s.bar.textContent = ""; s.bar.hidden = true; s.body.scrollTop = 0; };
+     const loading = () => s.body.append(el("div", {class: "r-msg", textContent: "Loading…"}));
+
+     function home() {
++      if(ctx.ownedPreview){clear();s.root.hidden=true;return;}
+       head(ctx.name || "Player", false); clear();
+       const tags = el("div", {class: "r-tags"}, el("span", {class: "r-tag", textContent: POS[ctx.role] || "—"}), el("span", {class: "r-tag", textContent: "ID " + ctx.id}));
+       s.body.append(el("div", {class: "r-hero"}, el("div", {class: "r-av", textContent: ini(ctx.name)}), el("div", {}, el("b", {textContent: ctx.name}), el("small", {textContent: ctx.team.name}), tags)));
+@@ -783,76 +786,7 @@
+       }));
+     }
+
+-    // Anonymous articulated mannequin. Angles are illustrative, never engine animation frames.
+-    function mannequin(mode,values){
+-      const wrap=el("div",{class:"r-card",style:"position:sticky;top:0;z-index:2;background:#111c2a"});
+-      const canvas=el("canvas",{width:640,height:374,style:"display:block;width:100%;max-height:215px;object-fit:contain"});
+-      const c=canvas.getContext("2d");
+-      let pose=mode==="body"?"Stand":"Run",paused=false,angle=mode==="motion"?1.05:0,last=0,time=0;
+-      const nav=el("div",{style:"display:flex;gap:4px;flex-wrap:wrap"});
+-      const button=(label,fn)=>{const b=el("button",{type:"button",class:"r-chip",textContent:label});b.onclick=fn;nav.append(b);return b};
+-      const modes=mode==="body"?["Stand","Run"]:["Run","Dribble","Stand"];
+-      for(const label of modes)button(label,()=>{pose=label;time=0;paused=false;pause.textContent="Pause";});
+-      button("Rotate",()=>{angle=angle>.4?0:1.29;});
+-      const pause=button("Pause",()=>{paused=!paused;pause.textContent=paused?"Play":"Pause";});
+-      const size=k=>((values[k]??7)-7);
+-      function frame(stamp){
+-        if(!canvas.isConnected||s.root.hidden)return;
+-        requestAnimationFrame(frame);
+-        if(stamp-last<33)return;
+-        if(!paused)time+=Math.min(60,stamp-last)*.001;
+-        last=stamp;
+-        const run=pose!=="Stand",drib=pose==="Dribble",q=time*(drib?10.8:8.8),swing=run?Math.sin(q):0;
+-        const leg=38+size("leg_length")*.76,arm=27+size("arm_length")*.68;
+-        const lean=run?.13+(values[drib?52:54]??3)*.032:0;
+-        const width=22+size("shoulder_width")*.9,neck=10+size("neck_length")*.5;
+-        const h=58+size("shoulder_height")*.53;
+-        const dx=Math.sin(angle),dz=Math.cos(angle);
+-        const hip=161-2*leg+(run?6+4*Math.cos(q*2):0);
+-        const at=(x,y,z=0)=>[160+x*dz+z*dx,y+(.11*x*dx-.11*z*dz)];
+-        const point=(p,a,r,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(...p,a,r,0,0,Math.PI*2);c.fill()};
+-        const line=(a,b,w,col)=>{c.strokeStyle=col;c.lineCap="round";c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()};
+-        c.setTransform(2,0,0,2,0,0);c.fillStyle="#111c2a";c.fillRect(0,0,320,187);
+-        for(let j=20;j<170;j+=24)line([16,j],[304,j],.6,"#263749");
+-        point([160,164],65,6,"#080e19");
+-        const pelvis=at(0,hip),chest=at(0,hip-h,h*lean);
+-        const legs=[],arms=[];
+-        for(const side of [1,-1]){
+-          const x=side*10,a=run?.32+side*swing*(drib?.36+.025*(values[51]??3):.64):0;
+-          const bend=run?.75+side*.57*Math.cos(q):0;
+-          const z1=leg*Math.sin(a),y1=hip+leg*Math.cos(a);
+-          const knee=at(x,y1,z1),z2=z1+leg*Math.sin(a-bend);
+-          const ankle=at(x,Math.min(159,y1+leg*Math.cos(a-bend)),z2);
+-          const col=side<0?"#bbd2e5":"#7292ae";
+-          legs.push(()=>{
+-            line(at(x,hip),knee,14+size("thigh_size")*.62,col);
+-            line(knee,ankle,9+size("calf_size")*.52,col);
+-            line(ankle,[ankle[0]+11*dx+side*4*dz,ankle[1]+2],7,"#f4bd60");
+-          });
+-          const b=run?-.5-side*swing*(.54+.045*(values[drib?53:55]??4)):0;
+-          const shoulder=at(side*width,hip-h+4,h*lean);
+-          const e=h*lean+arm*Math.sin(b),ey=hip-h+4+arm*Math.cos(b);
+-          const elbow=at(side*(width+5),ey,e);
+-          const f=b+(run?1.38:.1);
+-          const hand=at(side*(width+7),ey+arm*Math.cos(f),e+arm*Math.sin(f));
+-          arms.push(()=>{
+-            line(shoulder,elbow,10+size("arm_size")*.42,col);
+-            line(elbow,hand,7+size("arm_size")*.3,col);point(hand,4,5,col);
+-          });
+-        }
+-        legs[0]();legs[1]();arms[0]();
+-        const mid=at(0,hip-h*.46,h*.46*lean);
+-        line(pelvis,mid,29+size("waist_size"),"#4b87ac");
+-        line(mid,chest,34+size("chest"),"#68b9d4");
+-        line(at(-width,hip-h+4,h*lean),at(width,hip-h+4,h*lean),12,"#68b9d4");
+-        line(chest,at(0,hip-h-neck,h*lean+2),11+size("neck_size")*.7,"#bbd2e5");
+-        point(at(0,hip-h-neck-7,h*lean+3),11,13,"#dce9f2");
+-        arms[1]();
+-        if(drib)point(at(6,153,42+9*Math.sin(q)),9,9,"#f1f3e0");
+-        c.fillStyle="#c6d5ee";c.font="12px sans-serif";c.fillText(pose,16,17);
+-      }
+-      wrap.append(canvas,nav);requestAnimationFrame(frame);return wrap;
+-    }
++    /* RC34_STAGE */
+     async function poseStudio(mode){
+       const shape=mode==="body";
+       head(shape?"Body proportions":"Running & dribbling",true);clear();loading();
+@@ -860,7 +794,12 @@
+       let data;try{data=await read({});}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
+       if(revision!==s.revision)return;
+       const base={...data.baseline,...data.values},draft={...base};
+-      s.body.replaceChildren(mannequin(mode,draft),el("p",{class:"r-hint",textContent:"Illustrative mannequin. Proportions and posture use approximate scales. Set-piece IDs have no pose preview. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
++      const other=await ed("studio",{...req(),mode:shape?"motion":"body"}).catch(()=>null);
++      if(revision!==s.revision)return;
++      const display={...other?.baseline,...other?.values,...draft};
++      const studio=stage(mode,display);
++      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2";
++      s.body.replaceChildren(studio.panel,el("p",{class:"r-hint",textContent:"Body and stride scales are approximate. Drag to rotate. Set-piece IDs have no pose preview. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
+       const controls=[];
+       for(const f of data.fields){
+         const key=shape?f:String(f.index);
+@@ -871,7 +810,7 @@
+         if(!shape)for(const id of [...new Set([base[key],...f.choices])])input.append(el("option",{value:id,textContent:id}));
+         input.style.cssText="width:100%;min-height:36px";
+         input.setAttribute("aria-label",label);input.value=base[key];
+-        input.oninput=()=>{draft[key]=+input.value;mark.textContent=input.value;};
++        input.oninput=()=>{display[key]=draft[key]=+input.value;mark.textContent=input.value;studio.update();};
+         controls.push(()=>{input.value=base[key];input.oninput()});
+         s.body.append(el("div",{class:"r-card"},label+" · ",mark,input));
+       }
+@@ -920,53 +859,7 @@
+       watcher.observe(s.root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+       wrap.append(label,video,file,erase);return {wrap,show};
+     }
+-    async function celebrate(){
+-      head("Celebrations · "+ctx.name,true);clear();loading();
+-      const revision=s.revision;
+-      const read=async(list=false)=>{
+-        const r=await T("ui712_transfer_player_get",{...req(),section:list?"celebrations":""});
+-        if(String(r.player_id)!==String(ctx.id)||+r.competition!==+ctx.comp)throw Error("Reload this player.");
+-        return r;
+-      };
+-      let r;try{r=await read(true);}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
+-      if(revision!==s.revision)return;
+-      s.body.replaceChildren(el("p",{class:"r-hint",textContent:"Search by card, name or #code. Each code can have a local reference video. Clips stay on this device."}));
+-      const saved={...r.values.celebrations},cur={...saved},opening={...saved},refresh=[];
+-      const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+-      for(const [k,t]of [["59","Goal celebration"],["60","Special celebration"]]){
+-        const clips=clipPreview();
+-        const list=r.celebration_choices[k]||[],q=el("input",{type:"search",placeholder:"Name, card ID, or #code",style:"width:100%"}),box=el("div",{class:"r-hits"}),title=el("h3"),info=el("p",{class:"r-hint"}),count=el("small");
+-        const draw=(reset=false)=>{
+-          const f=norm(q.value),selected=list.find(o=>o.id===cur[k]);
+-          const shown=list.filter(o=>!f||(f.startsWith("#")?String(o.id)===f.slice(1):String(o.id).includes(f)||norm(o.label).includes(f)||(o.cards||[]).some(c=>String(c.id)===f||norm(c.name).includes(f))));
+-          title.textContent=t+" · "+saved[k]+(cur[k]!==saved[k]?" → "+cur[k]:"");
+-          info.textContent=selected?.label||"No reference card";
+-          clips.show(t+" #"+cur[k]);
+-          count.textContent=shown.length+" / "+list.length;
+-          const pos=box.scrollTop;
+-          box.replaceChildren();
+-          for(const o of shown){
+-            const b=el("button",{type:"button",class:o.id===cur[k]?"on":""},"#"+o.id+(o.id===cur[k]?" ✓":""),el("small",{textContent:o.label}));
+-            b.onclick=()=>{cur[k]=o.id;draw();};box.append(b);
+-          }
+-          if(!shown.length)box.textContent="No match";
+-          box.scrollTop=reset?0:pos;
+-        };
+-        q.oninput=()=>draw(true);refresh.push(draw);draw();
+-        s.body.append(el("div",{class:"r-card"},title,info,clips.wrap,q,el("div",{class:"r-abh"},count,el("button",{class:"r-chip",type:"button",textContent:"Restore opening ID",onclick:()=>{cur[k]=opening[k];q.value="";draw(true);}})),box));
+-      }
+-      s.body.append(saveBar("Save celebrations",async()=>{
+-        const changes=Object.fromEntries(Object.entries(cur).filter(([k,v])=>saved[k]!==v));
+-        if(!Object.keys(changes).length)return "Nothing changed.";
+-        const before=(await read()).values.celebrations;
+-        if(Object.keys(saved).some(k=>before[k]!==saved[k]))throw Error("Celebrations changed. Reopen.");
+-        await T("ui712_transfer_player_apply",{...req(),values:{celebrations:changes}});
+-        const after=(await read()).values.celebrations;
+-        if(Object.keys(cur).some(k=>after[k]!==cur[k]))throw Error("Reopen to check the saved IDs.");
+-        Object.assign(saved,after);refresh.forEach(fn=>fn());
+-        return "Saved and read back. Reopen before playing.";
+-      }));
+-    }
++    /* RC34_CELEBRATE */
+
+     async function gear() {
+       head("Accessories & sleeves · " + ctx.name, true); clear(); loading();
+@@ -1075,6 +968,8 @@
+         el("div", {class: "r-card"}, el("h3", {textContent: "GLB faces in use"}), list));
+       try { const r = await refresh(); if (r.job && r.job.state === "CONVERTING") { go.disabled = true; poll(); } } catch (e) { show(e.message, true); }
+     }
++    if(ctx.ownedPreview==="celebrations")return celebrate();
++    if(["body","motion"].includes(ctx.ownedPreview))return poseStudio(ctx.ownedPreview);
+     home();
+   }
+
+--- a/assets/launcher/editor-private.js
++++ b/assets/launcher/editor-private.js
+@@ -85,7 +85,12 @@
+   const el=h("div",{class:"private-tools rc30-look"});
+   const T=(icon,label,desc,run)=>({icon,label,desc,run});
+   const nat=(tool,section,label)=>()=>U.run("Opening "+label+"…",()=>open(tool,player,section));
++  const preview=mode=>()=>window.RC30Squad.player({...who(player),name:player.name,ownedPreview:mode});
+   const groups=[
++   ["Preview","rotate, play and edit",[
++     T("model","Body preview","11 proportions",preview("body")),
++     T("run","Motion preview","Running and dribbling",preview("motion")),
++     T("star","Celebration preview","Scenes, Goal and Special IDs",preview("celebrations"))]],
+    ["Body","build and skin",[T("model","Player Model","Body shape and proportions",nat("model",null,"Player Model")),
+      T("ruler","Height & Weight","140–220 cm · 40–130 kg",nat("measurements",null,"Height & Weight")),
+      T("skin","Skin Colour","Palette with colour swatches",()=>skinPanel(player))]],
+--- a/assets/gateway-release/work/tools/rc30_editor.py
++++ b/assets/gateway-release/work/tools/rc30_editor.py
+@@ -277,12 +277,17 @@
+ def _studio(module,req):
+     import player_model as model,motion_editor as motion,transfer_editor as teams
+     conn=module._logic.conn
+-    tid,cid=teams.identity(req)
+     pid=str(req.get('player_id',''))
+-    roster=teams.source(tid,cid)
+-    if not roster or not any(str(p['id'])==pid for p in roster['roster']):
+-        raise ValueError('Reopen the team and select a current player.')
+-    serials=conn.execute('SELECT serial FROM gameplayers WHERE id=? ORDER BY serial LIMIT 2',(pid,)).fetchall()
++    if req.get('my_card') is True:
++        import body_dimensions
++        body_dimensions.owned(conn,dict(id=pid,serial=req.get('serial')))
++        serials=[(req['serial'],)]
++    else:
++        tid,cid=teams.identity(req)
++        roster=teams.source(tid,cid)
++        if not roster or not any(str(p['id'])==pid for p in roster['roster']):
++            raise ValueError('Reopen the team and select a current player.')
++        serials=conn.execute('SELECT serial FROM gameplayers WHERE id=? ORDER BY serial LIMIT 2',(pid,)).fetchall()
+     mode=req.get('mode')
+     if mode not in ('body','motion'):raise ValueError('Unknown preview')
+     if serials:

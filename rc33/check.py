@@ -89,7 +89,15 @@ with c:c.execute('INSERT INTO gameplayers VALUES(8574, 1, ?)',(json.dumps({'para
 d=editor._studio(module,req)
 assert d['owned'] and len(d['baseline'])==11
 assert editor._studio(module,dict(req,values={'leg_length':11},expected=d['values']))['values']['leg_length']==11
-print('Card preview, local model update and readback passed')
+owned=dict(player_id='8574',my_card=True,serial=1,mode='body')
+assert editor._studio(module,owned)['values']['leg_length']==11
+try:
+    editor._studio(module,dict(owned,serial=2))
+except ValueError:
+    pass
+else:
+    raise AssertionError('Stale My Team serial accepted')
+print('Card preview, exact serial, local model update and readback passed')
 
 # Check the same uniform IDs in the editor, default match route, and home/away selections.
 with patch.dict(sys.modules,{'ziru_data':SimpleNamespace()}):

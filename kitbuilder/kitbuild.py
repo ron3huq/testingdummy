@@ -189,8 +189,15 @@ MANIFESTS = ['release-manifest.json', 'ui6-runtime-manifest.json']
 
 def repin(gw, changed):
     """Targeted pins: manifest rows by path, kits_bundle rows by file name; a json file that changes in turn is re-pinned
-    the same way.  An old sha256 is replaced as text only when no other file shares it (empty paks and the legends copy
-    of dt870 share hashes with our files and must keep theirs)."""
+    the same way.  An old sha256 is replaced as text only when no other file shares it (e.g. empty paks)."""
+    # legends_v10 checks the source and active CPK against the same kits_bundle entry.
+    legend = 'custom-resources/legends-v10/dt870_mobile_and.cpk'
+    if (gw / legend).is_file():
+        source = (gw / 'livedata/dt870_mobile_and.cpk').read_bytes()
+        old = (gw / legend).read_bytes()
+        if source != old:
+            (gw / legend).write_bytes(source)
+            changed[legend] = (old, source)
     for _ in range(8):
         if not changed:
             return
