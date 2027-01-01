@@ -59,24 +59,24 @@ def read_track(body, offset, frames, rotation, linear_count=None):
     return result
 
 
-def decode(data):
+def decode(data, rig=None, parents=PARENT):
     frames, fmt, size, num, sc, strip, extra = struct.unpack_from('<7I', data, len(data)-28)
     assert fmt in (0x06060602,0x10001) and not sc and not extra
     stride = 2 if fmt == 0x06060602 else 4
     pos = data.rfind(b'AnimCompress_')-4
     start = pos-size-num*4
-    assert 0 < start < pos and 1 < frames < 1800
+    assert 0 < start < pos and 1 < frames <= 1988
     n = num//stride
-    # Some tracks have one or two extra curve names after the bone table.
+    # Some tracks have up to four extra curve names after the bone table.
     table = data.rfind(struct.pack('<5I',n,0,1,2,3),0,start)
-    assert table > 0 and start-table-4-4*n in (12,20,28)
+    assert table > 0 and start-table-4-4*n in (12,20,28,36,44)
     tracks = struct.unpack_from('<%di'%n,data,table+4)
-    assert len(set(tracks)) == n and set(range(len(PARENT))) <= set(tracks)
+    assert len(set(tracks)) == n and set(range(len(parents))) <= set(tracks)
     offsets = struct.unpack_from('<%di'%num,data,start)
     body = data[start+num*4:pos]
-    xyz = np.zeros((len(PARENT),frames,3))
+    xyz = np.zeros((len(parents),frames,3))
     matrices = []
-    for index,parent in enumerate(PARENT):
+    for index,parent in enumerate(parents):
         p = tracks.index(index)*stride
         if stride==2:
             shift = read_track(body,offsets[p],frames,False)
@@ -97,17 +97,19 @@ def decode(data):
         matrices.append(rot)
     # Follow the pelvis on the pitch, retaining jump height and body rotation.
     xyz[:,:,:2] -= xyz[1:2,:,:2].copy()
+    if rig is not None:
+        rig(np.asarray(matrices).transpose(1,0,2,3), xyz.transpose(1,0,2))
     # Retain major landmarks and a direction for each boot and glove.
     tips = [xyz[i]+matrices[i][:,:,0]*length for i,length in ((20,15),(23,15),(11,10),(15,10))]
-    return np.concatenate((xyz,np.array(tips)),axis=0).transpose(1,0,2)
+    return np.concatenate((xyz[:24],np.array(tips)),axis=0).transpose(1,0,2)
 
 
 JOINTS = [1,4,5,7,9,10,11,13,14,15,18,19,20,21,22,23,24,25,26,27]
 CHAIN = [0,0,1,2,2,4,5,2,7,8,0,10,11,0,13,14,12,15,6,9]
 
 
-def pack(data):
-    a = decode(data)[:,JOINTS,:]
+def pack(data, rig=None):
+    a = decode(data, rig.capture if rig else None, rig.parents if rig else PARENT)[:,JOINTS,:]
     frames = len(a)
     # The V19.1 source sequences use 30 FPS. Sample every other frame including the end.
     times = np.linspace(0,frames-1,(frames+2)//2)
@@ -194,7 +196,7 @@ def scene_links(cpk,previews,choices):
     return out
 
 
-def generate(apk,output):
+def generate(apk,output,rig=None):
     import rc30_cpk
     choices=json.loads(Path(rc30_cpk.__file__).with_name('celebration_choices.json').read_text())
     from rc30_iostore import Toc
@@ -212,10 +214,12 @@ def generate(apk,output):
             code=m[1].replace('_','')
             assert code not in previews
             try:
-                previews[code]=pack(toc.read(i))
+                previews[code]=pack(toc.read(i),rig)
+                if rig:rig.save(code)
             except Exception as exc:
                 raise ValueError(code) from exc
         links=scene_links(cpk,previews,choices)
+        if rig:rig.references(toc,decode)
     print('Preview tracks',len(previews),'scenes',len({k[:4] for k in previews}))
     assert len(previews)>=407 and '0109' in previews
     output.write_text('window.RC34Links='+json.dumps(links,sort_keys=True,separators=(',',':'))+

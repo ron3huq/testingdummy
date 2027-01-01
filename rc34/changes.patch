@@ -124,8 +124,8 @@
 +      if(revision!==s.revision)return;
 +      const display={...other?.baseline,...other?.values,...draft};
 +      const studio=stage(mode,display);
-+      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2";
-+      s.body.replaceChildren(studio.panel,el("p",{class:"r-hint",textContent:"Body and stride scales are approximate. Drag to rotate. Set-piece IDs have no pose preview. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
++      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2;max-height:57vh;overflow:auto";
++      s.body.replaceChildren(studio.panel,studio.browser,el("p",{class:"r-hint",textContent:"Select a V19.1 reference clip above. Motion IDs edit the card independently. Clips do not predict in-match selection. Body scaling is approximate. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
        const controls=[];
        for(const f of data.fields){
          const key=shape?f:String(f.index);

@@ -1,4 +1,4 @@
-"""Build in a fresh output folder using the pinned RC32.7 ZIP and V19.1 APK."""
+"""Build in a fresh output folder using the pinned RC32.7 ZIP V19.1 APK and V9 resources."""
 from pathlib import Path
 import hashlib, json, subprocess, sys, zipfile
 from kits import designs
@@ -8,6 +8,8 @@ SOURCE = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2]).resolve()
 APK = Path(sys.argv[3]).resolve()
 STUDIO = HERE.parent/'rc34'
+MOBILE = HERE.parent/'rc35'
+RESOURCES = Path(sys.argv[4]).resolve()
 ROOT = OUT / 'payload'
 GW = ROOT / 'assets/gateway-release'
 TOOLS = GW / 'work/tools'
@@ -54,14 +56,25 @@ source=squad.read_text()
 for token,fragment in [('STAGE','studio.js'),('CELEBRATE','celebrate.js')]:
     marker='    /* RC34_'+token+' */'
     assert source.count(marker)==1
-    source=source.replace(marker,(STUDIO/fragment).read_text())
+    snippet=(STUDIO/fragment).read_text()
+    if token=="STAGE":snippet=(MOBILE/"loader.js").read_text()+snippet
+    source=source.replace(marker,snippet)
 squad.write_text(source)
+tuning=launcher/'rc30-tune.js'
+source=tuning.read_text()
+begin=source.index("    const rows=[",source.index('  function strike('))
+end=source.index('    body.append(text("Quy trình A/B',begin)
+assert 'nonSpinRate' in source[begin:end] and tuning in changed
+tuning.write_text(source[:begin]+(MOBILE/'flight.js').read_text()+source[end:])
 poses=launcher/'rc34-poses.js'
 sys.path.insert(0,str(TOOLS))
 sys.path.insert(0,str(STUDIO))
 from motion import generate
 from runtime_check import verify
-generate(APK,poses)
+sys.path.insert(0,str(MOBILE))
+from mesh import Rig
+rig=Rig(RESOURCES,launcher)
+generate(APK,poses,rig)
 subprocess.run(['node','--check',poses],check=True)
 records = json.loads((HERE/'squads.json').read_text())
 assert set(map(int, records)) == set(designs)
@@ -92,6 +105,7 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
 
 textures = OUT/'textures'
 run('kits.py',textures,ROOT/'assets')
+extra=rig.finish(textures/'5160/home.png',records)
 run('uniforms.py',ROOT/'assets',textures)
 (GW/'livedata/kitbuilder-original').rename(OUT/'kitbuilder-original')
 (TOOLS/'kitbuilder-report.json').rename(OUT/'kitbuilder-report.json')
@@ -103,7 +117,7 @@ run('ui_check.py',ROOT/'assets/launcher')
 run('../rc34/ui_check.py',launcher)
 run('../rc34/runtime_check.py',APK,ROOT,SOURCE)
 files = {p for p in ROOT.rglob('*') if p.is_file()}
-assert files == original.keys() | {poses}, sorted(files ^ original.keys())
+assert files == original.keys() | {poses} | extra, sorted(files ^ original.keys())
 updated = {p:digest(p) for p in files}
 for name in ['release-manifest.json','ui6-runtime-manifest.json']:
     rows = json.loads((GW/name).read_text())['files']
@@ -113,11 +127,12 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
 delta = {p for p in files if original.get(p)!=updated[p]}
 assert delta.issuperset(changes)
-(ROOT/'README-RC34-VI.md').write_bytes((STUDIO/'README.md').read_bytes())
-files.add(ROOT/'README-RC34-VI.md')
-sums = archive('FULL8-RC34',files,ROOT)
-sums += archive('RC34-over-RC33-or-RC32.7',delta,ROOT)
+(ROOT/'README-RC35-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
+files.add(ROOT/'README-RC35-VI.md')
+sums = archive('FULL8-RC35',files,ROOT)
+sums += archive('RC35-over-RC34-RC33-or-RC32.7',delta,ROOT)
 from gallery import publish
+run('../rc35/qa.py',launcher,textures)
 publish(textures,records)
-sums += archive('RC34-Kit-Templates',textures.rglob('*'),textures)
+sums += archive('RC35-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

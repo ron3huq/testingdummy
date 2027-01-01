@@ -1,8 +1,8 @@
-name: FULL8 RC34 startup and motion studio
+name: FULL8 RC35 mobile 3D and tuning
 on:
   workflow_dispatch:
   push:
-    paths: [rc33/**, rc34/**, kitbuilder/kitbuild.py, .github/workflows/rc33.yml]
+    paths: [rc33/**, rc34/**, rc35/**, kitbuilder/kitbuild.py, .github/workflows/rc33.yml]
 permissions:
   contents: read
 jobs:
@@ -38,7 +38,17 @@ jobs:
           echo "20e22d678a453cfca5318ca1f43487290c3fe2be7407ac44c179b4061c813d59  73efootball-V19.1.part1.rar" | sha256sum -c -
           echo "6c0d1334d41efb4a7f489b566703498c7a69b011b05efc7f0ea15118a52e0c5d  73efootball-V19.1.part2.rar" | sha256sum -c -
           unrar e -y 73efootball-V19.1.part1.rar '*.apk'
-          python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk 2> >(tee build-error.log >&2)
+          rm 73efootball-V19.1.part{1,2}.rar
+          for part in 1 2; do
+            curl -fsSL --retry 4 -o "v9.part${part}.rar" "https://github.com/ron3huq/testingdummy/releases/download/releasee/73efootball-recourse-V9%2B.part${part}.rar"
+          done
+          echo "166cba355bbe2b5c0ac7486cf2265a425873a5460de1cf981b635b836b16eeb8  v9.part1.rar" | sha256sum -c -
+          echo "ea3bf1fb08de3adacfbcfe6740df5a237e2c23041cae9d10d0ae849ff7496eb8  v9.part2.rar" | sha256sum -c -
+          unrar e -y v9.part1.rar '*.apk'
+          rm v9.part{1,2}.rar
+          unzip -p '73efootball-recourse-V9+.apk' assets/resource-bootstrap/resources.zip > resources.zip
+          rm '73efootball-recourse-V9+.apk'
+          python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
           (cd build && sha256sum -c SHA256SUMS)
       - name: Report build exception
         if: failure()
@@ -48,10 +58,10 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: RC34
+          name: RC35
           compression-level: 0
           path: |
             build/*.zip
             build/SHA256SUMS
-            rc34/README.md
+            rc35/README.md
             rc33/squads.json

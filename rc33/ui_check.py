@@ -80,13 +80,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.locator(".u-x").first.tap()
     page.close()
     page=open_tab('squad')
-    for label,control in [('Body preview','input[type=range]'),('Motion preview','select')]:
+    for label,control in [('Body preview','input[type=range]:not([aria-label="Scene timeline"])'),('Motion preview','select[aria-label]:not([aria-label^="Reference"])')]:
         page.evaluate("RC30Squad.player({team:{id:8},comp:113,name:'Test',role:0,id:8574,teams:[]})")
         tap(label)
         page.locator('#rsq canvas').wait_for()
         assert page.locator('#rsq '+control).count()==(11 if label.startswith('Body') else 8)
         tap('Rotate')
-        if label.startswith('Motion'):tap('Dribble')
+        if label.startswith('Motion'):page.get_by_role('button',name='Dribble',exact=True).tap()
         tap('Pause')
     page.close()
     page=open_tab('tactics')

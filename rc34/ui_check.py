@@ -44,6 +44,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     root=Path(tmp)
     for file in ('rc30-squad.js','rc34-poses.js'):
         shutil.copyfile(launcher/file,root/file)
+    for path in launcher.glob("rc35-*.js"):
+        shutil.copyfile(path,root/path.name)
     pagefile=root/'index.html'
     pagefile.write_text("""<!doctype html><meta charset=utf-8><style>
     :root{--bg:#0e1014;--text:#f5f5f5;--muted:#b7bac3;--line:#36383d;--line2:#444;--disp:sans-serif;--red:#ce183b}
@@ -52,7 +54,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     window.LauncherApi={};window.RC30Dialog={ask:async()=>true};
     window.EditorUI={U:{api:(_,req)=>window.bridge(req)}};
     </script><script src="rc30-squad.js"></script>""")
-    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':360,'height':740},has_touch=True)
     page.set_default_timeout(10000)
     errors=[]
@@ -70,6 +72,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     pick=page.get_by_label('Preview scene',exact=True)
     assert pick.input_value()=='0002'
     canvas=page.locator('#rsq canvas')
+    page.wait_for_function("document.querySelector('#rsq canvas').dataset.model==='base'")
     tap('Pause')
     slider=page.get_by_label('Scene timeline')
     def seek(x):
@@ -81,6 +84,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         page.screenshot(path=sys.argv[2])
     tap('Rotate')
     tap('1×')
+    tap('Scene details')
     tap('Scene ›')
     chosen=pick.input_value()
     assert chosen!='0002' and not saves
@@ -99,15 +103,19 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       }
     }""")
     query=page.get_by_placeholder('Name, card ID or #code')
+    tap('Find a player or ID')
     query.fill('#109')
     page.locator('.r-hits button').tap()
     assert pick.input_value()=='0279'
+    tap('Find a player or ID')
     query.fill('#128')
     page.locator('.r-hits button').tap()
     assert not pick.input_value() and slider.is_disabled()
+    tap('Find a player or ID')
     query.fill('#212')
     page.locator('.r-hits button').tap()
     assert pick.input_value()=='0460'
+    page.wait_for_function("document.querySelector('#rsq canvas').dataset.track==='0460'")
     tap('Special #0')
     assert not pick.input_value()
     tap('ID ›')
@@ -119,6 +127,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     assert pick.input_value()=='0460'
     page.evaluate("void RC30Squad.player({name:'Test',id:'8574',serial:3,ownedPreview:'celebrations'})")
     page.wait_for_function("document.querySelectorAll('[aria-label=\"Preview scene\"] option').length===448")
+    tap('Find a player or ID')
     query.fill('#6')
     page.locator('.r-hits button').tap()
     tap('Save celebrations')

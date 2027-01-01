@@ -56,7 +56,9 @@
       }));
       const query=el("input",{type:"search",placeholder:"Name, card ID or #code",style:"width:100%"});
       const hits=el("div",{class:"r-hits",style:"max-height:196px"}),count=el("small");
-      const idLabel=el("strong",{style:"font-size:14px"});
+      const idLabel=el("select",{style:"height:40px;max-width:50%;min-width:114px"});
+      idLabel.setAttribute("aria-label","Celebration ID");
+      idLabel.onchange=()=>choose(Number(idLabel.value));
       const choices=()=>r.celebration_choices[key]||[];
       const storageKey=()=>"rc34.preview."+key+"."+cur[key];
       const readLink=()=>{try{return localStorage.getItem(storageKey());}catch{return null;}};
@@ -126,13 +128,17 @@
           b.textContent=names[k]+" #"+cur[k]+(saved[k]!==cur[k]?" *":"");
           b.setAttribute("aria-pressed",String(key===k));b.style.color=key===k?"#ffd779":"";
         });
-        idLabel.textContent=names[key]+" #"+cur[key];owner.textContent=entry?.label||"No named reference";
+        if(idLabel.dataset.key!==key){
+          idLabel.replaceChildren();idLabel.dataset.key=key;
+          for(const o of list)idLabel.append(el("option",{value:o.id,textContent:names[key]+" #"+o.id}));
+        }
+        idLabel.value=cur[key];owner.textContent=entry?.label||"No named reference";
         count.textContent=shown.length+" / "+list.length;
         const pos=hits.scrollTop;
         hits.replaceChildren();
         for(const o of shown){
           const b=el("button",{type:"button",class:o.id===cur[key]?"on":""},"#"+o.id+(o.id===cur[key]?" ✓":""),el("small",{textContent:(window.RC34Links?.[key]?.[o.id]?.scene?"Scene "+window.RC34Links[key][o.id].scene+" · ":"")+o.label}));
-          b.onclick=()=>choose(o.id);hits.append(b);
+          b.onclick=()=>{query.value="";search.open=false;choose(o.id);};hits.append(b);
         }
         if(!shown.length)hits.textContent="No match";
         hits.scrollTop=reset?0:pos;
@@ -140,7 +146,7 @@
       query.oninput=()=>redraw(true);
       const restore=btn("Restore opening ID",()=>{query.value="";choose(opening[key]);});
       const help=el("details",{},el("summary",{textContent:"How preview links work"}),
-        label("p","Scenes use sampled V19.1 joints on a neutral model. Teammates, props and effects are omitted. Scene controls never edit your card. Link preview stores a personal reference for this ID on this device. To change a card, select a valid Goal or Special ID and save."));
+        label("p","3D uses V19.1 main tracks and V9 meshes. The kit, lighting and body scale are previews. Teammates, props and effects are omitted. Scene controls never edit your card. Link preview stores a personal reference for this ID on this device. To change a card, select a valid Goal or Special ID and save."));
       const save=saveBar("Save celebrations",async()=>{
         const changes=Object.fromEntries(Object.entries(cur).filter(([k,v])=>saved[k]!==v));
         if(!Object.keys(changes).length)return "Nothing changed.";
@@ -154,9 +160,11 @@
         return "Saved and read back. Reopen before playing.";
       });
       link.disabled=unlink.disabled=true;
-      s.body.replaceChildren(row(...tabs),studio.panel,chooser,note,variants,row(link,unlink),help,
-        el("div",{class:"r-card"},row(btn("‹ ID",()=>stepId(-1)),idLabel,btn("ID ›",()=>stepId(1))),owner,
-          query,row(count,restore),hits,clipBox),save);
+      const fold=(title,...nodes)=>el("details",{class:"r-card"},el("summary",{textContent:title}),...nodes);
+      const search=fold("Find a player or ID",query,row(count,restore),hits,owner);
+      const references=fold("Scene details",chooser,variants,row(link,unlink),help,clipBox);
+      const ids=row(btn("‹ ID",()=>stepId(-1)),idLabel,btn("ID ›",()=>stepId(1)));
+      s.body.replaceChildren(row(...tabs),ids,studio.panel,save,note,search,references);
       redraw(true);showCard();
       try{
         tracks=await library();

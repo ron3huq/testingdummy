@@ -2,7 +2,7 @@
     function stage(mode,values){
       const gallery=mode==="celebrations";
       const panel=el("div",{class:"r-card",style:"padding:7px;background:#11181f;overflow:hidden"});
-      const canvas=el("canvas",{width:720,height:580,style:"display:block;width:100%;max-height:36vh;object-fit:contain;touch-action:pan-y"});
+      const canvas=el("canvas",{width:720,height:580,style:"display:block;width:100%;max-height:33vh;object-fit:contain;touch-action:pan-y"});
       canvas.setAttribute("aria-label","Player preview · drag sideways to turn");
       const c=canvas.getContext("2d"),nav=el("div",{style:"display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px"});
       const range=el("input",{type:"range",min:0,max:1000,step:1,value:0,style:"width:100%;margin:0;accent-color:#e8c980"});
@@ -14,14 +14,94 @@
       let pose=mode==="motion"?"Run":"Stand",time=0,last=0,yaw=mode==="motion"?1.16:.18,speed=1;
       let paused=false,clip=null,span=0,code="",pan=null,dirty=true,zoom=1,baseYaw=0,ceiling=215;
       const setPause=v=>{paused=v;pause.textContent=v?"Play":"Pause";dirty=true;};
-      if(!gallery)for(const name of ["Stand","Run","Dribble"]){
-        button(name,()=>{pose=name;time=0;setPause(false);});
+      const isRonaldo=(Number(ctx.id)%262144)===4522||String(ctx.id)==="89136418985302";
+      const caption=el("div",{style:"color:#e8d6af;font-size:12px;margin:5px;text-align:center",textContent:"Loading mobile model…"});
+      const extra=el("div",{style:"display:flex;gap:6px;justify-content:center;align-items:center"});
+      const select=el("select",{style:"max-width:48%;min-height:34px"});
+      select.setAttribute("aria-label","Reference action");
+      const variant=el("button",{class:"r-chip",type:"button"});
+      let viewer=null,model=null,raw=null,version=0,variantIndex=0,closed=false,failed=false,focus=false;
+      let inspect=null,wait=0,teamKey="6",side="home";
+      const current=()=>gallery?code:inspect?.[0]||model?.moves[pose]?.[variantIndex]?.[0];
+      function updateCaption(){
+        if(failed){caption.textContent="3D unavailable · approximate joint diagram";return;}
+        if(!viewer)return;
+        const identity=isRonaldo?"Ronaldo · 4522":"Base face";
+        if(inspect){caption.textContent=identity+" · "+inspect[2].replaceAll("_"," ");return;}
+        const field={"Dribble":[51,52,53],"Run":[54,55],"Free kick":[56],"Penalty":[57],"Corner":[58]}[pose];
+        const note=field?" · Card "+field.map(k=>values[k]??"–").join("/"):"";
+        caption.textContent=identity+" · "+(raw?"3D":"Loading…")+(gallery?" · "+model.uniforms[teamKey].team+" · "+side:note+" · Reference only");
       }
+      function queueTrack(){
+        version++;raw=null;dirty=true;
+        const revision=version;
+        if(!model||!viewer)return;
+        if(!gallery){
+          const items=inspect?[inspect]:model.moves[pose];
+          variant.hidden=!!inspect;
+          variant.textContent="Clip "+(variantIndex+1)+" / "+items.length+" ›";
+          span=items[variantIndex][1]/30;
+          range.value=0;
+        }
+        let key=current();
+        if(!key){key=model.moves.Stand[0][0];span=model.moves.Stand[0][1]/30;}
+        updateCaption();
+        clearTimeout(wait);
+        wait=setTimeout(()=>motionBlock(model.index[key]).then(group=>{
+          if(revision!==version||closed)return;
+          raw=group?.[key];
+          if(!raw)throw Error("Missing scene");
+          failed=false;dirty=true;updateCaption();
+        }).catch(()=>{if(revision===version){failed=true;dirty=true;updateCaption();}}),55);
+      }
+      function choose(name,index){
+        inspect=null;pose=name;variantIndex=index;select.value=name;time=0;setPause(false);queueTrack();
+      }
+      if(!gallery){
+        for(const name of ["Stand","Run","Dribble"])button(name,()=>choose(name,0));
+        for(const name of ["Stand","Walk","Run","Dribble","Free kick","Penalty","Corner","Keeper","Turn"])
+          select.append(el("option",{value:name,textContent:name}));
+        select.value=pose;select.onchange=()=>choose(select.value,0);
+        variant.onclick=()=>{if(model)choose(pose,(variantIndex+1)%model.moves[pose].length);};
+        extra.append(select,variant);
+      }
+      function dispose(){
+        if(closed)return;
+        closed=true;clearTimeout(wait);version++;raw=null;viewer?.dispose();viewer=null;
+      }
+      if(location.protocol==="about:"){failed=true;updateCaption();}
+      else modelLibrary().then(async data=>{
+        if(closed)return;
+        model=data;
+        if(!gallery)setupBrowser();
+        const id=String(ctx.team?.id);
+        teamKey=data.uniforms[id]?id:isRonaldo?"6":"8";
+        const kitTeam=el("select",{"aria-label":"Reference kit",style:"max-width:56%;height:36px"});
+        for(const [id,item] of Object.entries(data.uniforms).sort((a,b)=>a[1].team.localeCompare(b[1].team)))
+          kitTeam.append(el("option",{textContent:item.team,value:id}));
+        kitTeam.value=teamKey;
+        const flip=el("button",{type:"button",textContent:"Home",class:"r-chip"});
+        const changeKit=async()=>{
+          if(!viewer)return;
+          teamKey=kitTeam.value;
+          try{await viewer.dress(teamKey,side);dirty=true;updateCaption();}
+          catch(e){caption.textContent="Kit unavailable.";}
+        };
+        kitTeam.onchange=changeKit;
+        flip.onclick=()=>{side=side==="home"?"away":"home";flip.textContent=side==="home"?"Home":"Away";changeKit();};
+        more.append(el("div",{style:nav.style.cssText},kitTeam,flip));
+        const v=await window.RC35View(data,isRonaldo,values,teamKey,ctx.id);
+        if(closed){v.dispose();return;}
+        viewer=v;queueTrack();
+      }).catch(()=>{failed=true;dirty=true;updateCaption();});
       button("Rotate",()=>{yaw+=Math.PI/2;dirty=true;});
       button("Front",()=>{yaw=baseYaw;dirty=true;});
       const pause=button("Pause",()=>setPause(!paused));
       const slow=button("1×",()=>{speed=speed===1?.5:speed===.5?.25:1;slow.textContent=speed+"×";});
-      button("Zoom",()=>{zoom=zoom===1?1.26:zoom>1?.82:1;dirty=true;});
+      button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
+      const closeup=button("Face",()=>{focus=!focus;closeup.textContent=focus?"Full body":"Face";zoom=1;dirty=true;});
+      const step=d=>{if(!span)return;setPause(true);time=Math.min(span,Math.max(0,time+d/30));range.value=Math.round(1000*time/span);};
+      button("−1f",()=>step(-1));button("+1f",()=>step(1));
       canvas.onpointerdown=e=>{pan=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId);};
       canvas.onpointermove=e=>{if(pan){yaw=pan[1]+(e.clientX-pan[0])*.016;dirty=true;}};
       canvas.onpointerup=canvas.onpointercancel=()=>pan=null;
@@ -63,7 +143,7 @@
           yaw=baseYaw;
           for(let i=0;i<clip.length;i+=58)ceiling=Math.max(ceiling,clip[i]-40+115);
         }
-        setPause(false);dirty=true;
+        queueTrack();setPause(false);dirty=true;
       }
       // Procedural locomotion. A support foot travels along the ground, the
       // recovery foot swings up behind it. Knee position uses a two-link leg.
@@ -121,6 +201,21 @@
           c.strokeStyle="rgba(190,227,251,.14)";c.lineWidth=1;
           c.beginPath();c.ellipse(180,ground,60+i*48,6+i*5,0,0,2*Math.PI);c.stroke();
         }
+        let rendered=false;
+        if(raw&&viewer){
+          try{
+            const surface=viewer.draw(raw,time/span,yaw,factor,ground-145,focus);
+            const foot=viewer.joints();
+            if(!focus)for(const i of [20,23]){
+              const v=project([foot[i][0],foot[i][1],0]);
+              ellipse(v[0],v[1],17*factor,3*factor,"rgba(0,0,0,.32)");
+            }
+            c.drawImage(surface,0,0,360,290);
+            rendered=true;canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=current()||"Stand";
+          }catch(e){viewer.dispose();viewer=null;failed=true;updateCaption();}
+        }
+        if(!rendered){
+        canvas.dataset.model="diagram";canvas.dataset.track="";
         const q=p.map(project),order=[];
         for(const i of [12,15]){
           const v=project([p[i][0],p[i][1],0]);
@@ -167,24 +262,73 @@
         }
         if(q[20])limb(q[20],add(q[20],3,0,0),10.6,10.6,sock);
         order.sort((a,b)=>a[0]-b[0]);for(const [,paint] of order)paint();
+        }
         c.font="bold 13px sans-serif";c.fillStyle="#f2deae";
         c.fillText(clip?"SCENE  "+code:pose.toUpperCase(),13,20);
         c.font="12px sans-serif";c.fillStyle="#c6d4df";
-        c.fillText(clip?time.toFixed(1)+" / "+span.toFixed(1)+" s":"Drag to rotate",13,279);
+        c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(time*30)+"f":"Drag to rotate",13,279);
         c.textAlign="right";c.fillText(Math.round(((yaw-baseYaw)*180/Math.PI%360+360)%360)+"°",346,279);
         c.textAlign="left";
       }
+      const observer=new MutationObserver(()=>{
+        if(s.root.hidden||!canvas.isConnected){observer.disconnect();dispose();}
+      });
+      observer.observe(s.root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
       function frame(now){
-        if(!canvas.isConnected||s.root.hidden)return;
+        if(!canvas.isConnected||s.root.hidden){dispose();return;}
         requestAnimationFrame(frame);
         if(document.hidden||now-last<33)return;
         const dt=Math.min(.06,(now-last)*.001);last=now;
-        if(!dirty&&(paused||(!clip&&pose==="Stand")))return;
-        if(!paused)time=clip?(time+dt*speed)%span:time+dt*speed;
-        if(clip)range.value=Math.round(1000*time/span);
+        if(!dirty&&(paused||(!raw&&!clip&&pose==="Stand")))return;
+        if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
+        if(span)range.value=Math.round(1000*time/span);
         draw(clip?sample(time):locomotion(time));dirty=false;
       }
-      panel.append(canvas);if(gallery)panel.append(range);panel.append(nav);
+      const more=el("details",{},el("summary",{textContent:"Playback options",style:"font-size:12px;padding:6px;text-align:center"}));
+      const additional=el("div",{style:nav.style.cssText});
+      for(const b of [...nav.children]){
+        if(["Front","Face","Zoom","−1f","+1f"].includes(b.textContent))additional.append(b);
+      }
+      more.append(additional,caption);
+      if(!gallery)panel.append(extra);
+      panel.append(canvas,range,nav,more);
+      if(!gallery)panel.append(caption);
+      const browser=el("details",{},el("summary",{textContent:"Animation library"}));
+      function setupBrowser(){
+        const groups=el("select",{style:"max-width:100%;height:34px"});
+        groups.setAttribute("aria-label","Reference category");
+        const search=el("input",{type:"search",placeholder:"Search all clips",style:"width:100%;height:38px"});
+        const hits=el("div",{class:"r-hits",style:"max-height:200px;overflow:auto"});
+        const all=Object.values(model.library).flat();
+        const labels={MD:"Match presentation",PK:"Penalty",TimeUp:"Final whistle",emo:"Reactions",
+          setplay:"Set pieces",change:"Substitutions",ML:"My League",Enter:"Walkout"};
+        groups.append(el("option",{value:"",textContent:"All · "+all.length}));
+        for(const [k,list] of Object.entries(model.library))
+          groups.append(el("option",{value:k,textContent:(labels[k]||k)+" · "+list.length}));
+        let page=0;
+        const stat=el("span"),back=el("button",{class:"r-chip",textContent:"‹"}),next=el("button",{class:"r-chip",textContent:"›"});
+        function render(){
+          const words=search.value.toLowerCase().trim().split(/[ _]+/);
+          const list=(model.library[groups.value]||all).filter(row=>words.every(w=>row[2].toLowerCase().includes(w)));
+          const start=page*30;
+          hits.replaceChildren();hits.scrollTop=0;
+          for(const row of list.slice(start,start+30)){
+            const b=el("button",{type:"button",textContent:row[2].replaceAll("_"," "),style:"overflow-wrap:anywhere"});
+            b.onclick=()=>{
+              inspect=row;time=0;setPause(false);queueTrack();
+              browser.open=false;panel.scrollIntoView({block:"nearest"});
+            };
+            hits.append(b);
+          }
+          back.disabled=!page;next.disabled=start+30>=list.length;
+          stat.textContent=list.length?(start+1)+"–"+Math.min(start+30,list.length)+" / "+list.length:"No clips";
+        }
+        groups.onchange=search.oninput=()=>{page=0;render();};
+        back.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};
+        browser.append(groups,search,hits,el("div",{style:"display:flex;justify-content:space-between"},back,stat,next),
+          el("p",{class:"r-hint",textContent:"V19.1 actor tracks. Browsing a scene does not change your card."}));
+        render();
+      }
       requestAnimationFrame(frame);
-      return {panel,load,update:()=>{dirty=true;}};
+      return {panel,browser,load,update:()=>{dirty=true;updateCaption();}};
     }
