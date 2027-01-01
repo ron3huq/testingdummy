@@ -1,0 +1,3849 @@
+{
+ "8": {
+  "row": {
+   "team_id": 8,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "8574",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "70373576058948",
+     "role": 1,
+     "shirt": 4,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "105698071458066",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "104752",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "104717",
+     "role": 2,
+     "shirt": 21,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "101334",
+     "role": 4,
+     "shirt": 13,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "45023",
+     "role": 4,
+     "shirt": 6,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "110718",
+     "role": 7,
+     "shirt": 10,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "100967",
+     "role": 6,
+     "shirt": 8,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "42316",
+     "role": 8,
+     "shirt": 7,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "38627",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "70374649860902",
+     "role": 1,
+     "shirt": 3,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "110626",
+     "role": 12,
+     "shirt": 11,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60906",
+     "role": 5,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "40278",
+     "role": 4,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "52784611233954",
+     "role": 0,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "55067654810046",
+     "role": 8,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "46498",
+     "role": 3,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "46487",
+     "role": 10,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "42825",
+     "role": 0,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "8574",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "France",
+  "kit": 5151,
+  "formation": "4-2-3-1",
+  "missing": [
+   "14 Blaise Matuidi",
+   "17 Adil Rami",
+   "22 Benjamin Mendy"
+  ],
+  "names": {
+   "8574": "Hugo Lloris",
+   "70373576058948": "Raphaël Varane",
+   "105698071458066": "Samuel Umtiti",
+   "104752": "Benjamin Pavard",
+   "104717": "Lucas Hernández",
+   "101334": "N'Golo Kanté",
+   "45023": "Paul Pogba",
+   "110718": "Kylian Mbappé",
+   "100967": "Thomas Lemar",
+   "42316": "Antoine Griezmann",
+   "38627": "Olivier Giroud",
+   "70374649860902": "Presnel Kimpembe",
+   "110626": "Ousmane Dembélé",
+   "60906": "Corentin Tolisso",
+   "40278": "Steven Nzonzi",
+   "52784611233954": "Steve Mandanda",
+   "55067654810046": "Nabil Fekir",
+   "46498": "Djibril Sidibé",
+   "46487": "Florian Thauvin",
+   "42825": "Alphonse Aréola"
+  }
+ },
+ "24": {
+  "row": {
+   "team_id": 24,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "113596",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "105564927464906",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "125039",
+     "role": 1,
+     "shirt": 15,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "105699145192905",
+     "role": 3,
+     "shirt": 19,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "38439",
+     "role": 2,
+     "shirt": 4,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "16824612",
+     "role": 4,
+     "shirt": 11,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "34098",
+     "role": 5,
+     "shirt": 10,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "70372233875217",
+     "role": 5,
+     "shirt": 7,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "105575664905651",
+     "role": 10,
+     "shirt": 18,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "107479",
+     "role": 9,
+     "shirt": 20,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "104749",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "43135",
+     "role": 5,
+     "shirt": 8,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "34098",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Croatia",
+  "kit": 5152,
+  "formation": "4-3-3",
+  "missing": [
+   "2 Šime Vrsaljko",
+   "3 Ivan Strinić",
+   "5 Vedran Ćorluka",
+   "12 Lovre Kalinić",
+   "13 Tin Jedvaj",
+   "14 Filip Bradarić",
+   "16 Nikola Kalinić",
+   "17 Mario Mandžukić",
+   "21 Domagoj Vida",
+   "22 Josip Pivarić",
+   "23 Danijel Subašić"
+  ],
+  "names": {
+   "113596": "Dominik Livaković",
+   "105564927464906": "Dejan Lovren",
+   "125039": "Duje Ćaleta-Car",
+   "105699145192905": "Milan Badelj",
+   "38439": "Ivan Perišić",
+   "16824612": "Marcelo Brozović",
+   "34098": "Luka Modrić",
+   "70372233875217": "Ivan Rakitić",
+   "105575664905651": "Ante Rebić",
+   "107479": "Marko Pjaca",
+   "104749": "Andrej Kramarić",
+   "43135": "Mateo Kovačić"
+  }
+ },
+ "9": {
+  "row": {
+   "team_id": 9,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "44383",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "52780584703884",
+     "role": 1,
+     "shirt": 2,
+     "x": 11,
+     "y": 52
+    },
+    {
+     "id": "88042803041930",
+     "role": 1,
+     "shirt": 4,
+     "x": 11,
+     "y": 72
+    },
+    {
+     "id": "105566269638745",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 32
+    },
+    {
+     "id": "37827",
+     "role": 5,
+     "shirt": 6,
+     "x": 21,
+     "y": 64
+    },
+    {
+     "id": "44379",
+     "role": 5,
+     "shirt": 7,
+     "x": 21,
+     "y": 40
+    },
+    {
+     "id": "46647",
+     "role": 7,
+     "shirt": 15,
+     "x": 25,
+     "y": 88
+    },
+    {
+     "id": "52784611254141",
+     "role": 6,
+     "shirt": 11,
+     "x": 25,
+     "y": 16
+    },
+    {
+     "id": "52874000243841",
+     "role": 11,
+     "shirt": 14,
+     "x": 35,
+     "y": 68
+    },
+    {
+     "id": "88033407832198",
+     "role": 11,
+     "shirt": 10,
+     "x": 35,
+     "y": 36
+    },
+    {
+     "id": "40122",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "88040655558775",
+     "role": 1,
+     "shirt": 3,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "42664",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16840993",
+     "role": 0,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "63916",
+     "role": 9,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "59801",
+     "role": 5,
+     "shirt": 17,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60534",
+     "role": 10,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "44401",
+     "role": 12,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "59802",
+     "role": 4,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "88033407832198",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Belgium",
+  "kit": 5153,
+  "formation": "3-4-3",
+  "missing": [
+   "8 Marouane Fellaini",
+   "19 Mousa Dembélé",
+   "20 Dedryck Boyata",
+   "22 Nacer Chadli"
+  ],
+  "names": {
+   "44383": "Thibaut Courtois",
+   "52780584703884": "Toby Alderweireld",
+   "88042803041930": "Vincent Kompany",
+   "105566269638745": "Jan Vertonghen",
+   "37827": "Axel Witsel",
+   "44379": "Kevin De Bruyne",
+   "46647": "Thomas Meunier",
+   "52784611254141": "Yannick Carrasco",
+   "52874000243841": "Dries Mertens",
+   "88033407832198": "Eden Hazard",
+   "40122": "Romelu Lukaku",
+   "88040655558775": "Thomas Vermaelen",
+   "42664": "Simon Mignolet",
+   "16840993": "Koen Casteels",
+   "63916": "Thorgan Hazard",
+   "59801": "Youri Tielemans",
+   "60534": "Adnan Januzaj",
+   "44401": "Michy Batshuayi",
+   "59802": "Leander Dendoncker"
+  }
+ },
+ "5": {
+  "row": {
+   "team_id": 5,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "47286",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "41119",
+     "role": 1,
+     "shirt": 2,
+     "x": 11,
+     "y": 52
+    },
+    {
+     "id": "47785",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 72
+    },
+    {
+     "id": "109329",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 32
+    },
+    {
+     "id": "40295",
+     "role": 4,
+     "shirt": 8,
+     "x": 21,
+     "y": 52
+    },
+    {
+     "id": "61181",
+     "role": 5,
+     "shirt": 7,
+     "x": 23,
+     "y": 68
+    },
+    {
+     "id": "104722",
+     "role": 5,
+     "shirt": 21,
+     "x": 23,
+     "y": 36
+    },
+    {
+     "id": "100299",
+     "role": 7,
+     "shirt": 12,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "34641",
+     "role": 6,
+     "shirt": 18,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "47287",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "45268",
+     "role": 12,
+     "shirt": 10,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "47431",
+     "role": 1,
+     "shirt": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "100159",
+     "role": 12,
+     "shirt": 11,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "46598",
+     "role": 0,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "38352",
+     "role": 12,
+     "shirt": 14,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "88045487423105",
+     "role": 1,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "110638",
+     "role": 9,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "113405",
+     "role": 3,
+     "shirt": 22,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "103830",
+     "role": 0,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "47287",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "England",
+  "kit": 5154,
+  "formation": "3-5-2",
+  "missing": [
+   "3 Danny Rose",
+   "16 Phil Jones",
+   "17 Fabian Delph",
+   "20 Dele Alli"
+  ],
+  "names": {
+   "47286": "Jordan Pickford",
+   "41119": "Kyle Walker",
+   "47785": "John Stones",
+   "109329": "Harry Maguire",
+   "40295": "Jordan Henderson",
+   "61181": "Jesse Lingard",
+   "104722": "Ruben Loftus-Cheek",
+   "100299": "Kieran Trippier",
+   "34641": "Ashley Young",
+   "47287": "Harry Kane",
+   "45268": "Raheem Sterling",
+   "47431": "Eric Dier",
+   "100159": "Jamie Vardy",
+   "46598": "Jack Butland",
+   "38352": "Danny Welbeck",
+   "88045487423105": "Gary Cahill",
+   "110638": "Marcus Rashford",
+   "113405": "T. Alexander-Arnold",
+   "103830": "Nick Pope"
+  }
+ },
+ "45": {
+  "row": {
+   "team_id": 45,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "63474",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "39173",
+     "role": 1,
+     "shirt": 2,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "45993",
+     "role": 1,
+     "shirt": 13,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "43989",
+     "role": 3,
+     "shirt": 14,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "52869436835932",
+     "role": 2,
+     "shirt": 12,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "42669",
+     "role": 4,
+     "shirt": 5,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "105637941909807",
+     "role": 5,
+     "shirt": 8,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "70374649800337",
+     "role": 5,
+     "shirt": 11,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "38297",
+     "role": 10,
+     "shirt": 19,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "40352",
+     "role": 9,
+     "shirt": 10,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "108200",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "105739158855570",
+     "role": 10,
+     "shirt": 7,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "36943",
+     "role": 0,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "57433",
+     "role": 5,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16882245",
+     "role": 11,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "36945",
+     "role": 3,
+     "shirt": 22,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "46815",
+     "role": 0,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "39173",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Brazil",
+  "kit": 5155,
+  "formation": "4-3-3",
+  "missing": [
+   "3 Miranda",
+   "4 Pedro Geromel",
+   "6 Filipe Luís",
+   "15 Paulinho",
+   "17 Fernandinho",
+   "21 Taison"
+  ],
+  "names": {
+   "63474": "Alisson Becker",
+   "39173": "Thiago Silva",
+   "45993": "Marquinhos",
+   "43989": "Danilo",
+   "52869436835932": "Marcelo",
+   "42669": "Casemiro",
+   "105637941909807": "Renato Augusto",
+   "70374649800337": "Philippe Coutinho",
+   "38297": "Willian",
+   "40352": "Neymar Jr",
+   "108200": "Gabriel Jesus",
+   "105739158855570": "Douglas Costa",
+   "36943": "Cássio",
+   "57433": "Fred",
+   "16882245": "Roberto Firmino",
+   "36945": "Fágner",
+   "46815": "Ederson Moraes"
+  }
+ },
+ "49": {
+  "row": {
+   "team_id": 49,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "36727",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "58839",
+     "role": 1,
+     "shirt": 2,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "105561974671019",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "47920",
+     "role": 3,
+     "shirt": 4,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "88035823751192",
+     "role": 2,
+     "shirt": 22,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "45823",
+     "role": 5,
+     "shirt": 15,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "id": "105297",
+     "role": 5,
+     "shirt": 6,
+     "x": 25,
+     "y": 40
+    },
+    {
+     "id": "104594",
+     "role": 7,
+     "shirt": 8,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "128417",
+     "role": 6,
+     "shirt": 7,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "34881",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "35477",
+     "role": 12,
+     "shirt": 21,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "61525",
+     "role": 8,
+     "shirt": 10,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "37304",
+     "role": 12,
+     "shirt": 11,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "53945326154479",
+     "role": 1,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "108129",
+     "role": 4,
+     "shirt": 14,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "52786490286273",
+     "role": 1,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "105561974671019",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Uruguay",
+  "kit": 5156,
+  "formation": "4-4-2",
+  "missing": [
+   "12 Martín Campaña",
+   "16 Maxi Pereira",
+   "17 Diego Laxalt",
+   "18 Maxi Gómez",
+   "20 Jonathan Urretaviscaya",
+   "23 Martín Silva",
+   "5 Carlos Sánchez"
+  ],
+  "names": {
+   "36727": "Fernando Muslera",
+   "58839": "José María Giménez",
+   "105561974671019": "Diego Godín",
+   "47920": "Guillermo Varela",
+   "88035823751192": "Martín Cáceres",
+   "45823": "Matías Vecino",
+   "105297": "Rodrigo Bentancur",
+   "104594": "Nahitan Nández",
+   "128417": "Cristian Rodríguez",
+   "34881": "Luis Suárez",
+   "35477": "Edinson Cavani",
+   "61525": "G. de Arrascaeta",
+   "37304": "Cristhian Stuani",
+   "53945326154479": "Gastón Silva",
+   "108129": "Lucas Torreira",
+   "52786490286273": "Sebastián Coates"
+  }
+ },
+ "50": {
+  "row": {
+   "team_id": 50,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "45674",
+     "role": 0,
+     "shirt": 12,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "40725",
+     "role": 1,
+     "shirt": 17,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "41174",
+     "role": 1,
+     "shirt": 16,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "42452",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "41596",
+     "role": 2,
+     "shirt": 3,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "41163",
+     "role": 4,
+     "shirt": 15,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "35250",
+     "role": 5,
+     "shirt": 7,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "108751",
+     "role": 5,
+     "shirt": 20,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "7511",
+     "role": 10,
+     "shirt": 10,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "37106",
+     "role": 9,
+     "shirt": 11,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "88044682118054",
+     "role": 12,
+     "shirt": 19,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "41281",
+     "role": 0,
+     "shirt": 1,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "103317",
+     "role": 2,
+     "shirt": 8,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60308",
+     "role": 7,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "41083",
+     "role": 7,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "47179",
+     "role": 11,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105633",
+     "role": 10,
+     "shirt": 22,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "7511",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Argentina",
+  "kit": 5157,
+  "formation": "4-3-3",
+  "missing": [
+   "4 Cristian Ansaldi",
+   "5 Lucas Biglia",
+   "6 Federico Fazio",
+   "9 Gonzalo Higuaín",
+   "14 Javier Mascherano",
+   "23 Willy Caballero"
+  ],
+  "names": {
+   "45674": "Franco Armani",
+   "40725": "Nicolás Otamendi",
+   "41174": "Marcos Rojo",
+   "42452": "Gabriel Mercado",
+   "41596": "Nicolás Tagliafico",
+   "41163": "Enzo Pérez",
+   "35250": "Éver Banega",
+   "108751": "Giovani Lo Celso",
+   "7511": "Lionel Messi",
+   "37106": "Ángel Di María",
+   "88044682118054": "Sergio Agüero",
+   "41281": "Nahuel Guzmán",
+   "103317": "Marcos Acuña",
+   "60308": "Maximiliano Meza",
+   "41083": "Eduardo Salvio",
+   "47179": "Paulo Dybala",
+   "105633": "Cristian Pavón"
+  }
+ },
+ "7": {
+  "row": {
+   "team_id": 7,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "40571",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "52779779367359",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "52787295558817",
+     "role": 1,
+     "shirt": 15,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "57353",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "40425",
+     "role": 2,
+     "shirt": 18,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "38568",
+     "role": 4,
+     "shirt": 5,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "41082",
+     "role": 5,
+     "shirt": 8,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "17592186048489",
+     "role": 5,
+     "shirt": 6,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "52781926875605",
+     "role": 10,
+     "shirt": 21,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "42556",
+     "role": 9,
+     "shirt": 22,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "88045487427597",
+     "role": 12,
+     "shirt": 19,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "16820090",
+     "role": 1,
+     "shirt": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105587476047402",
+     "role": 12,
+     "shirt": 9,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "88039850287270",
+     "role": 5,
+     "shirt": 10,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "103408",
+     "role": 3,
+     "shirt": 11,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "112940",
+     "role": 3,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "47242",
+     "role": 0,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "35876",
+     "role": 1,
+     "shirt": 14,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "46666",
+     "role": 10,
+     "shirt": 17,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "103420",
+     "role": 8,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105625862277578",
+     "role": 0,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "52787295558817",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Spain",
+  "kit": 5158,
+  "formation": "4-3-3",
+  "missing": [
+   "7 Saúl",
+   "16 Nacho Monreal"
+  ],
+  "names": {
+   "40571": "David de Gea",
+   "52779779367359": "Gerard Piqué",
+   "52787295558817": "Sergio Ramos",
+   "57353": "Dani Carvajal",
+   "40425": "Jordi Alba",
+   "38568": "Sergio Busquets",
+   "41082": "Koke",
+   "17592186048489": "Andrés Iniesta",
+   "52781926875605": "David Silva",
+   "42556": "Isco",
+   "88045487427597": "Diego Costa",
+   "16820090": "Nacho",
+   "105587476047402": "Rodrigo",
+   "88039850287270": "Thiago Alcantara",
+   "103408": "Lucas Vázquez",
+   "112940": "Álvaro Odriozola",
+   "47242": "Kepa Arrizabalaga",
+   "35876": "César Azpilicueta",
+   "46666": "Iago Aspas",
+   "103420": "Marco Asensio",
+   "105625862277578": "Pepe Reina"
+  }
+ },
+ "14": {
+  "row": {
+   "team_id": 14,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "33185",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "105712030093217",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "116136",
+     "role": 1,
+     "shirt": 15,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "109005",
+     "role": 3,
+     "shirt": 18,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "104677",
+     "role": 2,
+     "shirt": 16,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "45945",
+     "role": 4,
+     "shirt": 21,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "52780047830946",
+     "role": 4,
+     "shirt": 8,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "40714",
+     "role": 7,
+     "shirt": 13,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "16823162",
+     "role": 6,
+     "shirt": 7,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "45944",
+     "role": 8,
+     "shirt": 11,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "116652",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "109010",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60380",
+     "role": 5,
+     "shirt": 14,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60928",
+     "role": 8,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "61672",
+     "role": 0,
+     "shirt": 22,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "33185",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Germany",
+  "kit": 5159,
+  "formation": "4-2-3-1",
+  "missing": [
+   "2 Marvin Plattenhardt",
+   "3 Jonas Hector",
+   "4 Matthias Ginter",
+   "6 Sami Khedira",
+   "10 Mesut Özil",
+   "17 Jérôme Boateng",
+   "19 Sebastian Rudy",
+   "23 Mario Gómez"
+  ],
+  "names": {
+   "33185": "Manuel Neuer",
+   "105712030093217": "Mats Hummels",
+   "116136": "Niklas Süle",
+   "109005": "Joshua Kimmich",
+   "104677": "Antonio Rüdiger",
+   "45945": "İlkay Gündoğan",
+   "52780047830946": "Toni Kroos",
+   "40714": "Thomas Müller",
+   "16823162": "Julian Draxler",
+   "45944": "Marco Reus",
+   "116652": "Timo Werner",
+   "109010": "Kevin Trapp",
+   "60380": "Leon Goretzka",
+   "60928": "Julian Brandt",
+   "61672": "Marc ter Stegen"
+  }
+ },
+ "6": {
+  "row": {
+   "team_id": 6,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "70376797276212",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "52781389980589",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "34799",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "46819",
+     "role": 3,
+     "shirt": 15,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "52776558193083",
+     "role": 2,
+     "shirt": 5,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "52778974112979",
+     "role": 5,
+     "shirt": 14,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "id": "9138",
+     "role": 5,
+     "shirt": 8,
+     "x": 25,
+     "y": 40
+    },
+    {
+     "id": "104226",
+     "role": 7,
+     "shirt": 11,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "52777363487158",
+     "role": 6,
+     "shirt": 10,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "4522",
+     "role": 12,
+     "shirt": 7,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "107674",
+     "role": 12,
+     "shirt": 17,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "163073",
+     "role": 1,
+     "shirt": 2,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "109343",
+     "role": 12,
+     "shirt": 9,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "40990",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "111800",
+     "role": 1,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60512",
+     "role": 8,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "70376528913527",
+     "role": 10,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105587207672174",
+     "role": 2,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "4522",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Portugal",
+  "kit": 5160,
+  "formation": "4-4-2",
+  "missing": [
+   "4 Manuel Fernandes",
+   "20 Ricardo Quaresma",
+   "21 Cédric",
+   "22 Beto",
+   "23 Adrien Silva"
+  ],
+  "names": {
+   "70376797276212": "Rui Patrício",
+   "52781389980589": "Pepe",
+   "34799": "José Fonte",
+   "46819": "Ricardo Pereira",
+   "52776558193083": "Raphaël Guerreiro",
+   "52778974112979": "William Carvalho",
+   "9138": "João Moutinho",
+   "104226": "Bernardo Silva",
+   "52777363487158": "João Mário",
+   "4522": "Cristiano Ronaldo",
+   "107674": "Gonçalo Guedes",
+   "163073": "Bruno Alves",
+   "109343": "André Silva",
+   "40990": "Anthony Lopes",
+   "111800": "Rúben Dias",
+   "60512": "Bruno Fernandes",
+   "70376528913527": "Gelson Martins",
+   "105587207672174": "Mário Rui"
+  }
+ },
+ "44": {
+  "row": {
+   "team_id": 44,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "36703",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "61468",
+     "role": 1,
+     "shirt": 13,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "104612",
+     "role": 1,
+     "shirt": 23,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "44857",
+     "role": 3,
+     "shirt": 4,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "60424",
+     "role": 2,
+     "shirt": 17,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "109947",
+     "role": 4,
+     "shirt": 16,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "105588281359016",
+     "role": 4,
+     "shirt": 5,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "40631",
+     "role": 7,
+     "shirt": 11,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "45685",
+     "role": 6,
+     "shirt": 20,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "41581",
+     "role": 8,
+     "shirt": 10,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "31044",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "41640",
+     "role": 12,
+     "shirt": 7,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "47988",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "44636",
+     "role": 12,
+     "shirt": 14,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "109629",
+     "role": 4,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60855",
+     "role": 12,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "31044",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Colombia",
+  "kit": 5161,
+  "formation": "4-2-3-1",
+  "missing": [
+   "2 Cristián Zapata",
+   "3 Óscar Murillo",
+   "8 Abel Aguilar",
+   "18 Farid Díaz",
+   "21 José Izquierdo",
+   "22 José Fernando Cuadrado",
+   "6 Carlos Sánchez"
+  ],
+  "names": {
+   "36703": "David Ospina",
+   "61468": "Yerry Mina",
+   "104612": "Davinson Sánchez",
+   "44857": "Santiago Arias",
+   "60424": "Johan Mojica",
+   "105588281359016": "Wílmar Barrios",
+   "40631": "Juan Cuadrado",
+   "45685": "J. Fernando Quintero",
+   "41581": "James Rodríguez",
+   "31044": "Radamel Falcao",
+   "41640": "Carlos Bacca",
+   "47988": "Camilo Vargas",
+   "44636": "Luis Muriel",
+   "109629": "Mateus Uribe",
+   "109947": "Jefferson Lerma",
+   "60855": "Miguel Borja"
+  }
+ },
+ "40": {
+  "row": {
+   "team_id": 40,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "87964151481654",
+     "role": 0,
+     "shirt": 13,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "88039044941334",
+     "role": 1,
+     "shirt": 4,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "118750",
+     "role": 1,
+     "shirt": 21,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "105553116307125",
+     "role": 3,
+     "shirt": 7,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "53879291102613",
+     "role": 2,
+     "shirt": 23,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "40665",
+     "role": 4,
+     "shirt": 6,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "59995",
+     "role": 4,
+     "shirt": 16,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "53876338230181",
+     "role": 7,
+     "shirt": 11,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "112334",
+     "role": 6,
+     "shirt": 22,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "105590160402145",
+     "role": 8,
+     "shirt": 17,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "57330",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "118918",
+     "role": 4,
+     "shirt": 5,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105553116303042",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105577275503261",
+     "role": 2,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "87964151481654",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Mexico",
+  "kit": 5162,
+  "formation": "4-2-3-1",
+  "missing": [
+   "1 José de Jesús Corona",
+   "2 Hugo Ayala",
+   "3 Carlos Salcedo",
+   "8 Marco Fabián",
+   "10 Giovani dos Santos",
+   "14 Javier Hernández",
+   "15 Héctor Moreno",
+   "18 Andrés Guardado",
+   "19 Oribe Peralta"
+  ],
+  "names": {
+   "87964151481654": "Guillermo Ochoa",
+   "88039044941334": "Rafael Márquez",
+   "118750": "Edson Álvarez",
+   "105553116307125": "Miguel Layún",
+   "53879291102613": "Jesús Gallardo",
+   "40665": "Jonathan dos Santos",
+   "59995": "Héctor Herrera",
+   "53876338230181": "Carlos Vela",
+   "112334": "Hirving Lozano",
+   "105590160402145": "Jesús Manuel Corona",
+   "57330": "Raúl Jiménez",
+   "118918": "Érick Gutiérrez",
+   "105553116303042": "Alfredo Talavera",
+   "105577275503261": "Javier Aquino"
+  }
+ },
+ "52": {
+  "row": {
+   "team_id": 52,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "2489",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "15433",
+     "role": 1,
+     "shirt": 22,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "16345",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "17592186060224",
+     "role": 3,
+     "shirt": 19,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "15814",
+     "role": 2,
+     "shirt": 5,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "88038776507625",
+     "role": 4,
+     "shirt": 17,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "16346",
+     "role": 4,
+     "shirt": 7,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "105565195900972",
+     "role": 7,
+     "shirt": 8,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "15446",
+     "role": 6,
+     "shirt": 14,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "15320",
+     "role": 8,
+     "shirt": 10,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "39020",
+     "role": 12,
+     "shirt": 15,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "16823",
+     "role": 1,
+     "shirt": 2,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "88042803047215",
+     "role": 12,
+     "shirt": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16474",
+     "role": 4,
+     "shirt": 6,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "17592186059466",
+     "role": 12,
+     "shirt": 9,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "57407",
+     "role": 8,
+     "shirt": 11,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "39023",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "61267",
+     "role": 10,
+     "shirt": 13,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "39031",
+     "role": 4,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16364",
+     "role": 4,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "39026",
+     "role": 3,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16812",
+     "role": 0,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "88038776507625",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Japan",
+  "kit": 5163,
+  "formation": "4-2-3-1",
+  "missing": [
+   "20 Makino Tomoaki"
+  ],
+  "names": {
+   "2489": "Kawashima Eiji",
+   "15433": "Yoshida Maya",
+   "16345": "Shoji Gen",
+   "17592186060224": "Sakai Hiroki",
+   "15814": "Nagatomo Yuto",
+   "88038776507625": "Hasebe Makoto",
+   "16346": "Shibasaki Gaku",
+   "105565195900972": "Haraguchi Genki",
+   "15446": "Inui Takashi",
+   "15320": "Kagawa Shinji",
+   "39020": "Osako Yuya",
+   "16823": "Ueda Naomichi",
+   "88042803047215": "Honda Keisuke",
+   "16474": "Endo Wataru",
+   "17592186059466": "Okazaki Shinji",
+   "57407": "Usami Takashi",
+   "39023": "Higashiguchi Masaaki",
+   "61267": "Muto Yoshinori",
+   "39031": "Yamaguchi Hotaru",
+   "16364": "Oshima Ryota",
+   "39026": "Sakai Gotoku",
+   "16812": "Nakamura Kosuke"
+  }
+ },
+ "53": {
+  "row": {
+   "team_id": 53,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "123393",
+     "role": 0,
+     "shirt": 23,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "15971",
+     "role": 1,
+     "shirt": 19,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "115445",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "16793762",
+     "role": 3,
+     "shirt": 20,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "63137",
+     "role": 2,
+     "shirt": 14,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "39187",
+     "role": 5,
+     "shirt": 16,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "id": "111581",
+     "role": 5,
+     "shirt": 8,
+     "x": 25,
+     "y": 40
+    },
+    {
+     "id": "125036",
+     "role": 7,
+     "shirt": 18,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "64935",
+     "role": 6,
+     "shirt": 17,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "43063",
+     "role": 12,
+     "shirt": 7,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "116294",
+     "role": 12,
+     "shirt": 11,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "61414",
+     "role": 0,
+     "shirt": 1,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "117944",
+     "role": 8,
+     "shirt": 10,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16497",
+     "role": 4,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "39033",
+     "role": 0,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "39187",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "South Korea",
+  "kit": 5164,
+  "formation": "4-4-2",
+  "missing": [
+   "2 Lee Yong",
+   "4 Oh Ban-suk",
+   "5 Yun Young-sun",
+   "6 Park Joo-ho",
+   "9 Kim Shin-wook",
+   "12 Kim Min-woo",
+   "13 Koo Ja-cheol",
+   "22 Go Yo-han"
+  ],
+  "names": {
+   "123393": "Jo Hyeon-Woo",
+   "15971": "Kim Young-Gwon",
+   "115445": "Jung Seung-Hyun",
+   "16793762": "Jang Hyun-Soo",
+   "63137": "Hong Chul",
+   "39187": "Ki Sung-Yueng",
+   "111581": "Ju Se-Jong",
+   "125036": "Moon Seon-Min",
+   "64935": "Lee Jae-Sung",
+   "43063": "Son Heung-Min",
+   "116294": "Hwang Hee-Chan",
+   "61414": "Kim Seung-Gyu",
+   "117944": "Lee Seung-Woo",
+   "16497": "Jung Woo-Young",
+   "39033": "Kim Jin-Hyeon"
+  }
+ },
+ "11": {
+  "row": {
+   "team_id": 11,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "36627",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "109124",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "59486",
+     "role": 1,
+     "shirt": 22,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "60510",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "43467",
+     "role": 2,
+     "shirt": 13,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "42424",
+     "role": 4,
+     "shirt": 10,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "113338",
+     "role": 4,
+     "shirt": 17,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "40422",
+     "role": 7,
+     "shirt": 23,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "109126",
+     "role": 6,
+     "shirt": 4,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "111138",
+     "role": 8,
+     "shirt": 8,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "101875",
+     "role": 12,
+     "shirt": 7,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "117410",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "59490",
+     "role": 0,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "42424",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Switzerland",
+  "kit": 5165,
+  "formation": "4-2-3-1",
+  "missing": [
+   "2 Stephan Lichtsteiner",
+   "3 François Moubandje",
+   "6 Michael Lang",
+   "9 Haris Seferovic",
+   "11 Valon Behrami",
+   "14 Steven Zuber",
+   "15 Blerim Džemaili",
+   "16 Gélson Fernandes",
+   "18 Mario Gavranović",
+   "19 Josip Drmić",
+   "20 Johan Djourou"
+  ],
+  "names": {
+   "36627": "Yann Sommer",
+   "109124": "Manuel Akanji",
+   "59486": "Fabian Schär",
+   "60510": "Silvan Widmer",
+   "43467": "Ricardo Rodríguez",
+   "42424": "Granit Xhaka",
+   "113338": "Denis Zakaria",
+   "40422": "Xherdan Shaqiri",
+   "109126": "Nico Elvedi",
+   "111138": "Remo Freuler",
+   "101875": "Breel Embolo",
+   "117410": "Yvon Mvogo",
+   "59490": "Roman Bürki"
+  },
+  "stand_in": {
+   "2": "Silvan Widmer (not in the World Cup 2018 squad)"
+  }
+ },
+ "15": {
+  "row": {
+   "team_id": 15,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "9042",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "105577812366502",
+     "role": 1,
+     "shirt": 4,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "103845",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "101644",
+     "role": 3,
+     "shirt": 14,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "36807",
+     "role": 2,
+     "shirt": 13,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "40150",
+     "role": 4,
+     "shirt": 8,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "112433",
+     "role": 5,
+     "shirt": 3,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "40871",
+     "role": 5,
+     "shirt": 10,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "105057",
+     "role": 10,
+     "shirt": 20,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "60622",
+     "role": 9,
+     "shirt": 11,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "47076",
+     "role": 12,
+     "shirt": 21,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "113707",
+     "role": 12,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "104289",
+     "role": 0,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "105577812366502",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Denmark",
+  "kit": 5166,
+  "formation": "4-3-3",
+  "missing": [
+   "2 Michael Krohn-Dehli",
+   "5 Jonas Knudsen",
+   "7 William Kvist",
+   "9 Nicolai Jørgensen",
+   "15 Viktor Fischer",
+   "17 Jens Stryger Larsen",
+   "18 Lukas Lerager",
+   "19 Lasse Schöne",
+   "22 Frederik Rønnow",
+   "23 Pione Sisto"
+  ],
+  "names": {
+   "9042": "Kasper Schmeichel",
+   "105577812366502": "Simon Kjær",
+   "103845": "Andreas Christensen",
+   "101644": "Henrik Dalsgaard",
+   "36807": "Mathias Jørgensen",
+   "40150": "Thomas Delaney",
+   "112433": "Jannik Vestergaard",
+   "40871": "Christian Eriksen",
+   "105057": "Yussuf Poulsen",
+   "60622": "Martin Braithwaite",
+   "47076": "Andreas Cornelius",
+   "113707": "Kasper Dolberg",
+   "104289": "Jonas Lössl"
+  }
+ },
+ "57": {
+  "row": {
+   "team_id": 57,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "58503",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "116315",
+     "role": 1,
+     "shirt": 2,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "16888953",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "57393",
+     "role": 3,
+     "shirt": 7,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "104931",
+     "role": 2,
+     "shirt": 16,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "61715",
+     "role": 4,
+     "shirt": 8,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "105566806539502",
+     "role": 4,
+     "shirt": 13,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "16841948",
+     "role": 7,
+     "shirt": 11,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "125037",
+     "role": 6,
+     "shirt": 17,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "47417",
+     "role": 8,
+     "shirt": 22,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "16892787",
+     "role": 12,
+     "shirt": 14,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "16883066",
+     "role": 8,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "58503",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Australia",
+  "kit": 5167,
+  "formation": "4-2-3-1",
+  "missing": [
+   "3 James Meredith",
+   "4 Tim Cahill",
+   "5 Mark Milligan",
+   "9 Tomi Juric",
+   "10 Robbie Kruse",
+   "12 Brad Jones",
+   "15 Mile Jedinak",
+   "18 Danny Vukovic",
+   "19 Josh Risdon",
+   "20 Trent Sainsbury",
+   "23 Tom Rogic"
+  ],
+  "names": {
+   "58503": "Mathew Ryan",
+   "116315": "Milos Degenek",
+   "16888953": "Matthew Jurman",
+   "57393": "Mathew Leckie",
+   "104931": "Aziz Behich",
+   "61715": "Massimo Luongo",
+   "105566806539502": "Aaron Mooy",
+   "16841948": "Andrew Nabbout",
+   "125037": "Daniel Arzani",
+   "47417": "Jackson Irvine",
+   "16892787": "Jamie MacLaren",
+   "16883066": "Dimitri Petratos"
+  }
+ },
+ "32": {
+  "row": {
+   "team_id": 32,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "57133",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "88039044973419",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "16879611",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "113960",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "104745",
+     "role": 2,
+     "shirt": 21,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "45179",
+     "role": 4,
+     "shirt": 11,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "114191",
+     "role": 4,
+     "shirt": 18,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "47002",
+     "role": 7,
+     "shirt": 7,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "114238",
+     "role": 6,
+     "shirt": 19,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "53877948849848",
+     "role": 8,
+     "shirt": 10,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "101444",
+     "role": 12,
+     "shirt": 13,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "123176",
+     "role": 12,
+     "shirt": 9,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "88039044973419",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Morocco",
+  "kit": 5168,
+  "formation": "4-2-3-1",
+  "missing": [
+   "3 Hamza Mendyl",
+   "4 Manuel da Costa",
+   "8 Karim El Ahmadi",
+   "12 Munir Mohamedi",
+   "14 Mbark Boussoufa",
+   "15 Youssef Aït Bennasser",
+   "16 Nordin Amrabat",
+   "17 Nabil Dirar",
+   "20 Aziz Bouhaddouz",
+   "22 Ahmed Reda Tagnaouti",
+   "23 Mehdi Carcela"
+  ],
+  "names": {
+   "57133": "Yassine Bounou",
+   "88039044973419": "Medhi Benatia",
+   "16879611": "Romain Saïss",
+   "113960": "Achraf Hakimi",
+   "104745": "Sofyan Amrabat",
+   "45179": "Fayçal Fajr",
+   "114191": "Amine Harit",
+   "47002": "Hakim Ziyech",
+   "114238": "Youssef En Nesyri",
+   "53877948849848": "Younès Belhanda",
+   "101444": "Khalid Boutaïb",
+   "123176": "Ayoub El Kaabi"
+  }
+ },
+ "55": {
+  "row": {
+   "team_id": 55,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "16838915",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "16882151",
+     "role": 1,
+     "shirt": 8,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "115677",
+     "role": 1,
+     "shirt": 19,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "16882154",
+     "role": 3,
+     "shirt": 23,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "16816987",
+     "role": 2,
+     "shirt": 3,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "16889556",
+     "role": 4,
+     "shirt": 6,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "50443986",
+     "role": 4,
+     "shirt": 5,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "59589",
+     "role": 7,
+     "shirt": 18,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "16889557",
+     "role": 6,
+     "shirt": 2,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "50452490",
+     "role": 8,
+     "shirt": 14,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "16838918",
+     "role": 12,
+     "shirt": 20,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "16883166",
+     "role": 12,
+     "shirt": 17,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "115093",
+     "role": 0,
+     "shirt": 22,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "16816987",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Iran",
+  "kit": 5169,
+  "formation": "4-2-3-1",
+  "missing": [
+   "4 Rouzbeh Cheshmi",
+   "7 Masoud Shojaei",
+   "9 Omid Ebrahimi",
+   "10 Karim Ansarifard",
+   "11 Vahid Amiri",
+   "12 Mohammad Rashid Mazaheri",
+   "13 Mohammad Reza Khanzadeh",
+   "15 Pejman Montazeri",
+   "16 Reza Ghoochannejhad",
+   "21 Ashkan Dejagah"
+  ],
+  "names": {
+   "16838915": "Alireza Beiranvand",
+   "16882151": "Morteza Pouraliganji",
+   "115677": "Majid Hosseini",
+   "16882154": "Ramin Rezaeian",
+   "16816987": "Ehsan Hajsafi",
+   "16889556": "Saeid Ezatolahi",
+   "50443986": "Milad Mohammadi",
+   "59589": "Alireza Jahanbakhsh",
+   "16889557": "Mehdi Torabi",
+   "50452490": "Saman Ghoddos",
+   "16838918": "Sardar Azmoun",
+   "16883166": "Mehdi Taremi",
+   "115093": "Amir Abedzadeh"
+  }
+ },
+ "46": {
+  "row": {
+   "team_id": 46,
+   "competition": 113,
+   "roster": [
+    {
+     "id": "44023",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "105624251772466",
+     "role": 1,
+     "shirt": 4,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "45788",
+     "role": 1,
+     "shirt": 5,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "43387",
+     "role": 3,
+     "shirt": 17,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "110223",
+     "role": 2,
+     "shirt": 6,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "102915",
+     "role": 4,
+     "shirt": 13,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "46570",
+     "role": 4,
+     "shirt": 19,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "42033",
+     "role": 7,
+     "shirt": 18,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "103997",
+     "role": 6,
+     "shirt": 14,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "109772",
+     "role": 8,
+     "shirt": 20,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "8823",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "61577",
+     "role": 0,
+     "shirt": 12,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "61049",
+     "role": 4,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "48134",
+     "role": 4,
+     "shirt": 23,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "8823",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Peru",
+  "kit": 5170,
+  "formation": "4-2-3-1",
+  "missing": [
+   "2 Alberto Rodríguez",
+   "3 Aldo Corzo",
+   "7 Paolo Hurtado",
+   "8 Christian Cueva",
+   "10 Jefferson Farfán",
+   "11 Raúl Ruidíaz",
+   "15 Christian Ramos",
+   "21 José Carvallo",
+   "22 Nilson Loyola"
+  ],
+  "names": {
+   "44023": "Pedro Gallese",
+   "105624251772466": "Anderson Santamaría",
+   "45788": "Miguel Araujo",
+   "43387": "Luis Advíncula",
+   "110223": "Miguel Trauco",
+   "102915": "Renato Tapia",
+   "46570": "Yoshimar Yotún",
+   "42033": "André Carrillo Díaz",
+   "103997": "Andy Polo",
+   "109772": "Edison Flores",
+   "8823": "Paolo Guerrero",
+   "61577": "Carlos Cáceda",
+   "61049": "Wilder Cartagena",
+   "48134": "Pedro Aquino"
+  }
+ },
+ "181": {
+  "row": {
+   "team_id": 181,
+   "competition": 518,
+   "roster": [
+    {
+     "id": "40990",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "121389",
+     "role": 1,
+     "shirt": 26,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "45351",
+     "role": 1,
+     "shirt": 20,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "59596",
+     "role": 3,
+     "shirt": 23,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "107889",
+     "role": 2,
+     "shirt": 22,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "108218",
+     "role": 4,
+     "shirt": 29,
+     "x": 19,
+     "y": 64
+    },
+    {
+     "id": "114053",
+     "role": 4,
+     "shirt": 28,
+     "x": 19,
+     "y": 40
+    },
+    {
+     "id": "60922",
+     "role": 7,
+     "shirt": 10,
+     "x": 31,
+     "y": 84
+    },
+    {
+     "id": "16891280",
+     "role": 6,
+     "shirt": 8,
+     "x": 31,
+     "y": 20
+    },
+    {
+     "id": "55067654810046",
+     "role": 8,
+     "shirt": 18,
+     "x": 31,
+     "y": 52
+    },
+    {
+     "id": "46879",
+     "role": 12,
+     "shirt": 11,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "45106",
+     "role": 0,
+     "shirt": 30,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "124274",
+     "role": 0,
+     "shirt": 16,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "114016",
+     "role": 11,
+     "shirt": 7,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "101234",
+     "role": 6,
+     "shirt": 27,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "118662",
+     "role": 9,
+     "shirt": 31,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "118110",
+     "role": 12,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "55067654810046",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Olympique Lyonnais",
+  "kit": 5171,
+  "formation": "4-2-3-1",
+  "missing": [
+   "14 Leo Dubois",
+   "4 Rafael",
+   "6 Marcelo",
+   "5 Jason Denayer",
+   "15 Jeremy Morel",
+   "24 Pape Cheikh",
+   "9 Moussa Dembele"
+  ],
+  "names": {
+   "40990": "Anthony Lopes",
+   "121389": "Oumar Solet",
+   "45351": "Fernando Marçal",
+   "59596": "Kenny Tete",
+   "107889": "Ferland Mendy",
+   "108218": "Lucas Tousart",
+   "114053": "Tanguy Ndombélé",
+   "60922": "Bertrand Traoré",
+   "16891280": "Houssem Aouar",
+   "55067654810046": "Nabil Fekir",
+   "46879": "Memphis Depay",
+   "45106": "Mathieu Gorgelin",
+   "124274": "Anthony Racioppi",
+   "114016": "Martin Terrier",
+   "101234": "Maxwel Cornet",
+   "118662": "Lenny Pintor",
+   "118110": "Amine Gouiri"
+  },
+  "year": "2018/19"
+ },
+ "191": {
+  "row": {
+   "team_id": 191,
+   "competition": 518,
+   "roster": [
+    {
+     "id": "111172",
+     "role": 0,
+     "shirt": 99,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "111800",
+     "role": 1,
+     "shirt": 6,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "128434",
+     "role": 1,
+     "shirt": 97,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "113730",
+     "role": 3,
+     "shirt": 34,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "101058",
+     "role": 2,
+     "shirt": 3,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "105622372740479",
+     "role": 5,
+     "shirt": 83,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "id": "128513",
+     "role": 5,
+     "shirt": 61,
+     "x": 25,
+     "y": 40
+    },
+    {
+     "id": "42348",
+     "role": 7,
+     "shirt": 21,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "61402",
+     "role": 6,
+     "shirt": 11,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "126336",
+     "role": 12,
+     "shirt": 79,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "60391",
+     "role": 12,
+     "shirt": 27,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "117373",
+     "role": 0,
+     "shirt": 1,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "114861",
+     "role": 2,
+     "shirt": 15,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "60151",
+     "role": 1,
+     "shirt": 2,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "41083",
+     "role": 7,
+     "shirt": 18,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "128435",
+     "role": 9,
+     "shirt": 73,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "42348",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "SL Benfica",
+  "kit": 5172,
+  "formation": "4-4-2",
+  "missing": [
+   "12 Bruno Varela",
+   "33 Jardel",
+   "7 Sebastien Corchia",
+   "5 Ljubomir Fejsa",
+   "8 Gabriel",
+   "22 Andreas Samaris",
+   "17 Andrija Zivkovic",
+   "10 Jonas",
+   "14 Haris Seferovic",
+   "30 Nicolas Castillo",
+   "9 Facundo Ferreyra"
+  ],
+  "names": {
+   "111172": "Odysseas Vlachodimos",
+   "111800": "Rúben Dias",
+   "128434": "Ferro",
+   "113730": "André Almeida",
+   "101058": "Alejandro Grimaldo",
+   "105622372740479": "Gedson Fernandes",
+   "128513": "Florentino Luís",
+   "42348": "Pizzi",
+   "61402": "Franco Cervi",
+   "126336": "João Félix",
+   "60391": "Rafa Silva",
+   "117373": "Mile Svilar",
+   "114861": "Yuri Ribeiro",
+   "60151": "Germán Conti",
+   "41083": "Eduardo Salvio",
+   "128435": "Jota"
+  },
+  "year": "2018/19"
+ },
+ "192": {
+  "row": {
+   "team_id": 192,
+   "competition": 518,
+   "roster": [
+    {
+     "id": "17592186045268",
+     "role": 0,
+     "shirt": 1,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "113525",
+     "role": 1,
+     "shirt": 3,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "52781389980589",
+     "role": 1,
+     "shirt": 33,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "16893145",
+     "role": 3,
+     "shirt": 12,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "47727",
+     "role": 2,
+     "shirt": 13,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "16820231",
+     "role": 5,
+     "shirt": 22,
+     "x": 25,
+     "y": 64
+    },
+    {
+     "id": "59995",
+     "role": 5,
+     "shirt": 16,
+     "x": 25,
+     "y": 40
+    },
+    {
+     "id": "16840711",
+     "role": 7,
+     "shirt": 25,
+     "x": 27,
+     "y": 88
+    },
+    {
+     "id": "16814206",
+     "role": 6,
+     "shirt": 8,
+     "x": 27,
+     "y": 16
+    },
+    {
+     "id": "107271",
+     "role": 12,
+     "shirt": 29,
+     "x": 43,
+     "y": 64
+    },
+    {
+     "id": "42246",
+     "role": 12,
+     "shirt": 9,
+     "x": 43,
+     "y": 40
+    },
+    {
+     "id": "127038",
+     "role": 0,
+     "shirt": 31,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "126593",
+     "role": 1,
+     "shirt": 4,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "70376797285515",
+     "role": 5,
+     "shirt": 27,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105653511174301",
+     "role": 8,
+     "shirt": 10,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "122782",
+     "role": 9,
+     "shirt": 37,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "59806",
+     "role": 1,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "59995",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "FC Porto",
+  "kit": 5173,
+  "formation": "4-4-2",
+  "missing": [
+   "26 Vana",
+   "28 Felipe",
+   "2 Maxi Pereira",
+   "30 Jorge",
+   "17 Jesus Corona",
+   "7 Hernani",
+   "11 Moussa Marega",
+   "21 Andre Pereira",
+   "6 Bruno Costa"
+  ],
+  "names": {
+   "17592186045268": "Iker Casillas",
+   "113525": "Éder Militão",
+   "52781389980589": "Pepe",
+   "16893145": "Wilson Manafá",
+   "47727": "Alex Telles",
+   "16820231": "Danilo Pereira",
+   "59995": "Héctor Herrera",
+   "16840711": "Otávio",
+   "16814206": "Yacine Brahimi",
+   "107271": "Tiquinho Soares",
+   "42246": "Vincent Aboubakar",
+   "127038": "Diogo Costa",
+   "126593": "Diogo Leite",
+   "70376797285515": "Sérgio Oliveira",
+   "105653511174301": "Óliver Torres",
+   "122782": "Fernando Andrade",
+   "59806": "Chancel Mbemba"
+  },
+  "year": "2018/19"
+ },
+ "327": {
+  "row": {
+   "team_id": 327,
+   "competition": 518,
+   "roster": [
+    {
+     "id": "105625862277578",
+     "role": 0,
+     "shirt": 25,
+     "x": 3,
+     "y": 52
+    },
+    {
+     "id": "5518",
+     "role": 1,
+     "shirt": 33,
+     "x": 11,
+     "y": 64
+    },
+    {
+     "id": "16879973",
+     "role": 1,
+     "shirt": 26,
+     "x": 11,
+     "y": 40
+    },
+    {
+     "id": "102765",
+     "role": 3,
+     "shirt": 2,
+     "x": 13,
+     "y": 88
+    },
+    {
+     "id": "105646800283719",
+     "role": 2,
+     "shirt": 31,
+     "x": 13,
+     "y": 16
+    },
+    {
+     "id": "59458",
+     "role": 4,
+     "shirt": 8,
+     "x": 19,
+     "y": 52
+    },
+    {
+     "id": "45641",
+     "role": 5,
+     "shirt": 5,
+     "x": 25,
+     "y": 68
+    },
+    {
+     "id": "52787295585287",
+     "role": 5,
+     "shirt": 17,
+     "x": 25,
+     "y": 36
+    },
+    {
+     "id": "105643042182376",
+     "role": 10,
+     "shirt": 7,
+     "x": 39,
+     "y": 84
+    },
+    {
+     "id": "46235",
+     "role": 9,
+     "shirt": 24,
+     "x": 39,
+     "y": 20
+    },
+    {
+     "id": "52874000243841",
+     "role": 12,
+     "shirt": 14,
+     "x": 43,
+     "y": 52
+    },
+    {
+     "id": "105586133874138",
+     "role": 1,
+     "shirt": 21,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "53968143182940",
+     "role": 1,
+     "shirt": 19,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "105587207672174",
+     "role": 2,
+     "shirt": 6,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "47374",
+     "role": 5,
+     "shirt": 20,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "109220",
+     "role": 4,
+     "shirt": 42,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "58653",
+     "role": 12,
+     "shirt": 99,
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "16887699",
+     "role": 10,
+     "shirt": 37,
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "captain": "52787295585287",
+   "kickers": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "name": "Napoli",
+  "kit": 5174,
+  "formation": "4-3-3",
+  "missing": [
+   "1 Rafael",
+   "22 Luigi Sepe",
+   "11 Christian Maggio",
+   "62 Lorenzo Tonelli",
+   "30 Marko Rog",
+   "15 Emanuele Giaccherini"
+  ],
+  "names": {
+   "105625862277578": "Pepe Reina",
+   "5518": "Raúl Albiol",
+   "16879973": "Kalidou Koulibaly",
+   "102765": "Elseid Hysaj",
+   "105646800283719": "Faouzi Ghoulam",
+   "59458": "Jorginho",
+   "45641": "Allan",
+   "52787295585287": "Marek Hamšík",
+   "105643042182376": "José Callejón",
+   "46235": "Lorenzo Insigne",
+   "52874000243841": "Dries Mertens",
+   "105586133874138": "Vlad Chiricheș",
+   "53968143182940": "Nikola Maksimović",
+   "105587207672174": "Mário Rui",
+   "47374": "Piotr Zieliński",
+   "109220": "Amadou Diawara",
+   "58653": "Arkadiusz Milik",
+   "16887699": "Adam Ounas"
+  },
+  "year": "2017/18"
+ }
+}

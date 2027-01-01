@@ -1,0 +1,1150 @@
+--- a/assets/gateway-release/work/tools/myleague_73.py
++++ b/assets/gateway-release/work/tools/myleague_73.py
+@@ -85,6 +85,10 @@
+ def scoped(s,cfg):
+     if not isinstance(s,dict) or str(s.get('competition_id')) not in cfg['leagues']:return False
+     expected=set(cfg['leagues'][str(s['competition_id'])]['teams'])
++    # Retain the sixteen-team Y17 season already on disk.
++    if str(s['competition_id'])=='518' and (s.get('played') or s.get('active') or s.get('schedule_v2')):
++        old=set(cfg['leagues']['518'].get('previous',[]))
++        if old and set(s.get('competition_teams') or [])==old:expected=old
+     members=s.get('competition_teams')
+     if isinstance(members,list) and set(members)!=expected:return False
+     if s.get('schedule_v2'):
+@@ -106,42 +110,172 @@
+         if m:return idx,rows[idx],m
+     raise ValueError('selected team missing from season')
+ 
++# Keep only the current result call, never a previous fixture or another save.
++from threading import local
++_result_call=local()
++
++def _number(v):
++    if isinstance(v,dict):
++        for key in ('gameplayer_id','player_id','id'):
++            if key in v:
++                n=_number(v[key])
++                if n:return n
++    if type(v) in (str,int) and len(str(v))<=19 and str(v).isdecimal():
++        return int(v) if 0<int(v)<2**63 else 0
++    return 0
++
++def _sources(req):
++    seen=set()
++    for packet in (req,getattr(_result_call,'packet',None)):
++        if not isinstance(packet,dict):continue
++        for part in (packet,packet.get('match_result')):
++            if isinstance(part,dict) and id(part) not in seen:
++                seen.add(id(part))
++                yield part
++
++def _events(src,side,stat,opponent,resolve):
++    # Lists represent alternate views of one match. Never add the views together.
++    if opponent:
++        for part in src:
++            items=part.get('opp_'+stat+'_player_list')
++            if not isinstance(items,list):continue
++            out=Counter()
++            for e in items:
++                if isinstance(e,dict) and e.get('is_own_goal') in (True,'YES'):continue
++                raw=e.get(stat+'_player_id',e) if isinstance(e,dict) else e
++                pid=resolve(_number(raw))
++                if pid:out[pid]+=1
++            if out:yield out
++    # A mixed event list can be used only when side membership is unambiguous.
++    theirs=set()
++    ours=set()
++    def identity(entry):
++        if not isinstance(entry,dict):return None
++        ident=entry.get('gameplayer_id',entry)
++        if not isinstance(ident,dict) or not _number(ident):return None
++        return (_number(ident),str(ident.get('serial','')))
++    for part in src:
++        for k,target in (('opponent',theirs),('myteam',ours),
++                         (side,theirs),('away' if side=='home' else 'home',ours)):
++            for e in part.get(k+'_player_list') or []:
++                ident=identity(e)
++                if ident:target.add(ident)
++    for part in src:
++        items=part.get(stat+'_player_list')
++        if not isinstance(items,list):continue
++        out=Counter()
++        for e in items:
++            if not isinstance(e,dict) or e.get('is_own_goal') in (True,'YES'):continue
++            raw=e.get(stat+'_player_id',e)
++            if opponent and identity(raw) not in theirs-ours:continue
++            if not opponent and identity(raw) not in ours-theirs:continue
++            pid=resolve(_number(raw))
++            if pid:out[pid]+=1
++        if out:yield out
++    # Some receipts carry totals on the individual match reports instead.
++    for part in src:
++        for key in (('opponent' if opponent else 'myteam')+'_player_list',side+'_player_list'):
++            items=part.get(key)
++            if not isinstance(items,list):continue
++            out=Counter()
++            for row in items:
++                if not isinstance(row,dict):continue
++                pid=resolve(_number(row))
++                if not pid:continue
++                for k in (stat,stat+'s',stat+'_count',stat+'_num'):
++                    if k in row:
++                        n=_number(row[k])
++                        if n<=99:out[pid]=max(out[pid],n)
++                        break
++            if out:yield out
++
++def _resolver(roster):
++    exact={str(_number(p)) for p in roster if _number(p)}
++    bybase={}
++    for p in exact:
++        bybase.setdefault(int(p)&262143,set()).add(p)
++    def resolve(n):
++        if not n:return None
++        if str(n) in exact:return str(n)
++        ids=bybase.get(n&262143,set())
++        if len(ids)==1:return next(iter(ids))
++        return None
++    return resolve
++
+ def recover_opponent(rows,matches,own,req,rosters):
+-    # Never guess a scorer. Only merge events missing from existing totals.
+-    if not isinstance(req,dict):return
+-    from collections import Counter
++    src=list(_sources(req))
+     for match in matches:
+         h,a=int(match['home_team_id']),int(match['away_team_id'])
+         if own not in (h,a):continue
++        side='away' if h==own else 'home'
+         opp=a if h==own else h
+-        limit=int(match.get('away_goals' if h==own else 'home_goals') or 0)
+-        valid=set(map(str,rosters.get(str(opp),[])))
++        limit=int(match.get(side+'_goals') or 0)
++        resolve=_resolver(rosters.get(str(opp),[]))
++        if not limit:return
+         for stat in ('goal','assist'):
+-            events=req.get('opp_'+stat+'_player_list')
+-            if not isinstance(events,list) or not 0<len(events)<=limit:continue
+-            counts=Counter(str(e.get('id')) for e in events if isinstance(e,dict) and str(e.get('id')) in valid)
+             existing=[r for r in rows if int(r['team_id'])==opp]
+             have=Counter()
+-            for r in existing:have[str(r.get('player_id'))]+=int(r.get(stat) or 0)
+-            missing=counts-have
+-            if sum(have.values())+sum(missing.values())>limit:continue
+-            for pid,n in missing.items():
+-                r=next((r for r in existing if str(r.get('player_id'))==pid),None)
+-                if r is None:
+-                    r=dict(team_id=opp,player_id=int(pid),goal=0,assist=0)
+-                    rows.append(r)
+-                r[stat]=int(r.get(stat) or 0)+n
+-
++            for r in existing:
++                pid=resolve(_number(r.get('player_id'))) or str(r.get('player_id'))
++                have[pid]+=int(r.get(stat) or 0)
++            candidates=[c for c in _events(src,side,stat,True,resolve)
++                        if sum((c|have).values())<=limit]
++            if not candidates:continue
++            best=max(candidates,key=lambda c:sum(c.values()))
++            if any(c-best for c in candidates):continue
++            for pid,n in (best-have).items():
++                row=next((r for r in existing if resolve(_number(r.get('player_id')))==pid),None)
++                if row is None:
++                    row=dict(team_id=opp,player_id=int(pid),goal=0,assist=0)
++                    rows.append(row)
++                row[stat]=int(row.get(stat) or 0)+n
++        return
++
++def _round_events(s,matches,req,rosters,original):
++    own=int(s['team_id'])
++    result=[dict(r) for r in original]
++    # Prefer the squad selected for this competition, including saved transfers.
++    import transfer_editor
++    candidates=dict(rosters)
++    for m in matches:
++        h,a=int(m['home_team_id']),int(m['away_team_id'])
++        if own not in (h,a):continue
++        tid=a if own==h else h
++        try:
++            team=transfer_editor.source(tid,int(s['competition_id']))
++            if team and team.get('roster'):
++                candidates[str(tid)]=[p['id'] for p in team['roster']]
++        except (ValueError,KeyError,TypeError,OSError,ImportError):pass
++        recover_opponent(result,[m],own,req,candidates)
++        side='home' if h==own else 'away'
++        # Store only aggregate counts on the played match for the launcher.
++        # Owned player stats already have a separate native path.
++        home={}
++        for stat in ('goal','assist'):
++            limit=int(m.get(side+'_goals') or 0)
++            choices=[x for x in _events(list(_sources(req)),side,stat,False,lambda n:str(n) if n else None)
++                     if sum(x.values())<=limit]
++            if choices:
++                for pid,n in max(choices,key=lambda c:sum(c.values())).items():
++                    home.setdefault(pid,{})[stat]=n
++        if home:m['rc33_owned']=home
++        break
++    return result
+ 
+ def project_registry(ziru,cfg):
+     names=copy.deepcopy(ziru.team_names());names.update(cfg.get('team_names',{}))
+     registry=copy.deepcopy(ziru.competition_registry())
+     for cid,row in cfg['leagues'].items():
++        if cid=='113' and cid not in registry['competitions']:continue
+         comp=registry['competitions'][cid]
+         for tid in comp['team_ids']:
+             if registry['team_to_competition'].get(str(tid))==int(cid):registry['team_to_competition'].pop(str(tid))
+         ids=list(row['teams']);comp.update(name=row['name'],team_count=len(ids),team_ids=ids,teams=[dict(team_id=t,name=names.get(str(t),{}).get('name',str(t)),short=names.get(str(t),{}).get('short','')) for t in ids])
+-        for tid in ids:registry['team_to_competition'][str(tid)]=int(cid)
++        for tid in ids:
++            if cid=='113' or tid in row.get('previous',[]) or cid!='518':
++                if cid=='113':registry['team_to_competition'].setdefault(str(tid),int(cid))
++                else:registry['team_to_competition'][str(tid)]=int(cid)
++            else:registry['team_to_competition'].setdefault(str(tid),int(cid))
+         if not row.get('preserve_original_schedule'):
+             from myleague_worlds import schedule
+             ziru._cache['schedules/ml_schedule_'+cid+'.json']={'schedule_list':schedule(ids,row.get('legs',2))}
+@@ -167,6 +301,7 @@
+     original_schedules={}
+     for cid in cfg['leagues']:
+         rel='schedules/ml_schedule_'+cid+'.json'
++        if cid=='113' and cid not in ziru.competition_registry()['competitions']:continue
+         original_schedules[rel]=copy.deepcopy(ziru.payload(rel))
+     # Original 73 fixture code with a read-only view of original schedules for
+     # pre-existing seasons whose membership differs from the custom leagues.
+@@ -175,11 +310,17 @@
+     snapshot_globals['ziru_data']=types.SimpleNamespace(payload=lambda rel:original_schedules[rel] if rel in original_schedules else ziru.payload(rel))
+     legacy_fixtures=types.FunctionType(old_fixtures.__code__,snapshot_globals,old_fixtures.__name__,old_fixtures.__defaults__,old_fixtures.__closure__)
+     rosters=project_registry(ziru,cfg)
+-    for row in editor.config().get('teams',[]):rosters[str(row['team_id'])]=[int(p['id']) for p in row['roster']]
++    # Scoped transfers are overlaid by activate_context, not leaked to sibling competitions.
++    for row in editor.config().get('teams',[]):
++        if not row['competition']:rosters[str(row['team_id'])]=[int(p['id']) for p in row['roster']]
+     fallback=json.loads(gzip.decompress((HERE/'myleague_base_rosters.json.gz').read_bytes()))
+     positions=dict(fallback['positions'])
+     positions.update({str(pid):data[0] for pid,data in league_sim_data.PLAYERS.items()})
+     positions.update({str(pid):row.get('formation_role',row['roles'][0]) for pid,row in cfg.get('classic_profiles',{}).items()})
++    import motion_editor
++    for rec in worlds.RETRO.values():
++        for slot in rec['row']['roster']:
++            positions.setdefault(slot['id'],motion_editor.donors().get(slot['id'],slot)['role'])
+     canonical={'rosters':rosters,'positions':positions}
+     realism._league=league
+     realism._rankings=types.SimpleNamespace(_canonical_data=lambda:canonical,_rosters=lambda:rosters)
+@@ -189,6 +330,11 @@
+     old_fixtures=league.fixtures
+     @functools.wraps(old_fixtures)
+     def fixtures(s):
++        if scoped(s,cfg) and int(s['competition_id']) in (518,113):
++            if s.get('schedule_v2'):return copy.deepcopy(s['schedule_v2'])
++            row=cfg['leagues'][str(s['competition_id'])]
++            if s.get('played') or s.get('active'):return old_fixtures(s)
++            return realism._fixtures(lambda state:worlds.schedule(row['teams'],row.get('legs',2)),s)
+         return realism._fixtures(old_fixtures,s) if scoped(s,cfg) else legacy_fixtures(s)
+     league.fixtures=fixtures
+     original_super=ml_super_league.start_season
+@@ -222,6 +368,10 @@
+                 import rc30_tune
+                 rc30_tune.match_test('finish',s,matches,req)
+             except Exception:pass
++        try:
++            original=_round_events(s,matches,req,rosters,original)
++        except (TypeError,ValueError,KeyError,AttributeError,OSError,ImportError):
++            pass  # Keep the engine's result even on an unfamiliar packet.
+         if not scoped(s,cfg):
+             _spl_trace(s,fixture,False,original)
+             return original
+@@ -232,7 +382,6 @@
+             if own in (int(match['home_team_id']),int(match['away_team_id'])):
+                 actual_teams.update((int(match['home_team_id']),int(match['away_team_id'])))
+         result=[dict(r) for r in original if int(r['team_id'])in actual_teams]
+-        recover_opponent(result,matches,own,req,rosters)
+         previous=getattr(realism._event_context,'current',None)
+         realism._event_context.current=(s,int(fixture))
+         try:
+@@ -241,6 +390,10 @@
+                 for side in ('home','away'):
+                     team=int(match[side+'_team_id'])
+                     roster=tuple(dict.fromkeys(rosters.get(str(team),[])))
++                    if worlds.era(team,s['competition_id']):
++                        import transfer_editor
++                        active_row=transfer_editor.source(team,int(s['competition_id']))
++                        if active_row:roster=tuple(int(p['id']) for p in active_row['roster'])
+                     if not roster:
+                         result.extend(r for r in original if int(r['team_id'])==team);continue
+                     rng=realism._rng('73-events-full5',realism._seed(s),fixture,team)
+@@ -298,9 +451,12 @@
+         s,cid=context(conn)
+         if cid and not s.get('completed'):
+             _,match,_=league.current(s);tid=match['away_team_id'] if match['home_team_id']==s['team_id'] else match['home_team_id']
+-            if str(tid) in cfg['native_rosters'] and native.ensure_native_team(tid)!=1:
++            if not worlds.era(tid,cid) and str(tid) in cfg['native_rosters'] and native.ensure_native_team(tid)!=1:
+                 report('WAITING_FOR_NATIVE_ROSTER',team=tid);return league.fail('CMD_GET_VSCOM_OPPONENT',req)
+         out=old_prepare(conn,req)
++        if cid in (518,113) and out.get('result')=='NOERR' and isinstance(out.get('team_data'),dict):
++            rec=worlds.era(out['team_data'].get('base_team_id'),cid)
++            if rec:out['team_data'].update(team_name=rec['name'],team_name_short=rec['short'])
+         if cid==473 and out.get('result')=='NOERR'and isinstance(out.get('team_data'),dict):
+             row=out['team_data'];name=cfg['team_names'].get(str(row.get('base_team_id')))
+             if isinstance(name,dict):row.update(team_name=name.get('name',row.get('team_name')),team_name_short=name.get('short',row.get('team_name_short')))
+@@ -331,15 +487,14 @@
+             try:worlds._prepare_environment(s)
+             except ValueError as exc:
+                 report('WAITING_FOR_ENVIRONMENT_HOOK',error=str(exc),scoped=bool(cid))
+-                if cid or env_cid(s) in (122,125,128,518,566):return league.fail('CMD_START_GAME',req)
++                if (cid and cid!=113) or env_cid(s) in (122,125,128,518,566):return league.fail('CMD_START_GAME',req)
+         out=old_start(conn,resp,req,entries)
+         if isinstance(out,dict) and out.get('result')=='NOERR':
+             try:
+                 import rc30_tune
+                 rc30_tune.match_test('begin',s,entries,req,out)
+             except Exception:pass
+-        if (cid or env_cid(s)) and out.get('result')=='NOERR':
+-            pass
++
+         if cid and out.get('result')=='NOERR':
+             if cid==473:
+                 #73's response may use base_team_id=0, or the owned club rather
+@@ -369,6 +524,20 @@
+                         if donor:
+                             base,ids=team_kits.route(int(row.get('base_team_id')),donor)
+                             row.update(base_team_id=base,uniform_list=ids)
++            if cid in (518,113):
++                import team_kits
++                current=league.state(conn)
++                _,fixture,_=league.current(current)
++                own=int(current['team_id'])
++                opp=fixture['away_team_id'] if fixture['home_team_id']==own else fixture['home_team_id']
++                teams=[own,opp]
++                if (current.get('active') or {}).get('side')=='AWAY':teams.reverse()
++                for side,tid in zip(('home','away'),teams):
++                    rec=worlds.era(tid,cid)
++                    row=out.get('uniform_list_'+side)
++                    if rec and isinstance(row,dict):
++                        base,ids=team_kits.route(tid,rec['kit'])
++                        row.update(base_team_id=base,uniform_list=ids)
+         return out
+     league.start=start
+     # 73 removed _wire_project. Preserve each native reply shape and apply
+--- a/assets/gateway-release/work/tools/myleague_editor_runtime.py
++++ b/assets/gateway-release/work/tools/myleague_editor_runtime.py
+@@ -2,7 +2,7 @@
+ import copy,json,re,ctypes as C
+ from pathlib import Path
+ PATH=Path(__file__).with_name('myleague_editor.json')
+-SCOPES={0,125,518,473,122,566,128,549};FIELDS=set(range(14,41))-{33}
++SCOPES={0,113,125,518,473,122,566,128,549};FIELDS=set(range(14,41))-{33}
+ SKILLS={70,107,71,72,73,108,74,75,135,136,102,116,124,130,140,76,121,77,120,101,78,103,104,109,127,143,134,79,80,81,114,128,82,110,83,84,119,85,86,98,117,118,122,141,87,88,105,89,90,99,100,138,139,126,129,91,92,93,106,111,112,113,125,137,115,94,123,132,142,95,131,96,97,133}
+ FLAGS=[70,107,71,72,73,108,74,75,135,136,102,116,124,130,140,76,121,77,120,101,78,103,104,109,127,143,134,79,80,81,114,128,82,110,83,84,119,85,86,98,117,118,122,141,87,88,105,89,90,99,100,138,139,126,129,91,92,93,106,111,112,113,125,137,115,94,123,132,142,95,131,96,97,133]
+ DEFAULT={'schema':1,'base_version':'native-hotfix-v18','players':[],'teams':[],'weather':{'summer_end':7,'winter_start':8,'winter_end':14,'rain_chance':.35,'night_chance':.5,'late_winter_chance':.45}}
+@@ -131,6 +131,12 @@
+ def install_native(hook):
+  del _skipped[:]
+  data=requested_long_sleeves(config())
++ import myleague_worlds as worlds
++ occupied={(r['team_id'],r['competition']) for r in data['teams']}
++ defaults=[r for cid in (518,113) for r in worlds.defaults(cid)
++           if (r['team_id'],cid) not in occupied and (r['team_id'],0) not in occupied]
++ if len(data['teams'])+len(defaults)<=128:
++  data=validate(dict(data,teams=data['teams']+defaults))
+  signatures={'editor_accessory_color':([C.c_uint]*3,C.c_uint),'editor_team_global':([C.c_uint],C.c_uint),'editor_global_stats':([C.c_uint],C.c_uint),'editor_accessory':([C.c_uint]*3,C.c_uint),'editor_add_player':([C.c_uint64,C.c_uint,C.c_uint],C.c_uint),'editor_parameter':([C.c_uint,C.c_uint,C.c_uint],C.c_uint),'editor_add_team':([C.c_uint]*4,C.c_uint),'editor_team_slot':([C.c_uint,C.c_uint,C.c_uint64,C.c_uint,C.c_uint,C.c_uint,C.c_uint],C.c_uint),'editor_team_plan':([C.c_uint]*7,C.c_uint),'editor_team_taker':([C.c_uint]*3,C.c_uint),'editor_commit':([],C.c_uint)}
+  for name,(args,result)in signatures.items():fn=getattr(hook,name);fn.argtypes=args;fn.restype=result
+  for row in data.get('players',[]):
+--- a/assets/gateway-release/work/tools/myleague_realism.py
++++ b/assets/gateway-release/work/tools/myleague_realism.py
+@@ -100,6 +100,8 @@
+ @functools.lru_cache(maxsize=2048)
+ def _lineup(roster):
+     from myleague_worlds import config
++    for rec in config().get('retro_lineups',{}).values():
++        if set(roster)==set(rec):return frozenset(rec[:11])
+     for tid in ['108','114','127']+list(config().get('classic_teams',{})):
+         ids=config()['native_rosters'][tid]
+         if set(roster)==set(ids):return frozenset(ids[:11])
+@@ -316,7 +318,7 @@
+ 
+ 
+ # V10 CPU-only simulation. No match packets or native engine pointers are touched.
+-SIMULATED_COMPETITIONS = {122,518,566,128,473,125}
++SIMULATED_COMPETITIONS = {113,122,518,566,128,473,125}
+ # RC30: season scoring targets of the stars (goals per season; a league of 34 rounds for 125)
+ PACE125 = {16886580: (29, 37), 105624788652267: (29, 37)}
+ # RC30.60: the SPL stars are recognised by name too, so any card of them in the squad (a Transfer edit, the real-card swap,
+--- a/assets/gateway-release/work/tools/myleague_team_snapshot.py
++++ b/assets/gateway-release/work/tools/myleague_team_snapshot.py
+@@ -7,7 +7,7 @@
+ def decode(blob):
+  if len(blob)!=SIZE:raise ValueError('invalid capture length')
+  tid,cid,origin,generation=struct.unpack_from('<4I',blob);b=blob[16:]
+- if struct.unpack_from('<I',b)[0]>>14!=tid or origin not in (1,2)or cid not in (0,122,125,473,566,128,549,518):raise ValueError('capture identity mismatch')
++ if struct.unpack_from('<I',b)[0]>>14!=tid or origin not in (1,2)or cid not in (0,113,122,125,473,566,128,549,518):raise ValueError('capture identity mismatch')
+  n=(struct.unpack_from('<I',b,0x40c)[0]>>9)&127
+  if not 11<=n<=40:raise ValueError('native roster count outside editor range')
+  ids=[];shirts=[];native_keys=[];cache_indices=set()
+--- a/assets/gateway-release/work/tools/myleague_worlds.py
++++ b/assets/gateway-release/work/tools/myleague_worlds.py
+@@ -7,6 +7,32 @@
+ _config=None
+ _installed=False
+ NATIVE_BRIDGE=None # Test dependency only; actual Android uses the verified native loader.
++
++# RC33 validated overlays live outside the compiled base configuration.
++RETRO = __RC33_SQUADS__
++
++def era(tid,cid):
++ rec=RETRO.get(str(tid))
++ return rec if rec and int(cid)==rec['row']['competition'] else None
++
++def defaults(cid):
++ return [rec['row'] for rec in RETRO.values() if rec['row']['competition']==int(cid)]
++
++def _extend(d):
++ d['retro_lineups']={k:[int(p['id']) for p in v['row']['roster']]for k,v in RETRO.items()}
++ y=d['leagues']['518']
++ y['previous']=y['teams'][:]
++ for row in defaults(518):
++  tid=row['team_id']
++  y['teams'].append(tid)
++  y['tiers'][str(tid)]=2 if tid==327 else 3
++ ids=[row['team_id'] for row in defaults(113)]
++ d['leagues']['113']=dict(name='World Cup 2018',teams=ids,legs=2,
++   tiers={str(t):i//4 for i,t in enumerate(ids)})
++ d['league_names']['113']='World Cup 2018'
++ for tid,rec in RETRO.items():
++  if tid not in d['team_names']:
++   d['team_names'][tid]=dict(name=rec['name'],short=rec['short'])
+ 
+ def config():
+  global _config
+@@ -30,6 +56,7 @@
+     if row['stat'] not in STAT_INDEX or row['delta'] not in (4,6) or row['below'] not in (84,100):raise ValueError('invalid adjustment')
+   native={k:d[k] for k in ('native_rosters', 'base_overrides', 'card_overrides', 'base_adjustments', 'team_names', 'league_logos', 'shirt_overrides', 'global_player_rules', 'classic_teams', 'classic_profiles', 'visual_aliases', 'ovr_policy', 'match_environment', 'messi_ids', 'defender_skill_policy', 'league_names','kit_aliases')};native['leagues']=d['leagues']
+   if hashlib.sha256(json.dumps(native,sort_keys=True,separators=(',',':')).encode()).hexdigest()!=EXPECTED_NATIVE_CONFIG_SHA:raise ValueError('native config differs from compiled v11; rebuild required')
++  _extend(d)
+   _config=d
+  return _config
+ 
+--- a/assets/gateway-release/work/tools/rc24_cups.py
++++ b/assets/gateway-release/work/tools/rc24_cups.py
+@@ -131,7 +131,13 @@
+      import rc30_tune
+      rc30_tune.match_test('result',request)
+     except Exception:pass
+-   response=old_handle(logic,command,request)
++   if command=='CMD_GET_VSCOM_GAME_RESULT' and spec is None:
++    from myleague_73 import _result_call
++    prev=getattr(_result_call,'packet',None)
++    _result_call.packet=request
++    try:response=old_handle(logic,command,request)
++    finally:_result_call.packet=prev
++   else:response=old_handle(logic,command,request)
+    if spec is not None and response.get('result')=='NOERR':
+     if command in ('CMD_GET_VSCOM_OPPONENT','CMD_GET_MYCLUB_VSCOM_OPPONENT','CMD_START_GAME'):
+      import select_team_runtime
+--- a/assets/gateway-release/work/tools/rc30_editor.py
++++ b/assets/gateway-release/work/tools/rc30_editor.py
+@@ -210,6 +210,7 @@
+ 
+ def handle(module, req):
+     op = req.get('rc30ed')
++    if op=='studio':return _studio(module,req)
+     if op == 'call':
+         action = req.get('action')
+         if action not in ALLOWED:
+@@ -271,3 +272,44 @@
+         return old(action, payload)
+     manage._rc30_editor = True
+     module.manage = manage
++
++
++def _studio(module,req):
++    import player_model as model,motion_editor as motion,transfer_editor as teams
++    conn=module._logic.conn
++    tid,cid=teams.identity(req)
++    pid=str(req.get('player_id',''))
++    roster=teams.source(tid,cid)
++    if not roster or not any(str(p['id'])==pid for p in roster['roster']):
++        raise ValueError('Reopen the team and select a current player.')
++    serials=conn.execute('SELECT serial FROM gameplayers WHERE id=? ORDER BY serial LIMIT 2',(pid,)).fetchall()
++    mode=req.get('mode')
++    if mode not in ('body','motion'):raise ValueError('Unknown preview')
++    if serials:
++        card=dict(id=pid,serial=serials[0][0])
++        if mode=='body':
++            read=lambda:model.manage(conn,'ui75_model_get',card)
++            save=lambda values:model.manage(conn,'ui75_model_apply',dict(card,values=values))
++        else:
++            read=lambda:motion.manage(conn,'ui718_motion_fields_get',card)
++            save=lambda values:motion.manage(conn,'ui718_motion_fields_apply',dict(card,values=values))
++        state=read()
++        if 'values' in req:
++            if req.get('expected')!=state['values']:raise ValueError('Card changed. Reopen the preview.')
++            values=req['values']
++            if mode=='motion':
++                valid={str(f['index']):f['choices'] for f in state['fields']}
++                if not values or any(v not in valid.get(k,[]) for k,v in values.items()):raise ValueError('Unknown motion')
++            save(values)
++            state=read()
++            if not all(state['values'].get(k)==v for k,v in values.items()):raise ValueError('Reopen and check saved values.')
++        return dict(state,owned=True)
++    if 'values' in req:raise ValueError('This card is not in My Team.')
++    if mode=='body':
++        return dict(baseline=model.baseline(pid),values={},fields=list(model.FIELDS),owned=False)
++    base=motion.native_values().get(pid) or motion.native_values().get(str(int(pid)&262143))
++    if not base:raise ValueError('No motion record for this card.')
++    from pathlib import Path
++    choices=json.loads(Path(motion.__file__).with_name('motion_choices.json').read_text())
++    return dict(owned=False,values={str(i+51):v for i,v in enumerate(base)},
++                fields=[dict(index=i+51,name=n,choices=choices[str(i+51)])for i,n in enumerate(motion.FIELD_LABELS)])
+--- a/assets/gateway-release/work/tools/rc30_kits.py
++++ b/assets/gateway-release/work/tools/rc30_kits.py
+@@ -22,7 +22,7 @@
+ CNAME = 'pc9540'
+ KIT_TABLE = 0x10d7800
+ COMPS = [(122, 'UEFA Champion League'), (125, 'Saudi Pro League'), (128, 'World Nation League'), (518, 'Y17 Champion League'),
+-         (566, 'AFC Nation League')]
++         (566, 'AFC Nation League'), (113, 'World Cup 2018')]
+ POOL = [(v, k) for v in range(5101, 5141) for k in (0, 1)]
+ LOW = 'character/Uniform/LowTextures/'
+ TH = 'ui/Data/Thumbnail/Uniform/'
+--- a/assets/gateway-release/work/tools/rc30_tactics.py
++++ b/assets/gateway-release/work/tools/rc30_tactics.py
+@@ -18,7 +18,7 @@
+ STYLES = ['Possession Game', 'Quick Counter', 'Long Ball Counter', 'Long Ball', 'Out Wide', 'Overload']
+ FORMS = {'A': 4, 'B': 3, 'C': 2, 'D': 1, 'E': 0}
+ COMPS = [(122, 'UEFA Champion League'), (125, 'Saudi Pro League'), (128, 'World Nation League'), (518, 'Y17 Champion League'),
+-         (566, 'AFC Nation League')]
++         (566, 'AFC Nation League'), (113, 'World Cup 2018')]
+ # RC30.37 coach editor: bit fields of the 16 packed bytes at Coach row 16..32 (V32 diy_coach.FIELDS minus 128)
+ COACH_FIELDS = {'link1': (0, 5), 'link2': (10, 5), 'boost2': (20, 5), 'boost1': (32, 4), 'nationality': (42, 8),
+                 'overload': (64, 7), 'long_ball': (71, 7), 'possession': (78, 7), 'side_attack': (85, 7),
+@@ -528,6 +528,8 @@
+             ids = [str(p['id']) for p in edited.get('roster', [])]
+     except Exception:
+         ids = []
++    if not ids and myleague_worlds.era(tid,cid):
++        ids=[p['id'] for p in myleague_worlds.era(tid,cid)['row']['roster']]
+     if not ids and int(cid)==122 and int(tid)==127:
+         ids=[str(x) for x in myleague_worlds.config()['native_rosters']['127']]
+     if not ids:
+@@ -1013,6 +1015,7 @@
+ 
+ def handle(req):
+     op = req.get('rc30tac')
++    if op in ("results","credit"):return _results(req)
+     if op in ("days", "day_save"):
+         return _days(req)
+     if op == 'newcard':     # RC30.81: Add new player was removed
+@@ -1526,3 +1529,110 @@
+             _save(d)
+             return {'saved': True}
+     return dict(days=days, key=key, season=s['season'])
++
++
++def _results(req):
++    import my_league
++    with _lock:
++        for conn in reversed(_stores()):
++            try:s=my_league.state(conn)
++            except Exception:continue
++            if s and s.get('played'):break
++        else:raise ValueError('No completed matchdays in this season.')
++        if req.get('rc30tac')!='credit':return _matchday(s,req)
++        if conn.in_transaction:raise ValueError('Another save is active.')
++        with conn:
++            conn.execute('BEGIN IMMEDIATE')
++            s=my_league.state(conn)
++            view=_matchday(s,req)
++            if not view['editable'] or view['revision']!=req.get('revision'):
++                raise ValueError('Season changed or match active. Reload results.')
++            pid,kind=req.get('player'),req.get('kind')
++            rec=s['played'][str(view['day'])]
++            if rec.get('cpu_player_stats') is None:rec['cpu_player_stats']=[]
++            rows=rec['cpu_player_stats']
++            team=view['opponent']
++            if kind=='undo':
++                log=rec.get('rc33_credit',[])
++                if not log:raise ValueError('No manual entry.')
++                pid,kind=log.pop()
++                target=next((r for r in rows if int(r['team_id'])==team and str(r['player_id'])==pid and r.get(kind,0)>0),None)
++                if not target:raise ValueError('Entry changed.')
++                target[kind]-=1
++                if not target.get('goal') and not target.get('assist'):rows.remove(target)
++            else:
++                if kind not in ('goal','assist') or pid not in view['choices'] or view['available'][kind]<1:
++                    raise ValueError('Player unavailable or score limit reached.')
++                target=next((r for r in rows if int(r['team_id'])==team and str(r['player_id'])==pid),None)
++                if target is None:
++                    target=dict(team_id=team,player_id=int(pid),goal=0,assist=0)
++                    rows.append(target)
++                target[kind]=int(target.get(kind,0))+1
++                rec.setdefault('rc33_credit',[]).append([pid,kind])
++            my_league.save(conn,s)
++            check=_matchday(my_league.state(conn),req)
++            if check['revision']==view['revision']:raise ValueError('Save verification failed.')
++            return check
++
++
++def _matchday(s,req):
++    import transfer_editor as te, motion_editor, myleague_worlds
++    rounds=s['played']
++    days=sorted(int(n) for n,r in rounds.items() if str(n).isdigit() and isinstance(r,dict) and r.get('matches'))
++    if not days:raise ValueError('No saved results.')
++    n=req.get('day',days[-1])
++    if type(n)!=int or n not in days:raise ValueError('Unknown matchday.')
++    rec=rounds[str(n)]
++    own=int(s['team_id']);cid=int(s['competition_id'])
++    cfg=myleague_worlds.config()
++    def team(i):
++        return cfg.get('team_names',{}).get(str(i),{}).get('name') or te.team_names().get(i) or str(i)
++    def player(i):
++        name=motion_editor.donors().get(str(i),{}).get('name')
++        if not name:
++            from rc24_awards import names
++            name=names(i)
++        return str(name)
++    rev=hashlib.sha256(json.dumps([_season_key(s),n,rec],sort_keys=True).encode()).hexdigest()
++    view=dict(days=days,day=n,season=s['season'],club=team(own),matches=[],revision=rev,editable=False,
++              choices={},manual=len(rec.get('rc33_credit',[])),league=cfg.get('league_names',{}).get(str(cid),str(cid)))
++    totals={}
++    for day in days:
++        record=rounds[str(day)]
++        entries=list(record.get('cpu_player_stats') or [])
++        for m in record['matches']:
++            if m.get('rc33_owned') and own in [m.get('home_team_id'),m.get('away_team_id')]:
++                entries=[r for r in entries if int(r['team_id'])!=own]
++                entries.extend(dict(v,team_id=own,player_id=pid) for pid,v in m['rc33_owned'].items())
++        for r in entries:
++            key=int(r['team_id']),str(r['player_id'])
++            item=totals.setdefault(key,dict(goal=0,assist=0))
++            for k in item:item[k]+=max(0,int(r.get(k) or 0))
++    view['leaders']={}
++    for k in ('goal','assist'):
++        top=sorted(((-v[k],t,p) for (t,p),v in totals.items() if v[k]))
++        view['leaders'][k]=[dict(name=player(p),team=team(t),count=-n) for n,t,p in top]
++    for match in rec['matches']:
++        pair=[int(match[side+'_team_id']) for side in ('home','away')]
++        game=dict(played=own in pair,sides=[])
++        view['matches'].append(game)
++        for side,i in zip(('home','away'),pair):
++            score=int(match[side+'_goals'])
++            rows=[r for r in rec.get('cpu_player_stats') or [] if int(r['team_id'])==i]
++            if i==own and match.get('rc33_owned'):
++                rows=[dict(r,player_id=pid) for pid,r in match['rc33_owned'].items()]
++            cell=dict(team=team(i),score=score,own=i==own)
++            game['sides'].append(cell)
++            available={}
++            for kind in ('goal','assist'):
++                cell[kind]=[dict(name=player(r['player_id']),count=int(r[kind])) for r in rows if int(r.get(kind) or 0)>0]
++                available[kind]=score-sum(e['count'] for e in cell[kind])
++            cell['missing']=max(0,available['goal'])
++            if own in pair and i!=own:
++                try:row=te.source(i,cid)
++                except (ValueError,KeyError,OSError):row=None
++                ids=[p['id'] for p in row['roster']] if row else te.catalog()['base_rosters'].get(str(i),[])
++                choices={str(p):player(p) for p in ids}
++                view.update(opponent=i,against=team(i),available=available,choices=choices,
++                            editable=bool(not s.get('active') and (choices or view['manual'])))
++    return view
+--- a/assets/gateway-release/work/tools/team_kits.py
++++ b/assets/gateway-release/work/tools/team_kits.py
+@@ -44,7 +44,7 @@
+ 
+ # Virtual kit teams that ship more than two outfield kits in the mod's own containers (pc9303 textures +
+ # dt870 <team>_DEF_<n>_realUni.bin).  None since RC30.81 (the Real 2017 third/fourth kits were removed).
+-VIRTUAL_KIT_SLOTS = {}  # RC30.81: Real 2017 back to two kits (home, away)
++VIRTUAL_KIT_SLOTS = {k:2 for k in range(5151,5175)}  # RC30.81: Real 2017 back to two kits (home, away)
+ 
+ 
+ def uniform_ids(team: int) -> list[int]:
+--- a/assets/gateway-release/work/tools/transfer_editor.py
++++ b/assets/gateway-release/work/tools/transfer_editor.py
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ import json,gzip,functools,copy,hashlib,threading,ctypes as C
+ import body_dimensions as body,myleague_editor_runtime as editor
+-ALLOWED_COMPETITIONS=(122,125,128,518,566)
++ALLOWED_COMPETITIONS=(122,125,128,518,566,113)
+ KEY='ui712_transfer';profiles={};_conn=None;_lock=threading.RLock();_capture_key=None;_captures={};_preloaded=False;_preload_index=0
+ @functools.lru_cache(maxsize=1)
+ def catalog():
+@@ -12,6 +12,8 @@
+   import myleague_worlds
+   cfg=myleague_worlds.config();names=cfg.get('team_names',{})
+   # RC30.72: every My League competition (UCL 30 clubs, Y17 16, AFC, Saudi) uses the clubs and names of the config
++  if not any(l['id']==113 for l in data['leagues']):
++   data['leagues'].append(dict(id=113,name='World Cup 2018',teams=[]))
+   for league in data['leagues']:
+    row=cfg['leagues'].get(str(league['id']))
+    if row:league['name']=cfg.get('league_names',{}).get(str(league['id']),row.get('name',league['name']));league['teams']=[int(t)for t in row['teams']]
+@@ -42,7 +44,7 @@
+ 
+ def identity(req):
+  tid=integer(req.get('team_id'),1,262143);cid=integer(req.get('competition',122),0,1000)
+- if cid not in ALLOWED_COMPETITIONS:raise ValueError('Transfer supports only UEFA Champion League, Saudi Pro League, World Nation League, Y17 and AFC Nation League')
++ if cid not in ALLOWED_COMPETITIONS:raise ValueError('Transfer supports only UEFA Champion League, Saudi Pro League, World Nation League, Y17, World Cup 2018 and AFC Nation League')
+  group=next((r for r in catalog()['leagues']if r['id']==cid),None)
+  if group is None or tid not in group['teams']:raise ValueError('Team does not belong to the selected competition')
+  return tid,cid
+@@ -109,7 +111,9 @@
+  return dict(current=plan(eleven+bench),legacy=plan(legacy))
+ 
+ def source(tid,cid):
+- exact=profiles.get(key(tid,cid));global_row=profiles.get(key(tid,0));native=captures();row=exact or global_row or native.get(key(tid,cid))or classic(tid,cid)or native.get(key(tid,0))
++ import myleague_worlds
++ retro=myleague_worlds.era(tid,cid)
++ exact=profiles.get(key(tid,cid));global_row=profiles.get(key(tid,0));native=captures();row=exact or global_row or (retro or {}).get("row") or native.get(key(tid,cid))or classic(tid,cid)or native.get(key(tid,0))
+  if tid==127 and cid==122 and not exact and not global_row:
+   import myleague_worlds
+   ids=list(map(str,myleague_worlds.config()['native_rosters']['127']))
+@@ -237,11 +241,11 @@
+   load(c)
+   if action=='ui712_transfer_list':
+    cid=integer(req.get('competition',122),0,1000)
+-   if cid not in ALLOWED_COMPETITIONS:raise ValueError('Transfer supports only UEFA Champion League, Saudi Pro League, World Nation League, Y17 and AFC Nation League')
++   if cid not in ALLOWED_COMPETITIONS:raise ValueError('Transfer supports only UEFA Champion League, Saudi Pro League, World Nation League, Y17, World Cup 2018 and AFC Nation League')
+    group=next((r for r in catalog()['leagues']if r['id']==cid),None)
+    if group is None:raise ValueError('Unknown competition')
+    native_rows=captures();classic_rows=__import__('myleague_worlds').config()['classic_teams']
+-   q=__import__('motion_editor').fold(str(req.get('query','')))[:80];rows=[{'id':tid,'name':team_names().get(tid,'Team '+str(tid)),'edited':key(tid,cid)in profiles,'ready':bool(profiles.get(key(tid,cid))or profiles.get(key(tid,0))or native_rows.get(key(tid,cid))or native_rows.get(key(tid,0))or (str(tid)in classic_rows and classic_rows[str(tid)].get('competition',518)==cid))}for tid in _ml_only(cid,group['teams'])if not q or q in __import__('motion_editor').fold(team_names().get(tid,''))or q==str(tid)];return {'teams':rows,'competition':cid,'leagues':leagues(),'roles':catalog()['roles']}
++   q=__import__('motion_editor').fold(str(req.get('query','')))[:80];rows=[{'id':tid,'name':team_names().get(tid,'Team '+str(tid)),'edited':key(tid,cid)in profiles,'ready':bool(profiles.get(key(tid,cid))or profiles.get(key(tid,0))or native_rows.get(key(tid,cid))or native_rows.get(key(tid,0))or __import__("myleague_worlds").era(tid,cid) or (str(tid)in classic_rows and classic_rows[str(tid)].get('competition',518)==cid))}for tid in _ml_only(cid,group['teams'])if not q or q in __import__('motion_editor').fold(team_names().get(tid,''))or q==str(tid)];return {'teams':rows,'competition':cid,'leagues':leagues(),'roles':catalog()['roles']}
+   if action in ['ui712_transfer_traits_get','ui712_transfer_traits_apply']:
+    import transfer_traits
+    return transfer_traits.manage(c,action,req)
+@@ -296,6 +300,13 @@
+ def configure(hook):
+  hook.editor_kit_add.argtypes=[C.c_uint]*4;hook.editor_kit_add.restype=C.c_uint
+  import rc25_event_editor
++ import myleague_worlds
++ for entry in myleague_worlds.RETRO.values():
++  row=entry['row'];tid,cid=row['team_id'],row['competition']
++  custom=profiles.get(key(tid,cid)) or profiles.get(key(tid,0)) or {}
++  if any(custom.get('kits') or []):continue
++  for slot in (0,1):
++   if hook.editor_kit_add(tid,cid,slot,entry['kit']*16384+slot)!=1:raise ValueError('Classic kit slot rejected')
+  for row in list(profiles.values())+list(rc25_event_editor.transfer().profiles.values()):
+   for slot,uid in enumerate(row.get('kits',[])):
+    if uid is not None and hook.editor_kit_add(row['team_id'],row['competition'],slot,uid)!=1:raise ValueError('Native kit slot rejected')
+@@ -336,6 +347,8 @@
+  old=native.activate_context;base=copy.deepcopy(catalog()['base_rosters']);base.update({str(k):list(v)for k,v in myleague_worlds.config()['native_rosters'].items()})
+  def activate(cid):
+   result=old(cid);rows={k:list(v)for k,v in base.items()}
++  for row in myleague_worlds.defaults(cid):
++   rows[str(row['team_id'])]=[int(p['id'])for p in row['roster']]
+   for scope in (0,int(cid)):
+    for row in profiles.values():
+     if row['competition']==scope:rows[str(row['team_id'])]=[int(p['id'])for p in row['roster']]
+--- a/assets/launcher/rc30-squad.js
++++ b/assets/launcher/rc30-squad.js
+@@ -436,9 +436,9 @@
+       s.body.append(
+         grp("Ability", "how good he is", T_("◈","Tackling & pressing","3 stats · 3 tackle skills",defend), T_("📊", "Stats", "Exact values · 0–127", abilities), T_("✦", "Skills & Boosters", "Toggle skills, 3 boosters", skills), T_("⚽", "Foot & positions", "Strong foot, weak foot, positions", footPos)),
+         grp("Style", "how he plays", T_("🧭", "Playstyle", "Attacking and defensive playstyle", playstyle), T_("⚙", "CPU style", "CPU tendencies · experimental", tendencies), T_("📈", "Form", "Condition in My League", form), T_("≡","Card comparison","Base, saved and last seen",evidence)),
+-        grp("Look", "how he looks", T_("🎉", "Celebrations", "Goal celebrations", celebrate), T_("🧤", "Accessories & sleeves", "Socks, tape, gloves, undershirt, sleeves", gear), T_("🗿", "GLB face", "3D face from a .glb file", glb)),
++        grp("Look", "how he looks", T_("◇","Body preview","11 proportions",()=>poseStudio("body")), T_("▷","Motion preview","Run and dribble",()=>poseStudio("motion")), T_("🎉", "Celebrations", "Goal celebrations", celebrate), T_("🧤", "Accessories & sleeves", "Socks, tape, gloves, undershirt, sleeves", gear), T_("🗿", "GLB face", "3D face from a .glb file", glb)),
+         grp("Card", "how his card looks", T_("🖼", "Card art", "Picture + miniface, copy from a card", cardArt), T_("🎴", "Card background", "Original, Epic, Big Time or any card", cardBg)),
+-        el("div", {class: "r-note", textContent: "Changes apply to this player in the selected competition only. Save before playing, then reopen the app. Goals per season is set in the Goals tab."}));
++        el("div", {class: "r-note", textContent: "Body and motion apply across copies of the same card. Team edits follow the selected competition. Save before playing, then reopen the app. Goals per season is set in the Goals tab."}));
+     }
+     const lock = value => {
+       s.root.inert=value;
+@@ -783,6 +783,143 @@
+       }));
+     }
+ 
++    // Anonymous articulated mannequin. Angles are illustrative, never engine animation frames.
++    function mannequin(mode,values){
++      const wrap=el("div",{class:"r-card",style:"position:sticky;top:0;z-index:2;background:#111c2a"});
++      const canvas=el("canvas",{width:640,height:374,style:"display:block;width:100%;max-height:215px;object-fit:contain"});
++      const c=canvas.getContext("2d");
++      let pose=mode==="body"?"Stand":"Run",paused=false,angle=mode==="motion"?1.05:0,last=0,time=0;
++      const nav=el("div",{style:"display:flex;gap:4px;flex-wrap:wrap"});
++      const button=(label,fn)=>{const b=el("button",{type:"button",class:"r-chip",textContent:label});b.onclick=fn;nav.append(b);return b};
++      const modes=mode==="body"?["Stand","Run"]:["Run","Dribble","Stand"];
++      for(const label of modes)button(label,()=>{pose=label;time=0;paused=false;pause.textContent="Pause";});
++      button("Rotate",()=>{angle=angle>.4?0:1.29;});
++      const pause=button("Pause",()=>{paused=!paused;pause.textContent=paused?"Play":"Pause";});
++      const size=k=>((values[k]??7)-7);
++      function frame(stamp){
++        if(!canvas.isConnected||s.root.hidden)return;
++        requestAnimationFrame(frame);
++        if(stamp-last<33)return;
++        if(!paused)time+=Math.min(60,stamp-last)*.001;
++        last=stamp;
++        const run=pose!=="Stand",drib=pose==="Dribble",q=time*(drib?10.8:8.8),swing=run?Math.sin(q):0;
++        const leg=38+size("leg_length")*.76,arm=27+size("arm_length")*.68;
++        const lean=run?.13+(values[drib?52:54]??3)*.032:0;
++        const width=22+size("shoulder_width")*.9,neck=10+size("neck_length")*.5;
++        const h=58+size("shoulder_height")*.53;
++        const dx=Math.sin(angle),dz=Math.cos(angle);
++        const hip=161-2*leg+(run?6+4*Math.cos(q*2):0);
++        const at=(x,y,z=0)=>[160+x*dz+z*dx,y+(.11*x*dx-.11*z*dz)];
++        const point=(p,a,r,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(...p,a,r,0,0,Math.PI*2);c.fill()};
++        const line=(a,b,w,col)=>{c.strokeStyle=col;c.lineCap="round";c.lineWidth=w;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()};
++        c.setTransform(2,0,0,2,0,0);c.fillStyle="#111c2a";c.fillRect(0,0,320,187);
++        for(let j=20;j<170;j+=24)line([16,j],[304,j],.6,"#263749");
++        point([160,164],65,6,"#080e19");
++        const pelvis=at(0,hip),chest=at(0,hip-h,h*lean);
++        const legs=[],arms=[];
++        for(const side of [1,-1]){
++          const x=side*10,a=run?.32+side*swing*(drib?.36+.025*(values[51]??3):.64):0;
++          const bend=run?.75+side*.57*Math.cos(q):0;
++          const z1=leg*Math.sin(a),y1=hip+leg*Math.cos(a);
++          const knee=at(x,y1,z1),z2=z1+leg*Math.sin(a-bend);
++          const ankle=at(x,Math.min(159,y1+leg*Math.cos(a-bend)),z2);
++          const col=side<0?"#bbd2e5":"#7292ae";
++          legs.push(()=>{
++            line(at(x,hip),knee,14+size("thigh_size")*.62,col);
++            line(knee,ankle,9+size("calf_size")*.52,col);
++            line(ankle,[ankle[0]+11*dx+side*4*dz,ankle[1]+2],7,"#f4bd60");
++          });
++          const b=run?-.5-side*swing*(.54+.045*(values[drib?53:55]??4)):0;
++          const shoulder=at(side*width,hip-h+4,h*lean);
++          const e=h*lean+arm*Math.sin(b),ey=hip-h+4+arm*Math.cos(b);
++          const elbow=at(side*(width+5),ey,e);
++          const f=b+(run?1.38:.1);
++          const hand=at(side*(width+7),ey+arm*Math.cos(f),e+arm*Math.sin(f));
++          arms.push(()=>{
++            line(shoulder,elbow,10+size("arm_size")*.42,col);
++            line(elbow,hand,7+size("arm_size")*.3,col);point(hand,4,5,col);
++          });
++        }
++        legs[0]();legs[1]();arms[0]();
++        const mid=at(0,hip-h*.46,h*.46*lean);
++        line(pelvis,mid,29+size("waist_size"),"#4b87ac");
++        line(mid,chest,34+size("chest"),"#68b9d4");
++        line(at(-width,hip-h+4,h*lean),at(width,hip-h+4,h*lean),12,"#68b9d4");
++        line(chest,at(0,hip-h-neck,h*lean+2),11+size("neck_size")*.7,"#bbd2e5");
++        point(at(0,hip-h-neck-7,h*lean+3),11,13,"#dce9f2");
++        arms[1]();
++        if(drib)point(at(6,153,42+9*Math.sin(q)),9,9,"#f1f3e0");
++        c.fillStyle="#c6d5ee";c.font="12px sans-serif";c.fillText(pose,16,17);
++      }
++      wrap.append(canvas,nav);requestAnimationFrame(frame);return wrap;
++    }
++    async function poseStudio(mode){
++      const shape=mode==="body";
++      head(shape?"Body proportions":"Running & dribbling",true);clear();loading();
++      const revision=s.revision,read=opts=>ed("studio",{...req(),mode,...opts});
++      let data;try{data=await read({});}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
++      if(revision!==s.revision)return;
++      const base={...data.baseline,...data.values},draft={...base};
++      s.body.replaceChildren(mannequin(mode,draft),el("p",{class:"r-hint",textContent:"Illustrative mannequin. Proportions and posture use approximate scales. Set-piece IDs have no pose preview. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
++      const controls=[];
++      for(const f of data.fields){
++        const key=shape?f:String(f.index);
++        if(base[key]==null)continue;
++        const label=shape?f.replaceAll("_"," "):f.name;
++        const mark=el("b",{textContent:base[key]});
++        const input=shape?el("input",{type:"range",min:0,max:14,step:1}):el("select");
++        if(!shape)for(const id of [...new Set([base[key],...f.choices])])input.append(el("option",{value:id,textContent:id}));
++        input.style.cssText="width:100%;min-height:36px";
++        input.setAttribute("aria-label",label);input.value=base[key];
++        input.oninput=()=>{draft[key]=+input.value;mark.textContent=input.value;};
++        controls.push(()=>{input.value=base[key];input.oninput()});
++        s.body.append(el("div",{class:"r-card"},label+" · ",mark,input));
++      }
++      s.body.append(el("button",{class:"r-btn",textContent:"Restore opening values",onclick:()=>controls.forEach(fn=>fn())}));
++      if(data.owned)s.body.append(saveBar(shape?"Save proportions":"Save motion",async()=>{
++        const values=Object.fromEntries(Object.entries(draft).filter(([k,v])=>base[k]!==v));
++        if(!Object.keys(values).length)return "No changes.";
++        data=await read({expected:data.values,values:shape?{...data.values,...values}:values});
++        Object.assign(base,draft);return "Saved and read back. Reopen before playing.";
++      }));
++    }
++
++    function clipPreview(){
++      const wrap=el("div",{class:"r-card"}),video=el("video",{controls:true,loop:true,muted:true,playsInline:true,style:"width:100%;max-height:195px"});
++      const file=el("input",{type:"file",accept:"video/*",style:"max-width:100%"}),label=el("div",{class:"r-hint"});
++      const erase=el("button",{class:"r-chip",textContent:"Remove local clip"});
++      let current,url,seq=0;
++      const close=()=>{video.pause();video.removeAttribute("src");if(url)URL.revokeObjectURL(url);url=null;video.hidden=erase.hidden=true;};
++      const run=(key,op,blob)=>new Promise((resolve,reject)=>{
++        const open=indexedDB.open("rc33-references",1);
++        open.onupgradeneeded=()=>open.result.createObjectStore("clips");
++        open.onerror=()=>reject(open.error);
++        open.onsuccess=()=>{
++          const db=open.result,tx=db.transaction("clips",op==="get"?"readonly":"readwrite");
++          const st=tx.objectStore("clips"),r=op==="put"?st.put(blob,key):st[op](key);
++          tx.oncomplete=()=>{db.close();resolve(r.result)};
++          tx.onabort=()=>{db.close();reject(tx.error)};
++        };
++      });
++      const show=async(key,op="get",f)=>{
++        const token=++seq;current=key;close();
++        label.textContent="Local replay · "+key;
++        try{
++          const res=await run(key,op,f);
++          if(token!==seq||!wrap.isConnected)return;
++          const blob=op==="put"?f:res;
++          if(blob){video.src=url=URL.createObjectURL(blob);video.hidden=erase.hidden=false;}
++          else label.textContent+=" · No clip attached";
++        }catch(e){if(token===seq)label.textContent="Clip storage unavailable in this browser."}
++      };
++      erase.onclick=async()=>{const k=current;if(await RC30Dialog.ask("Delete your local reference for "+k+"?","Delete")&&current===k)show(k,"delete")};
++      file.onchange=()=>{const f=file.files[0];file.value="";if(!f)return;
++        if(f.size>24*1024*1024||!f.type.startsWith("video/")){label.textContent="Choose a video under 24 MB.";return;}
++        show(current,"put",f);};
++      const watcher=new MutationObserver(()=>{if(!wrap.isConnected||s.root.hidden){seq++;close();watcher.disconnect();}});
++      watcher.observe(s.root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
++      wrap.append(label,video,file,erase);return {wrap,show};
++    }
+     async function celebrate(){
+       head("Celebrations · "+ctx.name,true);clear();loading();
+       const revision=s.revision;
+@@ -793,16 +930,18 @@
+       };
+       let r;try{r=await read(true);}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
+       if(revision!==s.revision)return;
+-      s.body.replaceChildren(el("p",{class:"r-hint",textContent:"Tìm theo tên, mã thẻ hoặc mã ăn mừng. Tên là thẻ dùng chung mã. Xem clip đã gắn trong tệp hướng dẫn."}));
++      s.body.replaceChildren(el("p",{class:"r-hint",textContent:"Search by card, name or #code. Each code can have a local reference video. Clips stay on this device."}));
+       const saved={...r.values.celebrations},cur={...saved},opening={...saved},refresh=[];
+       const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+       for(const [k,t]of [["59","Goal celebration"],["60","Special celebration"]]){
++        const clips=clipPreview();
+         const list=r.celebration_choices[k]||[],q=el("input",{type:"search",placeholder:"Name, card ID, or #code",style:"width:100%"}),box=el("div",{class:"r-hits"}),title=el("h3"),info=el("p",{class:"r-hint"}),count=el("small");
+         const draw=(reset=false)=>{
+           const f=norm(q.value),selected=list.find(o=>o.id===cur[k]);
+           const shown=list.filter(o=>!f||(f.startsWith("#")?String(o.id)===f.slice(1):String(o.id).includes(f)||norm(o.label).includes(f)||(o.cards||[]).some(c=>String(c.id)===f||norm(c.name).includes(f))));
+           title.textContent=t+" · "+saved[k]+(cur[k]!==saved[k]?" → "+cur[k]:"");
+           info.textContent=selected?.label||"No reference card";
++          clips.show(t+" #"+cur[k]);
+           count.textContent=shown.length+" / "+list.length;
+           const pos=box.scrollTop;
+           box.replaceChildren();
+@@ -814,7 +953,7 @@
+           box.scrollTop=reset?0:pos;
+         };
+         q.oninput=()=>draw(true);refresh.push(draw);draw();
+-        s.body.append(el("div",{class:"r-card"},title,info,q,el("div",{class:"r-abh"},count,el("button",{class:"r-chip",type:"button",textContent:"Restore opening ID",onclick:()=>{cur[k]=opening[k];q.value="";draw(true);}})),box));
++        s.body.append(el("div",{class:"r-card"},title,info,clips.wrap,q,el("div",{class:"r-abh"},count,el("button",{class:"r-chip",type:"button",textContent:"Restore opening ID",onclick:()=>{cur[k]=opening[k];q.value="";draw(true);}})),box));
+       }
+       s.body.append(saveBar("Save celebrations",async()=>{
+         const changes=Object.fromEntries(Object.entries(cur).filter(([k,v])=>saved[k]!==v));
+--- a/assets/launcher/rc30-tactics.js
++++ b/assets/launcher/rc30-tactics.js
+@@ -120,7 +120,7 @@
+   const STYLE_DESC = ["Short passing, possession", "High press, quick counter", "Deep block, long-ball counter", "Long ball to the striker", "Attack down both flanks", "Overload one side, switch play"];
+   const POS = ["GK", "CB", "LB", "RB", "DMF", "CMF", "LMF", "RMF", "AMF", "LWF", "RWF", "SS", "CF"];
+   const FORMS = ["", "A", "B", "C", "D", "E"];
+-  const COMPN = {122: "UCL", 125: "Saudi", 128: "World", 518: "UCL Y17", 566: "AFC"};
++  const COMPN = {113:"World Cup 2018",122: "UCL", 125: "Saudi", 128: "World", 518: "UCL Y17", 566: "AFC"};
+   let root, head, tabs, body, bar, generation=0;
+   const invalidate=()=>{generation++;body.inert=bar.inert=false;};
+   const S = {comp: 122, comps: [], styles: [], teams: [], levels: [], team: null, tab: "line", q: "", squad: null, styleData: null, coaches: null};
+@@ -158,6 +158,68 @@
+   }
+ 
+   /* ---------- club list ---------- */
++  async function results(req={}) {
++    invalidate();
++    const page=generation;
++    const button=(label,fn)=>{const b=el("button",{type:"button",class:"t-btn sm",textContent:label});b.onclick=fn;return b};
++    const close=button("‹ Teams",renderList),box=el("div",{class:"t-card",textContent:"Loading…"});
++    body.replaceChildren(close,box);
++    body.scrollTop=0;
++    try {
++      const r=await api({rc30tac:"results",...req});
++      if(page!==generation)return;
++      const pick=el("select",{style:"flex:1;min-height:44px;text-align:center"});
++      for(const n of r.days)pick.append(el("option",{value:n,textContent:"Matchday "+n}));
++      pick.value=String(r.day);
++      pick.onchange=()=>results({day:+pick.value});
++      const step=d=>{const n=r.days[pick.selectedIndex+d];if(n)results({day:n})};
++      const prev=button("‹",()=>step(-1)),next=button("›",()=>step(1));
++      prev.disabled=pick.selectedIndex===0;next.disabled=pick.selectedIndex===r.days.length-1;
++      box.replaceChildren(el("h3",{textContent:r.league+" · "+r.club+" · Season "+r.season}),
++        el("div",{style:"display:flex;gap:8px"},prev,pick,next));
++      const detail=s=>{
++        const cell=el("div",{style:"min-width:0;overflow-wrap:anywhere"},el("strong",{textContent:s.team}));
++        for(const [k,tag] of [["goal","⚽"],["assist","A"]])for(const p of s[k])
++          cell.append(el("div",{style:"font-size:12px;margin-top:5px;color:var(--muted)",textContent:tag+" "+p.name+(p.count>1?" ×"+p.count:"")}));
++        if(s.missing)cell.append(el("small",{textContent:s.missing+" unattributed"}));
++        return cell;
++      };
++      for(const m of r.matches){
++        const [a,b]=m.sides;
++        box.append(el("div",{style:"display:grid;grid-template-columns:1fr auto 1fr;gap:9px;padding:14px 5px;border-bottom:1px solid var(--line);text-align:center;"+(m.played?"background:#d6b14e19":"")},
++          detail(a),el("b",{style:"font-size:17px;white-space:nowrap",textContent:a.score+" – "+b.score}),detail(b)));
++      }
++      box.append(el("p",{class:"t-hint",textContent:"⚽ Goals · A Assists · Highlighted match played by you. Other matches are simulations. Older reports may lack player data."}));
++      for(const [key,label] of [["goal","Goals"],["assist","Assists"]]){
++        const details=el("details",{},el("summary",{textContent:"Season · "+label}),
++          el("p",{class:"t-hint",textContent:"Recorded events only. Missing names and scores without reports are excluded."}));
++        const list=el("ol");
++        for(const item of r.leaders[key])
++          list.append(el("li",{textContent:item.name+" · "+item.team+" — "+item.count}));
++        if(!list.childElementCount)details.append("No recorded events yet.");
++        details.append(list);box.append(details);
++      }
++      if(r.editable && (r.manual || r.available.goal>0 || r.available.assist>0)){
++        const form=el("details",{},el("summary",{textContent:"Correct missing credits · "+r.against}));
++        const sel=el("select",{style:"width:100%;min-height:44px"});
++        sel.append(el("option",{value:"",textContent:"Choose player…"}));
++        for(const [value,name] of Object.entries(r.choices).sort((a,b)=>a[1].localeCompare(b[1])))
++          sel.append(el("option",{value,textContent:name+" · "+value}));
++        form.append(el("p",{class:"t-hint",textContent:"Current squad. Add only confirmed events. Some goals have no assist. This edits season statistics and keeps the score."}),sel);
++        for(const [k,t] of [["goal","+ Goal"],["assist","+ Assist"],["undo","Undo last entry"]]){
++          if(k==="undo"?!r.manual:r.available[k]<=0)continue;
++          form.append(button(t,async()=>{
++            const player=sel.value;
++            if(k!=="undo"&&!player){sel.focus();return}
++            if(await RC30Dialog.ask(t+" · "+(k==="undo"?r.against:r.choices[player])+" · Matchday "+r.day+"?","Save")&&page===generation)
++              results({rc30tac:"credit",day:r.day,player,kind:k,revision:r.revision});
++          }));
++        }
++        box.append(form);
++      }
++    } catch(e){box.textContent=e.message}
++  }
++
+   function renderList() {
+     invalidate();
+     S.team = null; drawHead(); tabs.hidden = true; bar.hidden = true; body.textContent = "";
+@@ -193,7 +255,9 @@
+       catch (e) { fail(idm, e); } };
+     const idAll = el("button", {type: "button", class: "t-btn sm", textContent: "★ Real-life identities"}); idAll.onclick = () => bulk(false);
+     const idClr = el("button", {type: "button", class: "t-btn sm", textContent: "Clear identities"}); idClr.onclick = () => bulk(true);
+-    body.append(chips, pyr, grounds, el("div", {style: "display:flex;gap:8px;margin-top:8px"}, idAll, idClr), idm, q, list, el("div", {class: "t-note", textContent: "Tap a team: Lineup (formation, swaps, add players, captain, kits, GLB) · Tactics · Manager · Players (full profiles) · Goals · Identity (how the club wins: many goals, 1-0s, draws…)."}));
++    const history=el("button",{type:"button",class:"t-btn",textContent:"Match results · Current season"});
++    history.onclick=()=>results();
++    body.append(history,chips, pyr, grounds, el("div", {style: "display:flex;gap:8px;margin-top:8px"}, idAll, idClr), idm, q, list, el("div", {class: "t-note", textContent: "Tap a team: Lineup (formation, swaps, add players, captain, kits, GLB) · Tactics · Manager · Players (full profiles) · Goals · Identity (how the club wins: many goals, 1-0s, draws…)."}));
+   }
+ 
+   /* ---------- one club ---------- */
+--- a/assets/launcher/rc30-tune.js
++++ b/assets/launcher/rc30-tune.js
+@@ -405,7 +405,7 @@
+     bar.replaceChildren(button("Discard",()=>{pend={};render();},""),button("Review",review,"review"),saveBtn);
+     dirty();
+   }
+-  const render=()=>view.sec==="tests"?tests327(view.group):view.sec==="profiles"?profiles():view.sec==="lab"?lab(view.tab,view.level,view.point):view.sec==="review"?review():view.sec?section(view.sec,view.tab):home();
++  const render=()=>view.sec==="strike"?strike(view.mode,view.rating):view.sec==="tests"?tests327(view.group):view.sec==="profiles"?profiles():view.sec==="lab"?lab(view.tab,view.level,view.point):view.sec==="review"?review():view.sec?section(view.sec,view.tab):home();
+   // Each entry uses the existing field object. There is only one batch and one default per offset.
+   const paths=[
+     ["Normal","Sút thường. Chọn đường 40 hoặc 99 rồi chỉnh từng mốc lực sút.", "normal"],
+@@ -424,6 +424,109 @@
+     ["Offside","Bẫy việt vị · chỉnh đội hình dùng chung. Không bật/tắt luật hoặc thay quyết định trọng tài. Hiệu quả chiến thuật cần thử trong trận.",["offside"]],
+     ["Set pieces","Năm nhóm bóng chết có mốc lực sút 40 và 99 riêng. Điều này chưa xác định giới hạn của sút trong bóng sống.",["sp/Corner","sp/Long free kick","sp/Mid free kick","sp/Short free kick","sp/Goal kick"]]
+   ];
++  // Compose exact full-bar edits on the same validated fields as the curve editor.
++  function strike(mode="powerfull",rating="both"){
++    view={sec:"strike",mode,rating};
++    top("Full-power shots","6 samples per rating · shared by both teams",home);
++    const msg=el("div",{class:"u-msg top"});
++    const text=t=>el("p",{class:"u-d",textContent:t});
++    const find=(key,name)=>{
++      const table=D.tables.find(t=>t.key===key);
++      const f=table?.fields.find(f=>f[1]===name);
++      return f&&F[table.vt+":"+f[0]];
++    };
++    const sets=(o,active,fn)=>el("div",{class:"u-seg"},...Object.entries(o).map(([k,v])=>button(v,()=>fn(k),k===active?"on":"")));
++    const groups={powerfull:"Power",normal:"Normal",control:"Finesse"};
++    body.replaceChildren(msg,sets(groups,mode,k=>strike(k,rating)),
++      text("Chỉ đổi tốc độ ở đầu đầy lực. Game có 6 mẫu riêng cho mỗi mốc 40 và 99. Chưa biết game chọn mẫu nào ở từng tư thế. Chỉnh một ô có thể không ảnh hưởng cú sút vừa thử."),
++      sets({both:"Both",40:"Rated 40",99:"Rated 99"},rating,k=>strike(mode,k)));
++    actions(msg);
++    const tracks=[];
++    for(const lvl of [40,99])if(rating==="both"||+rating===lvl)
++      for(let i=0;i<6;i++){
++        const [low,mid,full]=["Min","Mid","Max"].map(k=>find("shoot",mode+"ShootGage"+k+lvl+"["+i+"]"));
++        tracks.push({low,mid,full,lvl,i});
++      }
++    if(!tracks.every(t=>[t.low,t.mid,t.full].every(x=>x?.r&&x.g>0))){
++      body.append(text("Chưa đủ dữ liệu. Hãy mở lại sau một trận."));return;
++    }
++    const panel=el("div",{class:"u-it"}),graph=el("div"),percent=el("b"),info=el("div",{class:"u-note"});
++    const scale=el("input",{type:"range",style:"width:100%;height:40px",min:0,max:15,step:1,value:5,"aria-label":"Full bar speed increase"});
++    const plan=()=>tracks.map(({full})=>+(full.g*(1+(+scale.value)/100)).toFixed(4));
++    const commit=button("Stage full-bar speeds",()=>{
++      const vals=plan();
++      tracks.forEach(({full},i)=>put(full,vals[i]));paint();
++      msg.textContent="Draft · Review → Save";
++    });
++    function paint(){
++      const vals=plan(),max=Math.max(...vals,...tracks.map(t=>cur(t.full)));
++      const ok=tracks.every(({mid,full},i)=>vals[i]>=cur(mid)&&vals[i]<=full.r[1]&&vals[i]>=full.r[0]);
++      commit.disabled=!ok;
++      percent.textContent="+"+scale.value+"% from stock";
++      graph.replaceChildren();
++      for(const [j,{full,lvl,i}] of tracks.entries()){
++        const row=el("div",{style:"display:grid;grid-template-columns:42px 1fr 108px;gap:6px;font-size:12px;padding:4px 0;align-items:center"});
++        const bar=(v,c)=>el("div",{style:"height:5px;margin:3px 0;border-radius:6px;background:"+c+";width:"+100*v/max+"%"});
++        row.append(el("b",{textContent:lvl+" · "+(i+1)}),el("div",{},bar(cur(full),"#87caff"),bar(vals[j],"#dfba68")),
++          el("span",{textContent:+cur(full).toFixed(2)+" → "+ +vals[j].toFixed(2)}));
++        graph.append(row);
++      }
++      info.textContent=ok?"Xanh là giá trị đang chỉnh. Vàng là mức đề xuất tính từ gốc, không nhân dồn. Chọn Stage để đưa vào bản nháp.":"Có mẫu sẽ thấp hơn mức nửa lực hoặc vượt giới hạn. Mở Edit individual samples để sửa.";
++    }
++    panel.append(percent,scale,graph,info,commit,button("Edit individual samples",()=>lab(paths.findIndex(x=>x[2]===mode),rating==="40"?40:99,0)),
++      button("Restore selected full-bar speeds",()=>{tracks.forEach(t=>put(t.full,null));paint();msg.textContent="Draft · Save to restore";}));
++    scale.oninput=paint;paint();body.append(panel);
++    body.append(text(mode==="powerfull"?"Power có bảng tốc độ riêng. Chưa tìm thấy trường độ bổng riêng cho kiểu này. Tăng tốc không tự bật cú sút lắc hay chúi.":"Mốc độ bổng bên dưới ảnh hưởng cả hai nhóm chỉ số. Thử tăng 1 đơn vị ở cùng khoảng cách, giữ nguyên lực. Nếu bóng thường vọt xà, giảm lại trước khi chỉnh xoáy."));
++    const rows=[
++      ["shoot",mode+"_dy.gageMax","Full-bar height","Giá trị nội bộ, không phải mét hay độ."],
++      ["ball","nonSpinRate","Knuckle intensity","Thử 1 → 1,12 với thẻ có Knuckle Shot. So độ lệch trái/phải trong góc quay sau cầu môn."],
++      ["ball","nonSpinMin","Lower speed threshold","Tăng để thu hẹp khoảng xét lắc về phía tốc độ cao. Chưa xác minh đơn vị có trùng bảng tốc độ sút."],
++      ["ball","nonSpinMax","Upper speed threshold","Thử 105 → 125 nếu bóng nhanh ít lắc. Giữ ngưỡng dưới nhỏ hơn ngưỡng này. Đây không phải trần lực sút."],
++      ["ball","nonSpinTopRiseDecRate","Knuckle · ascent","Thử tăng 5% hệ số suy giảm pha lên. Đếm khung hình từ chạm chân đến đỉnh."],
++      ["ball","nonSpinTopDownDecRate","Knuckle · descent","Thử giảm 5% ở pha xuống. Đo độ cao khi qua vạch cầu môn."],
++      ["ball","topSpinChangeSpeed","Dip · transition","Thử 10 → 11 riêng biệt trên cú Dipping Shot. So vị trí đỉnh bóng theo vạch sân. Chưa có quy đổi sang giây."],
++      ["ball","topSpinRiseDecRate","Dip · ascent","So hai cú có cùng tốc độ đầu. Nếu đổi đồng thời độ bổng, khó tách tác động của hệ số này."],
++      ["ball","topSpinDownDecRate","Dip · descent","Thử 1 → 0,95. Đo độ rơi trong 5 m cuối trước khung thành, cùng camera. Không áp cho mọi loại sút."],
++      ["ball","magnusRate","Spin · shared","Thử 0,035 → 0,037 để so độ lệch bóng có xoáy. Kiểm tra cả tạt và đá phạt vì dùng chung bảng bóng."]];
++    body.append(el("h3",{textContent:"Flight · shared controls"}),text("Các thanh dưới chỉnh trực tiếp vào bản nháp. Chúng độc lập với nút Stage và có thể ảnh hưởng cả bóng ngoài cú sút đầy lực."));
++    for(const [key,k,title,help] of rows){
++      const x=find(key,k);if(!x?.r||!x.title||x.g==null)continue;
++      body.append(el("div",{class:"u-it"},el("b",{textContent:title}),text(help),single(x,()=>{})));
++    }
++    body.append(text("Quy trình A/B • Lưu nhóm A ở gốc. Với B chỉ đổi một nhóm, Save rồi kiểm tra Review edits sau trận. Thử 10 cú ở 22–25 m, cùng chân, hướng, lực và thể lực. Ghi số cú lắc, số cú trúng đích và số cú vọt xà. Nếu không đổi, kiểm tra trạng thái đọc lại và kỹ năng thẻ trước khi tăng tiếp."));
++    body.scrollTop=0;
++  }
++
++  function practice(id,title){
++    const exact={
++      "Defensive line":"Đo vị trí hậu vệ cuối khi đối thủ vừa nhận bóng giữa sân. Đường dâng cao dễ bị chọc khe. Giữ nguyên bẫy việt vị khi thử độ cao.",
++      "Pressing & marking":"Đo khoảng cách người kèm lúc nhận bóng quay lưng và thời gian đến pha áp sát đầu tiên. Đừng thay chiến thuật đội cùng lúc.",
++      "Crossing":"Tạt từ cùng một điểm sát biên về chấm phạt đền. So vị trí chạm bóng đầu tiên và độ cao lúc qua hậu vệ. Thử tạt sệt riêng.",
++      "Through ball":"Cho cùng tiền đạo chạy chéo sau lưng hậu vệ. Xem phải hãm lại hay tăng tốc mới đón được. Giữ cùng lực chuyền.",
++      "First touch":"Dùng một đường chuyền sệt 15 m, không gạt hướng khi nhận. Đo khoảng cách bóng bật khỏi chân trước lần chạm thứ hai.",
++      "Touch rhythm":"Chạy 20 m có và không tăng tốc. Đếm số lần chạm, không chỉ thời gian về đích.",
++      "Feints & skills":"Thử cùng động tác, chân thuận và hướng thoát. Phân biệt biên độ kỹ thuật với tần suất AI tự chọn động tác.",
++      "Running with the ball":"So thời gian qua mốc 10 m và độ xa bóng sau mỗi chạm ở 2 mức tăng tốc. Tránh thử lúc hết thể lực.",
++      "Turning":"Từ chạy thẳng, bẻ 90° ở cùng vạch. So bán kính quay và số bước để lấy lại tốc độ.",
++      "Braking":"Nhả tăng tốc tại vạch 16,5 m rồi đo quãng trượt. Hệ số dừng khác với tốc độ chạy tối đa.",
++      "Roll & friction":"Thử chuyền sệt cùng lực trên cùng loại sân. Hệ số giữ tốc độ gần 1 làm bóng đi xa hơn. Đổi nhỏ 0,001 mỗi lần.",
++      "Chip shot":"Lốp khi thủ môn rời vạch. So đỉnh bóng và điểm chạm đất. Chỉnh tốc độ trước, sau đó mới chỉnh góc."
++    };
++    const group={
++      def:"Giữ cùng sơ đồ và so khoảng trống sau lưng hàng thủ khi mất bóng.",
++      gk:"Lặp lại 5 tình huống một đối một, so thời điểm rời vạch và vị trí bắt bóng.",
++      att:"Đặt bóng ở cùng cánh, so số cầu thủ chạy vào vòng cấm trước khi tạt.",
++      pass:"Đo thời gian từ lúc rời chân đến lần chạm đầu tiên, giữ cùng cự ly và hướng.",
++      shoot:"Giữ cùng thẻ và khoảng cách. Chỉnh một mốc lực, so độ cao khi qua vạch và tỉ lệ trúng đích.",
++      drib:"So số lần chạm và mất bóng trên cùng quãng chạy, tách rê tự do với chạy nước rút.",
++      contact:"So các pha tì vai cùng hướng và tốc độ. Ghi riêng mất bóng và còi phạt.",
++      move:"Chạy không bóng qua vạch 10 m để tách tăng tốc khỏi tốc độ rê.",
++      ball:"Thay một thông số, so cả nảy lần đầu và cự ly lăn sau cùng trên cùng mặt sân.",
++      sp:"Cùng người đá, chân, hướng và cự ly. So độ cao khi qua hàng rào hoặc điểm rơi ở cột xa.",
++      rate:"So điểm sau trận với số hành động thành công tương tự. Không dùng để ép AI chọn hành động."
++    };
++    return exact[title]||group[id];
++  }
+   function lab(i=0,level=99,point=0){
+     view={sec:"lab",tab:i,level,point};
+     top("Trajectory & touch","Direct values · shared across players",home);
+@@ -811,6 +914,7 @@
+       finally{root.inert=false;root.style.pointerEvents="";}
+     });
+     const quickLinks=el("div",{class:"u-seg"});
++    quickLinks.append(button("Full-power shots",()=>strike(),"on"));
+     for(const label of ["Knuckle shot","Dipping shot","1P control"]){
+       const link=button(label,()=>lab(paths.findIndex(x=>x[0]===label)),"");
+       quickLinks.append(link);
+@@ -828,6 +932,7 @@
+     const tab=s.tabs[i];
+     body.replaceChildren(nav,msg,...tab.items.map(item));
+     const advice=tab.items.some(it=>it.readOnly)?"":id==="shoot"?"Lực nhẹ, nửa và đầy là vị trí thanh lực khi sút. Chỉnh tốc độ riêng với độ bổng.":id==="rate"?"Chỉ tính điểm sau trận. Không thay quyết định AI.":id==="contact"?"Va chạm và khống chế. Chưa có ngưỡng thổi phạt.":id==="def"?"Đội hình phòng ngự. Xoạc bóng riêng từng thẻ ở Players → Tackling & pressing.":"";
++    if(tab.items.some(it=>!it.readOnly))msg.after(el("div",{class:"u-impact",textContent:"A/B · "+practice(id,tab.title)}));
+     if(advice)msg.after(el("div",{class:"u-note",textContent:advice}));
+     if(tab.items.some(it=>!it.readOnly))body.append(button("Restore this tab",()=>{
+       tab.items.filter(it=>!it.readOnly).flatMap(itemFields).forEach(x=>put(x,null));section(id,i);
