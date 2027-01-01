@@ -1,5 +1,35 @@
 # Bàn giao 73eFootball Android
 
+## RC33 Preview · 01/01/2027, 07:23 UTC theo đồng hồ môi trường
+
+Nhánh codex/rc33-preview. Mã gói thử mới tại 62ddc2f. Hai mốc 7855265 và c18a52c dùng bản đồ áo cũ. Không gộp vào main và không thay Release nền. Các ghi chép RC32 bên dưới là lịch sử. Quy trình RC33 ở AGENTS.md, hướng dẫn người chơi ở rc33/README.md.
+
+[GitHub Actions 53106306627](https://github.com/ron3huq/testingdummy/actions/runs/53106306627) thành công. [Tải RC33-preview](https://github.com/ron3huq/testingdummy/actions/runs/53106306627/artifacts/18388760764) gồm bản đầy đủ, delta từ RC32.7, bộ UV, dữ liệu đội và hướng dẫn. [Xem thử Bồ Đào Nha](docs/rc33-portugal.png). Tệp ảnh là hình minh họa từ Kit room trên trình duyệt, chưa chụp trong trận.
+
+### Đã kiểm chứng trên Linux
+
+- Dựng trên FULL8-RC32.7-Gameplay.zip từ Release releasee, mã SHA-256 2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7. Mã Python và JS lấy từ chính gói này. Không tìm thấy RC32.7-Source.zip tại thời điểm kiểm tra.
+- rc33/package.py dựng 3 ZIP, đối chiếu 329 dòng ui6-runtime-manifest.json và các dòng release-manifest.json có trên máy. So nội dung riêng từng tệp sau khi ghép 22 tệp delta lên nền sạch, khớp 1.062 tệp cài đặt bản đầy đủ. Mã băm ZIP có thể khác giữa hai lần dựng do thời gian tệp.
+- rc33/check.py đã qua kiểm tra đối thủ cả hai sân, bản tin lồng nhau, danh sách chung, hai bàn cùng người, nhận lại bản tin, trường hợp mơ hồ, giới hạn theo tỷ số, sửa tay, SQLite đọc lại và hoàn tác. Thử mô phỏng riêng bằng myleague_realism.fixture_matches đến hết 38 vòng giải 113 và 57 vòng giải 518. Giải 113 có 325 thẻ và Y17 có 318 thẻ. Mỗi giải 20 đội. Đã thử đăng ký cấu hình đội và kit với libselect_team.so trong giả lập ARM64, chưa xác minh kết xuất Android.
+- rc33/tune_check.py thử 19 bảng, 1.464 giá trị danh mục, gồm cả giá trị gốc, kiểm tra 12 mẫu Power +5% và đọc lại 941 trường được phép chỉnh cả khi thay đổi lẫn khi khôi phục trong bộ nhớ giả lập. rc33/ui_check.py gọi trình xử lý thật từ Chromium với dữ liệu mùa thử. Kiểm tra riêng nhóm 99 của Normal, Finesse, Power, lưu rồi phục hồi 6 mẫu mỗi kiểu. Thử lưu SQLite riêng cho sáu trường motion có lựa chọn. Trường 53 và 55 trong motion_choices.json chỉ có 0.
+- Lần chạy Actions 53104983416 trả exit 1 ở bước dựng, máy không đọc được log chi tiết. Trình đọc rc30_iostore.py nhập cryptography, thiếu trong requirements ban đầu. Đã bổ sung thư viện này và thông báo chẩn đoán, dùng Python 3.12.
+
+### Dữ liệu World Cup và quần áo
+
+- Chọn bộ sân nhà và sân khách chính thức làm mẫu theo yêu cầu người chơi. Không đổi phối màu theo một trận cụ thể. Các vùng áo, tất, quần của kit 1024×1024 đã đối chiếu texture u0351p1, u5064p1 và u5065p1 trong gói nền. Bản 62ddc2f có mã texture, ảnh thu nhỏ và UID cùng nhóm 5151–5174. rc33/uniforms.py đọc lại 48 bộ và kiểm tra các vùng sau nén. Chưa xác minh từng họa tiết, màu chính xác hoặc cách dựng hình trên máy.
+- rc33/squads.json có trận tham chiếu cho cả 20 đội. Dữ liệu đối chiếu từ jfjelstul/worldcup (squads, player_appearances, goals) và statsbomb/open-data (data/lineups và data/events theo reference.statsbomb). Khớp 11 số áo ở 7 đội, gồm Bồ Đào Nha đấu Morocco 20/06/2018. Vai trò có điều chỉnh theo sơ đồ hỗ trợ. Chưa xác minh định danh lịch sử của từng thẻ trùng tên.
+- Đã mở index.html từ gói RC33-Kit-Templates.zip thử cả 24 đội và 48 đường dẫn trên Chromium 360 px. Bản gallery ghép các vùng texture thành hình minh họa. Lưu ý dự phòng cho các thẻ thiếu ghi ở missing và stand_in. Trường reference.set_pieces ghi số áo quan sát được trong trận tham chiếu, trường row.kickers là lựa chọn dùng cho game. Một quả phất dài từ phần sân nhà chưa đủ để giao đá phạt xa.
+
+### Ba bước tiếp theo
+
+1. Thử Android với save dự phòng. Đối chiếu một trận sân nhà và một trận sân khách từng giải với launcher và bảng Goals/Assists gốc. Nếu vẫn mất tên, xem rc24_cups.py tại CMD_GET_VSCOM_GAME_RESULT và myleague_73.py tại _sources, _events và _round_events. Cần bản tin đã bỏ dữ liệu cá nhân. Bảng trong launcher dùng rc30_tactics._matchday và _results, chưa sửa màn Result gốc. Bàn thiếu sự kiện từ mùa cũ chỉ sửa tay khi có chứng cứ.
+2. Xác nhận màn chọn đội của 113, mùa Y17 cũ, lượt về, áo số và đội hình sau khi đổi qua lại giữa các giải. Xem myleague_73.install, myleague_worlds._extend, transfer_editor.configure và myleague_editor_runtime.install_native. Nếu tổng cấu hình đội vượt 128, phần thêm mặc định có thể không được nạp. Bộ áo phục dựng dùng huy hiệu có sẵn, chưa đối chiếu đầy đủ ảnh thật. Mỗi đội tuyển có 12–22 thẻ, Thụy Sĩ dùng một hậu vệ thay thế. Xem missing và stand_in trong squads.json.
+3. Đo A/B trên Android theo rc33/README.md với cùng thẻ, vị trí, hướng và lực. rc30-tune.js tại strike chưa có góc bổng riêng của Power và chưa xác định cách ép Knuckle. rc30-squad.js tại poseStudio chỉ minh họa hình thể và chuyển động. clipPreview phụ thuộc quyền chọn tệp WebView. Chưa ánh xạ ID với hoạt ảnh ăn mừng gốc và chưa có thư viện clip.
+
+Không có câu hỏi cần quyết định để tiếp tục. Chưa có thiết bị Android để xác minh ba mục trên.
+
+## Lưu trữ RC32
+
 Cập nhật 28/12/2026 00:45 UTC theo đồng hồ môi trường. RC32 Preview, mã nguồn ca0d983a656aadae0d2d1b6c0ec1d2a18841a0ff.
 Nhánh làm việc cục bộ rc30-local, nhánh đã phát hành codex/rc32-preview của ron3huq/testingdummy. Bản trên main chưa xác minh. Quy trình ở AGENTS.md.
 

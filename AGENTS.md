@@ -6,7 +6,31 @@
 Người chơi dùng MT Manager để áp mod lên V19.1 với Resource v9, chỉnh cầu thủ, My League và gameplay trong launcher.
 Đích bàn giao là ZIP đầy đủ và ZIP cập nhật từ RC30, có kiểm tra toàn vẹn, vào được trận và giữ mùa đang chơi.
 
-## Tìm đúng nguồn
+## RC33 Preview · nhánh codex/rc33-preview
+
+Phần này áp dụng cho RC33. Các lệnh dựng từ RC26 và RC30 bên dưới dành riêng cho RC32 cũ. RC33 dùng bản FULL8 RC32.7 do chủ dự án tải lên Release. Gói nhỏ của RC33 chỉ cho nền RC32.7 sạch.
+
+- Đọc rc33/README.md trước khi cài. Mã dựng nằm trong rc33/package.py và .github/workflows/rc33.yml. rc33/changes.patch là phần chênh Python và JS so với RC32.7. Bản hoàn chỉnh sau dựng nằm trong out/payload/.
+- rc33/squads.json lưu thẻ, đội hình, người thiếu và số bộ áo. rc33/kits.py vẽ atlas và rc33/uniforms.py gọi kitbuilder/kitbuild.py. Thứ tự designs cố định theo số bộ áo. Huy hiệu lấy từ assets/cup-crests/crests.bin của nền. rc33/gallery.py và gallery.html tạo trang xem áo và đội hình tại textures/index.html.
+- rc33/check.py thử lịch, thẻ, kết quả và SQLite. rc33/tune_check.py thử ghi và phục hồi trong bộ nhớ mô phỏng. rc33/ui_check.py thử chạm bằng Chromium. rc31/check.py vẫn được chạy để kiểm tra hồi quy.
+- Cần Python 3.12 như trên Actions, phông DejaVu Sans Bold, Node.js, GNU patch và curl. Dựng từ thư mục gốc kho trên Linux. Với môi trường đã có thư viện, bỏ bước tạo môi trường ảo và cài gói.
+
+```bash
+set -eu
+work=$(mktemp -d)
+python3 -m venv "$work/venv"
+source "$work/venv/bin/activate"
+python3 -m pip install -r rc33/requirements.txt
+if test -x /usr/bin/chromium; then export CHROMIUM=/usr/bin/chromium; else python3 -m playwright install chromium; fi
+curl -fsSL --retry 5 -o "$work/base.zip" https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
+python3 -B rc33/package.py "$work/base.zip" "$work/out"
+(cd "$work/out" && sha256sum -c SHA256SUMS)
+echo "$work/out"
+```
+
+Khi cập nhật patch, so với tệp gốc trong base.zip, giữ biến RETRO = __RC33_SQUADS__ để trình dựng điền dữ liệu. Không đưa tệp sinh khi chạy vào patch. Công thức tốc độ mới là giá trị gốc × (1 + phần trăm / 100), làm tròn 4 chữ số thập phân. Ví dụ 120 × 1,05 = 126, không nhân chồng. Kiểm tra đủ 6 mẫu mỗi mốc 40 và 99, giữ mốc nhẹ và nửa lực. Lịch mới World Cup 2018 có 2 × 19 vòng, Y17 có 3 × 19 vòng. Không thay lịch của mùa đang chơi.
+
+## Tìm đúng nguồn RC32
 
 - README.md gốc, ios/ và Makefile thuộc luồng khác. Bản Android mới nhất của phiên là RC32 Preview trong rc31/, dù tên tệp vẫn có RC30 hoặc RC31.
 - rc30/SAO-LUU-VINH-VIEN.md dùng khi cần tìm bản nền. rc30/README-VI.md mô tả cách áp bản cũ.
