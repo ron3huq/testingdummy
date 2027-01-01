@@ -6,6 +6,26 @@
 Người chơi dùng MT Manager để áp mod lên V19.1 với Resource v9, chỉnh cầu thủ, My League và gameplay trong launcher.
 Đích bàn giao là ZIP đầy đủ và ZIP cập nhật từ RC30, có kiểm tra toàn vẹn, vào được trận và giữ mùa đang chơi.
 
+## RC35.1 · nhánh codex/rc35
+
+Đọc rc35/README.md để cài, xem đội và thử launcher. Các phần RC34, RC33, RC32 bên dưới ghi quy trình của những bản cũ. Bản mới dùng rc33/package.py và .github/workflows/rc33.yml trên nhánh codex/rc35. Dùng hướng dẫn RC34 tới bước giải nén V19.1, sau đó chạy các lệnh dưới đây trong cùng thư mục và môi trường.
+
+```bash
+for part in 1 2; do
+  curl -fsSL --retry 4 "$release/73efootball-recourse-V9%2B.part${part}.rar" -o "$work/v9.part${part}.rar"
+done
+(cd "$work" && unrar e -y v9.part1.rar '*.apk')
+unzip -p "$work/73efootball-recourse-V9+.apk" assets/resource-bootstrap/resources.zip > "$work/resources.zip"
+python3 -Bu rc33/package.py "$work/FULL8-RC32.7-Gameplay.zip" "$work/out351" "$work/73efootball-V19.1.apk" "$work/resources.zip"
+(cd "$work/out351" && sha256sum -c SHA256SUMS)
+```
+
+- rc35/national.py đọc ba tệp gốc trong rc35/kits và chuyển từng mảnh sang ảnh 1024 × 1024. rc33/squads.json giữ số thư mục cố định cho ảnh. Hàm routes gán mã đội thật khi chèn dữ liệu vào myleague_worlds.RETRO của 18 tuyển còn lại. Giữ lựa chọn đã lưu của người dùng. Ví dụ Brazil 45 dùng 737280 và 737281. Bồ Đào Nha dùng 5160 × 16384 = 84541440 và 84541441. Đừng đổi số thư mục để sửa mã trong trận.
+- rc35/printing.py tạo lớp in cho bộ tùy chỉnh. rc33/uniforms.py giải mã lại sau đóng gói. Đối chiếu bài thử ở rc33/check.py và ảnh trong textures/index.html. Với ảnh menu dạng _f, ghi rõ mô hình 3D chỉ là ước lượng. Không gán bộ của câu lạc bộ theo tên texture tìm được trong bin.
+- rc35/mesh.py đọc lưới và khớp, rc35/view.js vẽ WebGL, rc35/loader.js nạp chuyển động khi chọn, rc35/qa.py kiểm tra gói và dựng ảnh so sánh. Nếu thay lưới, kiểm tra vùng cổ, hai bên tay, đường ráp quần, bắp chân và nhãn in trước sau.
+- rc35/flight.js ghép vào rc30-tune.js khi dựng. Kiểm tra cả rc33/tune_check.py và rc33/ui_check.py qua lệnh đóng gói. Tách kết quả lưu mô phỏng với hiệu quả vật lý trong trận.
+- Mốc máy dựng gồm kiểm tra dữ liệu, giao diện, gateway, mã kit chọn mặc định và ZIP. Mốc Android cần ảnh hoặc video thật từ thiết bị, gồm vào trận, bảng thành tích hai đội, tỷ lệ in và mở lại mùa.
+
 ## RC34 · nhánh codex/rc34
 
 Đọc rc34/README.md khi cài hoặc thử trên Android. Gói nhỏ RC34 dùng cho RC33 Preview hoặc RC32.7 Gameplay sạch. Gói đầy đủ dùng cho V19.1 với Resource v9. Phần RC33 và RC32 bên dưới ghi quy trình ở các nhánh cũ. Trên nhánh này rc33/package.py và .github/workflows/rc33.yml đã chuyển sang RC34.
