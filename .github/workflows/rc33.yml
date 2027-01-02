@@ -20,8 +20,9 @@ jobs:
           echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
           unzip -Z1 base.zip | grep -Ei '(select.team|league|ziru|ml_comp|app.imy)' | head -70
           unzip -p base.zip assets/chaquopy/app.imy > app.zip
-          unzip -Z1 app.zip | grep -Ei '(league|ziru|ml_comp)'
           unzip -q base.zip 'assets/gateway-release/work/tools/*.py'
+          unzip -p base.zip assets/gateway-release/work/tools/libselect_team.so > menu.so
+          nm -D --defined-only menu.so | grep -Ei "(team|comp|league|menu|list|roster)" | cut -c1-140 || true
           cd assets/gateway-release/work/tools
           sed -n '151,210p;285,316p;360,412p' myleague_73.py
           grep -inE 'league|menu|team_list|competition|native_team' select_team_runtime.py | cut -c1-170
