@@ -19,6 +19,8 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     attribute float slot;
     uniform vec4 rig[201];
     uniform vec4 camera;
+    uniform mediump float sceneMode;
+    varying vec3 tint,rest;
     varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
@@ -32,8 +34,10 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
                +joint(bones.z)*weights.z+joint(bones.w)*weights.w;
       vec3 p=(skin*vec4(pos*.01,1.)).xyz;
       vec2 depth=vec2(-camera.y,camera.x);
+      if(sceneMode>1.5)p=pos;
+      tint=weights.xyz;rest=pos*.01;
       float d=dot(p.xy,depth);
-      vec3 n=mat3(skin)*normal;
+      vec3 n=sceneMode>1.5?normal:mat3(skin)*normal;
       lightNormal=vec3(dot(n.xy,camera.xy),dot(n.xy,depth),n.z);
       tex=uv;surface=slot;
       // Project once in the bind pose. The mobile atlas stretches over the
@@ -49,11 +53,40 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     varying vec3 lightNormal;
     uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint;
     uniform vec3 collar;
+    uniform mediump float sceneMode;
+    varying vec3 tint,rest;
 
     void main(){
       vec3 n=normalize(lightNormal);
       vec3 base;
-      if(surface>10.5)discard;
+      if(sceneMode>1.5){
+        base=tint;
+        if(!gl_FrontFacing && n.y<0.) n=-n;
+      }
+      else if(sceneMode>.5 && (surface<5.5 || surface>8.5)){
+        if(surface>11.5)base=vec3(.69,.43,.30);
+        else if(surface>9.5||surface<.5||abs(surface-4.)<.49)discard;
+        else if(surface<1.5){
+          if(rest.z>80.)discard;
+          base=vec3(.69,.43,.30);
+        }
+        else if(surface<2.5){
+          base=vec3(.93,.935,.97)*(1.-.025*cos(rest.z*6.));
+          if(abs(rest.z-45.)<.6||abs(rest.z-43.)<.55)base=vec3(.15,.21,.3);
+        }
+        else if(surface<3.5){
+          base=vec3(.947,.955,.966)*(.95+.042*cos(rest.x*1.45+rest.z*.13));
+          if(abs(rest.x)>18.3&&rest.z<96.)base=vec3(.26,.28,.31);
+          if(rest.y>9.&&rest.x>8.&&rest.x<14.&&rest.z>68.&&rest.z<78. &&
+            (rest.z>76.4||abs(rest.x-10.0-(rest.z-68.)*.4)<.85))base=vec3(.08,.105,.17);
+        }
+        else {
+          base=mix(vec3(.116,.09,.137),vec3(.85,.18,.143),smoothstep(10.,20.,rest.y));
+          if(rest.z<2.)base=vec3(.14,.14,.15);
+        }
+      }
+      else if(surface>11.5)base=vec3(.69,.46,.34);
+      else if(surface>10.5)discard;
       else if(surface>9.5)base=collar*.78;
       else if(surface<.5){
         base=texture2D(kit,tex).rgb;
@@ -100,7 +133,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     gl.bufferData(target,raw,gl.STATIC_DRAW);return b;
   }
   function join(name){
-    const chunks=parts.map(p=>bytes(p[name]));
+    const chunks=parts.map(p=>name==="slot"&&p.name==="hands"?bytes(p[name]).fill(12):bytes(p[name]));
     const all=new Uint8Array(chunks.reduce((n,s)=>n+s.length,0));
     let offset=0,count=0;
     for(const [i,s] of chunks.entries()){
@@ -121,6 +154,32 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     const loc=gl.getAttribLocation(program,name);
     bindings.push(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);});
     gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);
+  }
+  const sceneMode=uniform("sceneMode");
+  const dynamic=gl.createBuffer();buffers.push(dynamic);
+  let fabric;
+  function runout(f,cam){
+    if(gl.isContextLost())throw Error("WebGL context lost");
+    const seq=window.RC35Runout;
+    fabric ||= seq.geometry();
+    const state=seq.pose(f,joints,parent);
+    seq.pack(state,joints,packed);last=state.P;
+    const v=fabric(f,state);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniform4fv(rig,packed);
+    gl.uniform4f(camera,Math.cos(cam[0]),Math.sin(cam[0]),cam[1],cam[2]);
+    gl.uniform1f(sceneMode,1);
+    gl.drawElements(gl.TRIANGLES,triangles.length/2,gl.UNSIGNED_SHORT,0);
+    gl.uniform1f(sceneMode,2);
+    try{
+      for(const name of ["bones","slot","uv"])gl.disableVertexAttribArray(gl.getAttribLocation(program,name));
+      gl.bindBuffer(gl.ARRAY_BUFFER,dynamic);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);
+      for(const [i,key] of ["pos","normal","weights"].entries()){
+        gl.vertexAttribPointer(gl.getAttribLocation(program,key),3,gl.FLOAT,false,36,i*12);
+      }
+      gl.drawArrays(gl.TRIANGLES,0,v.length/9);
+    }finally{gl.uniform1f(sceneMode,0);bindings.forEach(bind=>bind());}
+    return canvas;
   }
   const triangles=join("tri");
   buffer(gl.ELEMENT_ARRAY_BUFFER,triangles);
@@ -293,5 +352,5 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     outfitId++;buffers.forEach(b=>gl.deleteBuffer(b));textures.forEach(t=>gl.deleteTexture(t));
     gl.deleteProgram(program);gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
-  return {draw,dispose,dress,joints:()=>last};
+  return {draw,runout,dispose,dress,joints:()=>last};
 };
