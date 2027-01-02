@@ -4,10 +4,11 @@ import os
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=['--enable-unsafe-swiftshader'])
     p=b.new_page()
+    p.on("console",lambda m: print(m.text[:160]))
     p.add_script_tag(path=str(Path(__file__).resolve().parents[1]/'rc35/view.js'))
     print(p.evaluate("""async()=>{
     const enc=a=>btoa(String.fromCharCode(...new Uint8Array(a.buffer)));
-    const image=document.createElement('canvas').toDataURL().split(',')[1];
+    const pixel=document.createElement('canvas');pixel.width=pixel.height=8;const image=pixel.toDataURL().split(',')[1];
     const part={n:3,tri:enc(new Uint16Array([0,1,2]))};
     for(const [k,n] of Object.entries({pos:6,normal:3,uv:4,bones:4,weights:4,slot:1}))part[k]=enc(new Uint8Array(3*n));
     const bind=Array.from({length:67},(_,i)=>[i%2,0,i]);
@@ -22,7 +23,7 @@ with sync_playwright() as pw:
       const canvas=v.draw(enc(raw),t??0,0,.99,113,false,t===null?'':'Raise');
       const gl=canvas.getContext('webgl'),pixels=new Uint8Array(720*580*4);
       gl.readPixels(0,0,720,580,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-      if(gl.getError())throw Error('WebGL state error');
+      const error=gl.getError();if(error)throw Error('WebGL '+error+' at '+t);
       let area=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i])area++;
       samples.push(area);
     }

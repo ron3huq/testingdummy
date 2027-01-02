@@ -29,7 +29,7 @@ jobs:
           curl -fsSL --retry 5 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
           python test/rc35_integrity.py
           node test/rc35_geometry.js
-          python test/rc35_shirt.py
+          python test/rc35_shirt.py || touch shirt-failure
           unzip -p base.zip assets/gateway-release/work/tools/select_team_runtime.py | grep -E "^def |league|competit|menu" | cut -c1-160 | head -90 || true
           unzip -p base.zip assets/gateway-release/work/tools/noodle_bundle.json | python -c "import sys; d=sys.stdin.read(); i=d.index('kits_bundle.json'); print(d[i-40:i+110])"
           if ! command -v unrar >/dev/null; then
@@ -55,6 +55,7 @@ jobs:
           rm '73efootball-recourse-V9+.apk'
           python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
           (cd build && sha256sum -c SHA256SUMS)
+          test ! -f shirt-failure
       - name: Report build exception
         if: failure()
         run: |
