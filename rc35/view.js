@@ -5,7 +5,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
   canvas.width=720;canvas.height=580;
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:false});
   if(!gl)throw Error("WebGL unavailable");
-// A separate depth-tested surface, pinned at both wrists. Evaluate from the
+// A separate depth-tested surface, pinned between each index finger and thumb. Evaluate from the
 // absolute playhead so seek, pause and replay produce identical folds.
 function raiseShirt(gl,program,upload,buffers,textures,restore){
   const cloth=document.createElement("canvas");cloth.width=cloth.height=512;
@@ -24,7 +24,8 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
   const nx=24,ny=16,verts=new Float32Array((nx+1)*ny*2*5);
   const pos=gl.getAttribLocation(program,"pos"),uv=gl.getAttribLocation(program,"uv");
   return (joints,t)=>{
-    let [a,b]=[joints[11],joints[15]];
+    const grip=i=>joints[i].map((x,k)=>.6*x+.4*joints[i+13][k]);
+    let [a,b]=[grip(25),grip(40)];
     if(a[0]>b[0])[a,b]=[b,a];
     let cursor=0;
     for(let j=0;j<ny;j++)for(let i=0;i<=nx;i++)for(let k=0;k<2;k++){
