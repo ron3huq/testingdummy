@@ -881,7 +881,7 @@
 +    }
 +    async function poseStudio(mode){
 +      const shape=mode==="body";
-+      head(shape?"Body proportions":"Running & dribbling",true);clear();loading();
++      head(shape?"Body proportions":"Animation",true);clear();loading();
 +      const revision=s.revision,read=opts=>ed("studio",{...req(),mode,...opts});
 +      let data;try{data=await read({});}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
 +      if(revision!==s.revision)return;
