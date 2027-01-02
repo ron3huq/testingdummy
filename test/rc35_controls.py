@@ -138,6 +138,24 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.get_by_label("Reference kit").select_option("8")
     assert capture() != away
     assert not saves
+    assert page.get_by_text("CR7 · Gesture studies",exact=True).count()==0
+    tap("CR7 · Shirt off")
+    wait_clip("CR7-RUNOUT")
+    assert not page.get_by_text("Save celebrations",exact=True).is_visible()
+    for value,target in [(0,0),(350,98),(550,154),(1000,280),(350,98)]:
+        page.get_by_label("Scene timeline").fill(str(value))
+        page.wait_for_function("n=>+document.querySelector('#rsq canvas').dataset.frame===n",arg=target)
+        if value==350:
+            frame_image=capture()
+            if 'cloth' in locals():assert cloth==frame_image
+            cloth=frame_image
+    tap("Rotate")
+    assert capture()!=cloth
+    tap("Goal #212")
+    wait_clip("0460")
+    assert page.get_by_label("Celebration ID").input_value()=="212"
+    assert not saves
+    print("CR7 start, pull, throw, finish, seek, rotate and card isolation passed")
     print("Card 4522, Goal 212, kit switching, zoom and frame step passed")
     page.evaluate("""()=>{
         const canvas=document.querySelector('#rsq canvas');

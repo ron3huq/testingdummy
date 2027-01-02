@@ -50,8 +50,9 @@
       const note=label("p","Loading local scenes…"),owner=label("p","");
       const pick=el("select",{style:"max-width:56%;min-height:38px;min-width:136px"});
       pick.setAttribute("aria-label","Preview scene");
+      let playingRun=false;
       const tabs=Object.keys(names).map(k=>btn(names[k],()=>{
-        if(key===k)return;
+        if(key===k&&!playingRun)return;
         key=k;query.value="";redraw(true);showCard();
       }));
       const query=el("input",{type:"search",placeholder:"Name, card ID or #code",style:"width:100%"});
@@ -65,6 +66,7 @@
       const mapped=()=>window.RC34Links?.[key]?.[cur[key]];
       const variants=row();
       function selectScene(code){
+        if(playingRun)sceneMode(false);
         selected=code;pick.value=code;
         studio.load(code,tracks[code]);
         link.disabled=!code||!cur[key];
@@ -163,12 +165,29 @@
       references.ontoggle=()=>{if(!references.open&&codes.length)showCard();};
       const ids=row(btn("‹ Previous",()=>stepId(-1)),idLabel,btn("Next ›",()=>stepId(1)));
       for(const b of ids.querySelectorAll("button"))b.style.cssText="min-height:44px;flex:1;font-size:15px";
-      s.body.replaceChildren(row(...tabs),studio.panel,ids,save,note,search,references);
+      const sprint=btn("CR7 · Shirt off",()=>{
+        sceneMode(true);studio.load("CR7-RUNOUT",null);
+        note.textContent="Full sequence · Editor only · Card unchanged";
+        s.body.scrollTop=0;
+      });
+      sprint.disabled=true;
+      const actions=el("div",{},ids,save),options=el("div",{},search,references);
+      function sceneMode(enabled){
+        playingRun=enabled;
+        actions.hidden=options.hidden=enabled;
+        sprint.setAttribute("aria-pressed",String(enabled));
+        sprint.style.color=enabled?"#ffd779":"";
+        tabs.forEach((tab,i)=>{
+          const current=!enabled&&Object.keys(names)[i]===key;
+          tab.style.color=current?"#ffd779":"";tab.setAttribute("aria-pressed",String(current));
+        });
+      }
+      s.body.replaceChildren(row(...tabs,...(studio.isRonaldo?[sprint]:[])),studio.panel,actions,note,options);
       redraw(true);showCard();
       try{
         tracks=await library();
         if(revision!==s.revision)return;
-        codes=Object.keys(tracks).sort();
+        codes=Object.keys(tracks).sort();sprint.disabled=!codes.length;
         for(const n of codes)pick.append(el("option",{value:n,textContent:"Scene "+n+" · "+(tracks[n][0]/30).toFixed(1)+" s"}));
         redraw(false);showCard();
       }catch(e){if(revision===s.revision)note.textContent=e.message;}

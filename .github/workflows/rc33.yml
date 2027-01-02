@@ -2,8 +2,7 @@ name: RC35 local validation only
 on:
   workflow_dispatch:
   push:
-    branches-ignore: [codex/rc35-validation]
-    paths: [test/**, rc33/**, rc34/**, rc35/view.js, kitbuilder/kitbuild.py, .github/workflows/rc33.yml]
+    paths: [rc33/**, rc34/**, test/rc35_controls.py, test/rc35_runout.js, .github/workflows/rc33.yml]
 permissions:
   contents: read
   actions: read
@@ -59,6 +58,7 @@ jobs:
           rm '73efootball-recourse-V9+.apk'
           python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
           (cd build && sha256sum -c SHA256SUMS)
+          node test/rc35_runout.js build/payload/assets/launcher
           old=$(find old352 -name 'FULL8-RC35.2.zip' -print -quit)
           test -f "$old"
           python test/rc35_overlay.py build/FULL8-RC35.5.zip build/RC35.5-over-*.zip "$old"

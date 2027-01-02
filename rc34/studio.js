@@ -16,6 +16,7 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
+      let pitch=null,runout=false,kitBox=null;
       let duration=0,follow=gallery,firstFrame=0,sourceFrames=0;
       const full=button("Full scene",()=>{
         span=span===duration?97/30:duration;
@@ -37,6 +38,7 @@
       let inspect=null,wait=0,teamKey="6",side="home";
       const current=()=>gallery?code:inspect?.[0]||model?.moves[pose]?.[variantIndex]?.[0];
       function updateCaption(){
+        if(runout){caption.textContent=failed?"Scene unavailable. Return to Goal.":"CR7 · White kit · Editor only";return;}
         if(failed){caption.textContent="3D unavailable · approximate joint diagram";return;}
         if(!viewer)return;
         const identity=isRonaldo?"Ronaldo · 4522":"Base face";
@@ -50,6 +52,13 @@
         canvas.setAttribute("aria-busy","true");
         const revision=version;
         if(!model||!viewer)return;
+        if(runout){
+          clearTimeout(wait);
+          if(!window.RC35Pitch||!window.RC35Runout){failed=true;updateCaption();return;}
+          pitch ||= window.RC35Pitch();
+          raw="CR7-RUNOUT";failed=false;last=performance.now();
+          canvas.setAttribute("aria-busy","false");updateCaption();return;
+        }
         if(!gallery){
           const items=inspect?[inspect]:model.moves[pose];
           if(inspect)variantIndex=0;
@@ -116,7 +125,8 @@
         };
         kitTeam.onchange=changeKit;
         flip.onclick=()=>{side=side==="home"?"away":"home";flip.textContent=side==="home"?"Home":"Away";changeKit();};
-        more.append(el("div",{style:nav.style.cssText},kitTeam,flip));
+        kitBox=el("div",{style:nav.style.cssText},kitTeam,flip);
+        kitBox.style.display=runout?"none":"flex";more.append(kitBox);
         const v=await window.RC35View(data,isRonaldo,values,teamKey,ctx.id);
         if(closed){v.dispose();return;}
         viewer=v;queueTrack();
@@ -159,8 +169,17 @@
         return point;
       }
       function load(id,row){
+        const previous=runout;
+        runout=id==="CR7-RUNOUT";
+        if(previous||runout){
+          focus=false;closeup.textContent="Face";zoom=1;pan=null;
+          closeup.hidden=runout;followButton.hidden=runout;
+          if(kitBox)kitBox.style.display=runout?"none":"flex";
+          yaw=baseYaw=0;
+        }
         full.hidden=true;duration=0;time=0;code=id||"";clip=null;ceiling=215;span=0;
-        range.disabled=!row;range.value=0;
+        range.disabled=!row&&!runout;range.value=0;
+        if(runout)duration=span=(window.RC35Runout?.last||280)/30;
         if(row){
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
@@ -320,15 +339,29 @@
       function frame(now){
         if(!canvas.isConnected||s.root.hidden){dispose();return;}
         requestAnimationFrame(frame);
-        if(document.hidden||now-last<33)return;
+        if(document.hidden){last=now;return;}
+        if(now-last<1000/61)return;
         const dt=Math.min(.06,(now-last)*.001);last=now;
         // Keep the last complete frame while loading. Never mix the joint diagram into playback.
         if(!raw&&!failed)return;
         if(!dirty&&(paused||(!raw&&!clip&&pose==="Stand")))return;
-        if(!paused&&gallery&&clip&&time+dt*speed>=span){
+        if(!paused&&gallery&&(clip||runout)&&time+dt*speed>=span){
           time=span;setPause(true);
         }else if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
         if(span)range.value=Math.round(1000*time/span);
+        if(runout){
+          if(!viewer||!raw||failed)return;
+          try{
+            const rendered=pitch(viewer,time*30,yaw,zoom);
+            c.setTransform(1,0,0,1,0,0);
+            c.drawImage(rendered,-80,0);
+            canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=code;
+            canvas.dataset.frame=String(Math.round(time*30));dirty=false;
+          }catch(error){
+            failed=true;setPause(true);updateCaption();canvas.dataset.track="";
+          }
+          return;
+        }
         const points=clip?sample(time):locomotion(time);
         if(clip&&follow&&!paused&&!focus){
           // Smoothly follow the shoulders, ignoring unstable angles when tilted.
@@ -391,7 +424,7 @@
         render();
       }
       requestAnimationFrame(frame);
-      return {panel,browser,load,choose,nav,range,more,
+      return {panel,browser,load,choose,nav,range,more,isRonaldo,
         framePart:key=>{region=key;autoCrop=!!key;dirty=true;},
         update:key=>{
         const action=({51:"Dribble",52:"Dribble",53:"Dribble",54:"Run",55:"Run",56:"Free kick",57:"Penalty",58:"Corner"})[key];
