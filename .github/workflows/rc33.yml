@@ -18,9 +18,16 @@ jobs:
           git ls-files | grep -Ei '(select.team|myleague_73|my_league.py|league.*cpp)' | head -70 || true
           curl -fsSL --retry 4 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
           echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
+          unzip -Z1 base.zip | grep -Ei '(select.team|league|ziru|ml_comp|app.imy)' | head -70
+          unzip -p base.zip assets/chaquopy/app.imy > app.zip
+          unzip -Z1 app.zip | grep -Ei '(league|ziru|ml_comp)'
           unzip -q base.zip 'assets/gateway-release/work/tools/*.py'
           cd assets/gateway-release/work/tools
-          ls | grep -Ei 'league|select|team|ziru'
-          grep -nE '518|113|competitio[n_]s?|select_team' myleague_73.py myleague_worlds.py | cut -c1-210
-          grep -nE 'def |518|113' *select*py my_league.py | head -160 | cut -c1-175 || true
-          grep -nE 'team_ids|competition_registry|SELECT_TEAM|GET_COMPETITION' *.py | grep -E '(league|ziru|select)' | cut -c1-190 | head -130
+          sed -n '151,210p;285,316p;360,412p' myleague_73.py
+          grep -inE 'league|menu|team_list|competition|native_team' select_team_runtime.py | cut -c1-170
+          grep -nE 'start_season|competition_registry|CMD_.*LEAGUE|CMD_.*TEAM_LIST' *.py | cut -c1-165 | head -110
+          python - <<'PY'
+          import json
+          for k,v in json.load(open('../../../../rc33/squads.json')).items():
+              if v['row']['competition']==518:print(k,v['name'])
+          PY
