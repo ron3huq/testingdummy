@@ -34,7 +34,7 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
       const fold=2.4*Math.sin(23*u+shift+v)*(.3+v);
       const lerp=d=>a[d]+u*(b[d]-a[d]);
       verts[cursor++]=lerp(0)+v*(shift*3+(u-.5)*(64-(b[0]-a[0])));
-      verts[cursor++]=lerp(1)+v*(fold+shift*3)+mid*2;
+      verts[cursor++]=lerp(1)+v*(fold+shift*3)+mid*(2+7*Math.sin(Math.PI*v));
       verts[cursor++]=lerp(2)-v*64-mid*(4+v*shift)+v*fold*.38;
       verts[cursor++]=u;verts[cursor++]=v;
     }

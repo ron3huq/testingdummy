@@ -1,4 +1,4 @@
-name: CR7 gesture footage
+name: CR7 gesture footage with cloth clearance
 on:
   push:
     paths: ['rc35/film.py', '.github/workflows/rc35-film.yml']
