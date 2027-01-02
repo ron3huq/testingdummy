@@ -44,6 +44,38 @@ def start(app, root):
             raise RuntimeError(str(result["error"])[:100])
         return result
 
+    import myleague_73, my_league, ml_super_league, ziru_data
+    menu=dict(rc30tac='season_picker')
+    info=raw(menu)
+    print('New season slots',[(c['id'],c['name'],len(c['teams'])) for c in info['leagues']],flush=True)
+    reg=ziru_data.competition_registry()['competitions']
+    print('Registry',[(k,reg.get(k,{}).get('name'),len(reg.get(k,{}).get('team_ids',[]))) for k in ('113','518')],flush=True)
+    assert info['selection'] is None
+    for c in info['leagues']:
+        cid=c['id']
+        assert len(c['teams'])==20
+        for team in c['teams']:
+            if cid==518 and not team['added']:continue
+            choice=dict(competition=cid,team=team['id'])
+            assert raw(dict(menu,selection=choice))['selection']==choice
+            for key,value in [('played',{'1':{}}),('active',True),('schedule_v2',[{}])]:
+                existing=dict(competition_id=518,team_id=1,fixture=1,season=1)
+                existing[key]=value
+                before=json.dumps(existing)
+                assert not myleague_73.selected_season(existing,myleague_worlds.config(),my_league.fixtures)
+                assert json.dumps(existing)==before
+            state=dict(competition_id=113,team_id=1,fixture=1,season=1,played={})
+            ml_super_league.start_season(state)
+            assert state['team_id']==team['id'] and state['competition_id']==cid
+            assert len(my_league.fixtures(state))==(38 if cid==113 else 57)
+            assert raw(menu)['selection'] is None
+    raw(dict(menu,selection=choice))
+    assert raw(dict(menu,selection=None))['selection'] is None
+    try:myleague_73.season_picker(dict(selection=dict(competition=518,team=9999999)))
+    except ValueError:pass
+    else:raise AssertionError('invalid team accepted')
+    print('World Cup and Y17 initial draws, existing season guards and cancel passed',flush=True)
+
     def call(name, msg):
         return raw(dict(rc30ed="call", action=name, req=msg))
 

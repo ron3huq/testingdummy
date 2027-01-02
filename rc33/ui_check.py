@@ -15,6 +15,10 @@ state=dict(competition_id=113,team_id=8,season=1,played={str(i):dict(matches=[
     cpu_player_stats=[dict(team_id=24,player_id=123,goal=1,assist=0)]) for i in (1,2)})
 def bridge(req):
     if req.get('rc30ed')=='studio':return editor._studio(module,req)
+    if req.get('rc30tac')=='season_picker':
+        import myleague_73
+        myleague_73._season_file=lambda:Path(tmp)/'selection.json'
+        return tactics.handle(req)
     if req.get('rc30tac')=='results':return tactics._matchday(state,req)
     if req.get('rc30tac'):
         import json
@@ -80,17 +84,31 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.locator(".u-x").first.tap()
     page.close()
     page=open_tab('squad')
-    for label,control in [('Player Model','input[type=range]:not([aria-label="Scene timeline"])'),('Animation','select[aria-label]:not([aria-label^="Reference"])')]:
+    for label,control in [('Player Model','input[type=range]:not([aria-label="Scene timeline"])'),('Animation','select[aria-label]:not([aria-label^="Reference"]):not([aria-label="Edit field"])')]:
         page.evaluate("RC30Squad.player({team:{id:8},comp:113,name:'Test',role:0,id:8574,teams:[]})")
         tap(label)
         page.locator('#rsq canvas').wait_for()
         assert page.locator('#rsq '+control).count()==(11 if label.startswith('Player') else 8)
         tap('Rotate')
-        if label.startswith('Animation'):page.get_by_role('button',name='Dribble',exact=True).tap()
+        if label.startswith('Animation'):
+            for k,expected in [('56','Free kick'),('51','Dribble'),('57','Penalty'),('58','Corner'),('54','Run')]:
+                page.get_by_label('Edit field').select_option(k)
+                assert page.get_by_label('Reference action').input_value()==expected
         tap('Pause')
     page.close()
     page=open_tab('tactics')
     page.evaluate('void RC30Teams.open()')
+    tap('My League · New season')
+    pick=page.get_by_label('New season team')
+    pick.wait_for()
+    assert pick.locator('option').count()==20
+    tap('Y17 Champion League')
+    pick.select_option('327')
+    tap('Use for next season')
+    page.get_by_text('Next season · Y17 Champion League · Napoli',exact=True).wait_for()
+    tap('Clear selection')
+    page.get_by_text('No selection · Use in-game choice',exact=True).wait_for()
+    tap('‹ Teams')
     tap('Match results · Current season')
     page.locator('#tac select').first.select_option('1')
     page.get_by_text('1 – 1',exact=True).first.wait_for()

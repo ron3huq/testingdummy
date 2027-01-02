@@ -124,12 +124,12 @@
 +      if(revision!==s.revision)return;
 +      const display={...other?.baseline,...other?.values,...draft};
 +      const studio=stage(mode,display);
-+      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2;max-height:62vh;overflow:auto";
-+      s.body.replaceChildren(studio.panel,studio.browser,...(ctx.originalEditor?[el("button",{class:"r-chip",textContent:shape?"More body settings":"Copy or edit motion",onclick:()=>{home();ctx.originalEditor();}})]:[]),el("p",{class:"r-hint",textContent:"Reference clips and card settings are independent. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
++      // One setting at a time, in the same scroll container as the stage.
++      const fields=fieldEditor(studio,shape,ctx,data);
        const controls=[];
        for(const f of data.fields){
          const key=shape?f:String(f.index);
-@@ -871,9 +810,22 @@
+@@ -871,10 +810,24 @@
          if(!shape)for(const id of [...new Set([base[key],...f.choices])])input.append(el("option",{value:id,textContent:id}));
          input.style.cssText="width:100%;min-height:36px";
          input.setAttribute("aria-label",label);input.value=base[key];
@@ -137,7 +137,7 @@
 +        input.oninput=()=>{display[key]=draft[key]=+input.value;mark.textContent=input.value;studio.update(shape?null:key);};
          controls.push(()=>{input.value=base[key];input.oninput()});
 -        s.body.append(el("div",{class:"r-card"},label+" · ",mark,input));
-+        const field=el("div",{class:"r-card"},label+" · ",mark);
++        const field=el("div",{class:"r-card",style:"padding:8px;margin:4px 0"},...(shape?[mark]:[]));
 +        if(shape)field.append(input);
 +        else{
 +          const locked=f.choices.length<2;
@@ -150,11 +150,13 @@
 +          if(locked)field.append(" · Fixed",input);
 +          else field.append(el("div",{style:"display:flex;gap:8px;align-items:center"},arrow("−",-1),input,arrow("+",1)));
 +        }
-+        s.body.append(field);
++        fields.add(key,label,field);
        }
++      fields.finish();
        s.body.append(el("button",{class:"r-btn",textContent:"Restore opening values",onclick:()=>controls.forEach(fn=>fn())}));
        if(data.owned)s.body.append(saveBar(shape?"Save proportions":"Save motion",async()=>{
-@@ -920,53 +872,7 @@
+         const values=Object.fromEntries(Object.entries(draft).filter(([k,v])=>base[k]!==v));
+@@ -920,53 +873,7 @@
        watcher.observe(s.root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
        wrap.append(label,video,file,erase);return {wrap,show};
      }

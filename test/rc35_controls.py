@@ -138,9 +138,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         tap("‹ Previous")
     wait_clip("0077")
     assert page.evaluate("flashes.length")==0
-    tap("Full scene")
     tap("Highlight")
+    tap("Full scene")
     player("Animation")
+    tap("Playback options")
     actions = page.evaluate("Object.keys(RC35Data.moves)")
     assert len(actions) == 27
     for name in actions:

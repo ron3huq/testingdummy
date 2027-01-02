@@ -51,6 +51,23 @@ for patch in [HERE/'changes.patch', STUDIO/'changes.patch']:
     subprocess.run(['patch','-p1','--batch','--forward','--fuzz=0','-i',patch], cwd=ROOT, check=True)
 changes=sorted(changed)
 launcher=ROOT/'assets/launcher'
+def insert(path,marker,body):
+    text=path.read_text()
+    assert text.count(marker)==1 and path in changed,marker
+    path.write_text(text.replace(marker,body))
+
+league=TOOLS/'myleague_73.py'
+league.write_text(league.read_text()+'\n'+(MOBILE/'season.py').read_text())
+insert(league,'    def custom_season(s):','    def custom_season(s):\n        if selected_season(s,cfg,fixtures):return None')
+insert(TOOLS/'rc30_tactics.py','    if op in ("results","credit"):',"""    if op=='season_picker':
+        from myleague_73 import season_picker
+        with _lock:return season_picker(req)
+    if op in ("results","credit"):""")
+teams_js=launcher/'rc30-tactics.js'
+insert(teams_js,'  async function results(req={}) {',(MOBILE/'season.js').read_text()+'  async function results(req={}) {')
+insert(teams_js,'    body.append(history,chips,',"""    const leagues=el("button",{type:"button",class:"t-btn",textContent:"My League · New season"});
+    leagues.onclick=()=>seasonPicker();
+    body.append(leagues,history,chips,""")
 squad=launcher/'rc30-squad.js'
 source=squad.read_text()
 for token,fragment in [('STAGE','studio.js'),('CELEBRATE','celebrate.js')]:
@@ -129,16 +146,16 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
 delta = {p for p in files if original.get(p)!=updated[p]}
 assert delta.issuperset(changes)
-(ROOT/'README-RC35.3-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
-files.add(ROOT/'README-RC35.3-VI.md')
-sums = archive('FULL8-RC35.3',files,ROOT)
-sums += archive('RC35.3-over-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7',delta,ROOT)
+(ROOT/'README-RC35.4-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
+files.add(ROOT/'README-RC35.4-VI.md')
+sums = archive('FULL8-RC35.4',files,ROOT)
+sums += archive('RC35.4-over-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7',delta,ROOT)
 from gallery import publish
 run('../rc35/qa.py',launcher,textures)
 for case in ('controls','preview','flight'):
     run('../test/rc35_'+case+'.py',launcher)
 run('../test/rc35_gateway.py',APK,ROOT,SOURCE)
-run('../test/rc35_overlay.py',OUT/'FULL8-RC35.3.zip',next(OUT.glob('RC35.3-over-*.zip')),SOURCE)
+run('../test/rc35_overlay.py',OUT/'FULL8-RC35.4.zip',next(OUT.glob('RC35.4-over-*.zip')),SOURCE)
 publish(textures,records)
-sums += archive('RC35.3-Kit-Templates',textures.rglob('*'),textures)
+sums += archive('RC35.4-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

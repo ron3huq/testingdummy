@@ -2,7 +2,7 @@
     function stage(mode,values){
       const gallery=mode==="celebrations";
       const panel=el("div",{class:"r-card",style:"padding:7px;background:#11181f;overflow:hidden"});
-      const canvas=el("canvas",{width:560,height:580,style:"display:block;width:100%;max-height:44vh;object-fit:contain;touch-action:pan-y"});
+      const canvas=el("canvas",{width:560,height:580,style:`display:block;width:100%;max-height:${gallery?"42":"36"}vh;object-fit:contain;touch-action:pan-y`});
       canvas.setAttribute("aria-label","Player preview · drag sideways to turn");
       const c=canvas.getContext("2d"),nav=el("div",{style:"display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px"});
       const range=el("input",{type:"range",min:0,max:1000,step:1,value:0,style:"width:100%;margin:0;accent-color:#e8c980"});
@@ -70,10 +70,10 @@
         inspect=null;pose=name;variantIndex=index;select.value=name;time=0;setPause(false);queueTrack();
       }
       if(!gallery){
-        for(const name of ["Stand","Run","Dribble"])button(name,()=>choose(name,0));
+        
         for(const name of ["Stand","Walk","Run","Dribble","Free kick","Penalty","Corner","Keeper","Turn"])
           select.append(el("option",{value:name,textContent:name}));
-        select.value=pose;select.onchange=()=>choose(select.value,0);
+        select.value=pose;select.onchange=()=>{choose(select.value,0);panel.dispatchEvent(new Event("browse"));};
         variant.onclick=()=>{if(model)choose(pose,(variantIndex+1)%model.moves[pose].length);};
         prev.onclick=()=>{if(model){const n=model.moves[pose].length;choose(pose,(variantIndex+n-1)%n);}};
         extra.append(select,prev,variant);
@@ -91,7 +91,7 @@
             if(!Array.from(select.options).some(o=>o.value===name))
               select.append(el("option",{value:name,textContent:name}));
           }
-          setupBrowser();
+          select.value=pose;setupBrowser();
         }
         const id=String(ctx.team?.id);
         teamKey=data.uniforms[id]?id:isRonaldo?"6":"8";
@@ -157,7 +157,7 @@
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
           duration=span=row[0]/30;
-          if(code==="0077"&&row[0]>97){span=97/30;full.hidden=false;full.textContent="Full scene";}
+          if(code==="0077"&&row[0]>97){full.hidden=false;full.textContent="Highlight";}
           clip=new Int16Array(raw.length);
           for(let i=0;i<raw.length;i++){
             const n=raw.charCodeAt(i);clip[i]=(i%58&&n>=128)?n-256:n;
@@ -331,9 +331,9 @@
         if(["Front","Back view","Face","Zoom","−1f","+1f"].includes(b.textContent))additional.append(b);
       }
       more.append(additional,caption);
-      if(!gallery)panel.append(extra);
+      if(!gallery)more.append(extra);
       panel.append(canvas,range,nav,more);
-      if(!gallery)panel.append(caption);
+      
       const browser=el("details",{},el("summary",{textContent:"Animation library"}));
       function setupBrowser(){
         const groups=el("select",{style:"max-width:100%;height:34px"});
@@ -356,7 +356,7 @@
           for(const row of list.slice(start,start+30)){
             const b=el("button",{type:"button",textContent:row[2].replaceAll("_"," "),style:"overflow-wrap:anywhere"});
             b.onclick=()=>{
-              inspect=row;time=0;setPause(false);queueTrack();
+              panel.dispatchEvent(new Event("browse"));inspect=row;time=0;setPause(false);queueTrack();
               browser.open=false;panel.scrollIntoView({block:"nearest"});
             };
             hits.append(b);
@@ -371,9 +371,46 @@
         render();
       }
       requestAnimationFrame(frame);
-      return {panel,browser,load,update:key=>{
+      return {panel,browser,load,choose,update:key=>{
         const action=({51:"Dribble",52:"Dribble",53:"Dribble",54:"Run",55:"Run",56:"Free kick",57:"Penalty",58:"Corner"})[key];
-        if(action&&(inspect||pose!==action))choose(action,0);
+        if(action)choose(action,inspect||pose!==action?0:variantIndex);
         dirty=true;updateCaption();
       }};
+    }
+
+    function fieldEditor(studio,shape,ctx,data){
+      const picker=el("select",{style:"flex:1;min-width:0;height:42px;font-size:15px"});
+      picker.setAttribute("aria-label","Edit field");
+      const list=[],fields=el("div"),wrap=el("div");
+      const step=d=>{picker.selectedIndex=(picker.selectedIndex+d+list.length)%list.length;activate();};
+      const arrow=(label,d)=>el("button",{class:"r-chip",type:"button",textContent:label,style:"width:44px;height:44px",onclick:()=>step(d)});
+      const header=el("div",{style:"display:flex;align-items:center;gap:6px;margin-bottom:6px"},arrow("‹",-1),picker,arrow("›",1));
+      const hint=el("div",{class:"r-hint",style:"text-align:center;padding:4px"});
+      const add=(key,label,node)=>{
+        picker.append(el("option",{value:key,textContent:label}));
+        node.style.display="none";fields.append(node);list.push({key,node});
+      };
+      function activate(){
+        const k=picker.value;
+        for(const {key,node} of list)node.style.display=key===k?"":"none";
+        if(!shape&&k==="kick")studio.choose("Kick",0);
+        else studio.update(shape?null:k);
+        hint.textContent=shape?"Drag to rotate · Adjust with the slider":k==="kick"?"Kick · Reference only":"Reference motion · Save changes the card value";
+        s.body.scrollTop=0;
+      }
+      picker.onchange=activate;
+      studio.panel.addEventListener("browse",()=>{
+        for(const {node} of list)node.style.display="none";
+        picker.selectedIndex=-1;
+        hint.textContent="Browsing clips · Select a field above to resume editing";
+      });
+      function finish(){
+        if(!shape)add("kick","Kick",el("div"));
+        wrap.append(header,studio.panel,fields,hint,studio.browser);
+        if(ctx.originalEditor)wrap.append(el("button",{class:"r-chip",textContent:shape?"More body settings":"Copy or edit motion",onclick:()=>{home();ctx.originalEditor();}}));
+        if(!data.owned)wrap.append(el("p",{class:"r-hint",textContent:"Read only · Select an owned card to save."}));
+        s.body.replaceChildren(wrap);
+        if(list.length){picker.selectedIndex=0;activate();}
+      }
+      return {add,finish};
     }

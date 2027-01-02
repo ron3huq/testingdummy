@@ -1,4 +1,4 @@
-name: FULL8 RC35.3 national kits, mobile 3D and tuning
+name: FULL8 RC35.4 national kits, mobile 3D and tuning
 on:
   workflow_dispatch:
   push:
@@ -13,22 +13,55 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Inspect league selection and roster sources in public baseline
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Prepare build and UI tests
         run: |
-          git ls-files | grep -Ei '(select.team|myleague_73|my_league.py|league.*cpp)' | head -70 || true
-          curl -fsSL --retry 4 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
-          echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
-          unzip -Z1 base.zip | grep -Ei '(select.team|league|ziru|ml_comp|app.imy)' | head -70
-          unzip -p base.zip assets/chaquopy/app.imy > app.zip
-          unzip -q base.zip 'assets/gateway-release/work/tools/*.py'
-          unzip -p base.zip assets/gateway-release/work/tools/libselect_team.so > menu.so
-          nm -D --defined-only menu.so | grep -Ei "(team|comp|league|menu|list|roster)" | cut -c1-140 || true
-          cd assets/gateway-release/work/tools
-          sed -n '151,210p;285,316p;360,412p' myleague_73.py
-          grep -inE 'league|menu|team_list|competition|native_team' select_team_runtime.py | cut -c1-170
-          grep -nE 'start_season|competition_registry|CMD_.*LEAGUE|CMD_.*TEAM_LIST' *.py | cut -c1-165 | head -110
-          python - <<'PY'
-          import json
-          for k,v in json.load(open('../../../../rc33/squads.json')).items():
-              if v['row']['competition']==518:print(k,v['name'])
-          PY
+          python -m pip install -r rc33/requirements.txt
+          if command -v google-chrome >/dev/null; then
+            echo "CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Download RC32.7 and build from pinned input
+        run: |
+          curl -fsSL --retry 5 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
+          if ! command -v unrar >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y unrar
+          fi
+          for part in 1 2; do
+            file="73efootball-V19.1.part${part}.rar"
+            curl -fsSL --retry 4 -o "$file" "https://github.com/ron3huq/testingdummy/releases/download/releasee/$file"
+          done
+          echo "20e22d678a453cfca5318ca1f43487290c3fe2be7407ac44c179b4061c813d59  73efootball-V19.1.part1.rar" | sha256sum -c -
+          echo "6c0d1334d41efb4a7f489b566703498c7a69b011b05efc7f0ea15118a52e0c5d  73efootball-V19.1.part2.rar" | sha256sum -c -
+          unrar e -y 73efootball-V19.1.part1.rar '*.apk'
+          rm 73efootball-V19.1.part{1,2}.rar
+          for part in 1 2; do
+            curl -fsSL --retry 4 -o "v9.part${part}.rar" "https://github.com/ron3huq/testingdummy/releases/download/releasee/73efootball-recourse-V9%2B.part${part}.rar"
+          done
+          echo "166cba355bbe2b5c0ac7486cf2265a425873a5460de1cf981b635b836b16eeb8  v9.part1.rar" | sha256sum -c -
+          echo "ea3bf1fb08de3adacfbcfe6740df5a237e2c23041cae9d10d0ae849ff7496eb8  v9.part2.rar" | sha256sum -c -
+          unrar e -y v9.part1.rar '*.apk'
+          rm v9.part{1,2}.rar
+          unzip -p '73efootball-recourse-V9+.apk' assets/resource-bootstrap/resources.zip > resources.zip
+          rm '73efootball-recourse-V9+.apk'
+          python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
+          (cd build && sha256sum -c SHA256SUMS)
+      - name: Report build exception
+        if: failure()
+        run: |
+          if test -s build-error.log; then
+            tail -n 12 build-error.log | cut -c1-180 | while read -r line; do echo "::error::$line"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC35.4
+          compression-level: 0
+          path: |
+            build/*.zip
+            build/SHA256SUMS
+            rc35/README.md
+            rc33/squads.json

@@ -1,9 +1,12 @@
-# FULL8 RC35.3 · bản xem trước Android
+# FULL8 RC35.4 · bản xem trước Android
 
 Sao lưu APK đang dùng và dữ liệu lưu trước khi thử. Dùng lại khóa ký cũ trong MT Manager. Chọn một trong hai cách.
 
-- Với V19.1 và Resource v9, giải nén **FULL8-RC35.3.zip** và áp assets/ cùng classes5.dex theo quy trình FULL8.
-- Với RC35.2, RC35.1, RC35, RC34, RC33 Preview hoặc RC32.7 Gameplay sạch, áp **RC35.3-over-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7.zip** một lần. Chép đủ các tệp trong assets/launcher. Nếu đã thay kit hoặc dữ liệu khác, dùng bản đầy đủ trên bản sao sạch.
+- Với V19.1 và Resource v9, giải nén **FULL8-RC35.4.zip** và áp assets/ cùng classes5.dex theo quy trình FULL8.
+- Với RC35.3, RC35.2, RC35.1, RC35, RC34, RC33 Preview hoặc RC32.7 Gameplay sạch, áp **RC35.4-over-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7.zip** một lần. Chép đủ các tệp trong assets/launcher. Nếu đã thay kit hoặc dữ liệu khác, dùng bản đầy đủ trên bản sao sạch.
+
+## My League
+Trong Teams → My League · New season, chọn World Cup 2018 hoặc Y17 Champion League, chọn đội và nhấn Use for next season. Khi bắt đầu mùa mới, lựa chọn này thay lựa chọn trong game một lần. Dùng Clear selection để hủy trước khi bắt đầu. Không xóa mùa cũ. Danh sách gốc trong game có thể vẫn hiện tên English League. Y17 có thêm Lyon, Benfica, Porto và Napoli.
 
 ## Xem 3D
 
@@ -11,7 +14,7 @@ Trong **Players**, chọn thẻ, mở **Celebrations**, tìm #212, chọn **Goal
 
 Camera Follow xoay theo vai khi ăn mừng. Kéo ngang để xoay, nhấn **Front**, **Back view**, **Rotate**, **Zoom** hoặc **Face**. Nhấn **Pause** rồi dùng **−1f** và **+1f** hoặc thanh thời gian để xem từng khung. Nút **1×** chuyển tốc độ xem. Đầu của thẻ Ronaldo 4522 dùng SK_4522_Face từ Resource v9. Thẻ khác dùng đầu chung nếu không thuộc nhóm Ronaldo được nhận diện. Trang phục minh họa lấy từ bộ chọn đội tuyển. WebView cần WebGL. Khi không có 3D, nhãn báo mô hình khớp giản lược.
 
-**Player Model** đọc 11 tỷ lệ của thẻ. **Animation** có 27 nhóm với 151 đoạn chọn nhanh. Chọn **Kit poses** để kiểm tra chữ và số lưng ở nhiều góc, hoặc **Kick**, **Free kick**, **Throw-in**, **Wall**, **Penalty**, **Keeper**, **Turn** để xem dáng. Cảnh 0077 mặc định dừng ở khung 97 trước khi ngã. Chọn Full scene để xem toàn bộ. Bấm **Playback options → Back view** để nhìn từ phía sau theo hướng ban đầu. Chọn hành động và bấm **Clip** để đổi biến thể. Các đoạn tham khảo lấy từ V19.1, chưa xác minh ánh xạ ID dáng trong trận. Chọn cảnh và điều chỉnh ID thẻ là hai thao tác độc lập. Thẻ đã sở hữu mới lưu được tỷ lệ và dáng. Dùng − / + để chuyển giữa các giá trị thẻ hợp lệ. Hai mục tay 53 và 55 chỉ có 0. Kick là đoạn tham khảo, chưa xác định trường lưu dáng sút riêng.
+**Player Model** đọc 11 tỷ lệ của thẻ. **Animation** có 27 nhóm với 151 đoạn chọn nhanh. Chọn **Kit poses** để kiểm tra chữ và số lưng ở nhiều góc, hoặc **Kick**, **Free kick**, **Throw-in**, **Wall**, **Penalty**, **Keeper**, **Turn** để xem dáng. Cảnh 0077 phát trọn đoạn mặc định. Highlight xem riêng 97 khung đầu. Bấm **Playback options → Back view** để nhìn từ phía sau theo hướng ban đầu. Chọn một mục trên thanh trên cùng để đổi cả ô chỉnh và nhóm chuyển động. Trong Playback options, dùng Clip để duyệt các đoạn tham khảo. Các đoạn tham khảo lấy từ V19.1, chưa xác minh ánh xạ ID dáng trong trận. Chọn cảnh và điều chỉnh ID thẻ là hai thao tác độc lập. Thẻ đã sở hữu mới lưu được tỷ lệ và dáng. Dùng − / + để chuyển giữa các giá trị thẻ hợp lệ. Hai mục tay 53 và 55 chỉ có 0. Kick là đoạn tham khảo, chưa xác định trường lưu dáng sút riêng.
 
 Khung xem chiếu chữ và số lên lưng trước khi áp chuyển động, tránh chữ giãn theo vùng vai của ảnh trải vải. Trong bộ cài, các lớp chữ của Bồ Đào Nha và Pháp được nâng trong giới hạn ô chữ gốc. Vị trí thực khi game dựng hình chưa xác minh.
 
@@ -25,7 +28,7 @@ Mở **Gameplay tuning**, sau đó thử **Enter Game** trên bản sao. Đóng 
 
 Trong **Playback options**, chọn đội và **Home** hoặc **Away** để xem thử. Đây là lựa chọn cục bộ cho khung xem. Thẻ đội tuyển có trong danh sách World Cup dùng số áo tương ứng. Thẻ ngoài danh sách có thể không hiện tên hoặc số. Khi không biết đội, trình xem dùng Bồ Đào Nha cho Ronaldo hoặc Pháp cho đầu chung.
 
-Giải nén **RC35.3-Kit-Templates.zip** rồi mở **index.html**. Chọn một trong 20 đội tuyển để xem mặt trước và sau trên model. Mở **UV atlas** để xem từng phần của bộ đấu. Ảnh mẫu dùng số đội trưởng trong danh sách, kể cả khi đội trưởng là thủ môn. Cả hai bộ trong ảnh đều là trang phục cầu thủ sân.
+Giải nén **RC35.4-Kit-Templates.zip** rồi mở **index.html**. Chọn một trong 20 đội tuyển để xem mặt trước và sau trên model. Mở **UV atlas** để xem từng phần của bộ đấu. Ảnh mẫu dùng số đội trưởng trong danh sách, kể cả khi đội trưởng là thủ môn. Cả hai bộ trong ảnh đều là trang phục cầu thủ sân.
 
 Bồ Đào Nha dùng bộ đỏ, quần đỏ và tất xanh do chủ dự án gửi. Bộ trắng sân khách giữ bản dựng trước vì gói gửi lên chỉ có một bộ Bồ Đào Nha. Pháp dùng cả hai bộ được gửi, gồm áo xanh đậm với quần trắng, tất đỏ và áo trắng với quần xanh đậm, tất trắng. Tên, số ngực, số lưng và số quần dùng lớp in riêng. Số 7 đã chỉnh dáng. Chưa xác minh phông chữ và tỷ lệ trên Android.
 
