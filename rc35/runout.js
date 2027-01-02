@@ -83,7 +83,9 @@ window.RC35Runout=(()=>{
     [254,30,11,-42,28,10,-43],[259,20,12,-43,19,12,-43],
     [265,19,11,-44,18,12,-44],[280,21,10,-43,20,10,-43]
   ];
-  function pose(f,B,parent){
+  function pose(f,B,parent,friend=0){
+    const time=f;
+    if(friend)f-=friend===1?28:41;
     const E=(a,b)=>step(a,b,f),pulse=(a,b,c,d)=>E(a,b)-E(c,d);
     const run=1-E(186,208),strike=pulse(13,19,22,34);
     // Three speeds, beginning with the last strides of the penalty approach.
@@ -97,7 +99,7 @@ window.RC35Runout=(()=>{
       const a=parent[i];
       P[i]=p||add(P[a],turn(M[a],sub(B[i],B[a])));
     };
-    const [lean,twist,roll,look,nod]=curve(f,[
+    let [lean,twist,roll,look,nod]=curve(f,[
       [0,-.21,.08,.02,-.08,-.14],[14,-.24,.24,.06,0,-.28],
       [20,-.24,.24,.18,-.12,-.31],[26,-.12,-.4,.18,.07,-.2],
       [32,-.04,-.36,.12,.22,-.06],[39,-.29,.07,.03,.05,.02],
@@ -109,9 +111,15 @@ window.RC35Runout=(()=>{
       [154,-.16,.02,.06,.06,.06],[178,-.08,.04,0,.21,.06],
       [199,-.12,0,-.06,.13,.01],[208,-.31,.07,.04,-.1,-.69],
       [218,-.22,-.1,.08,-.17,-.5],[229,.02,-.08,.02,-.17,-.19],
-      [238,-.02,-.08,0,-.38,.02],[246,.05,-.09,-.03,-.38,.09],
-      [256,.055,-.13,0,-.25,.015],[265,.04,-.13,.01,-.22,.015],[280,.012,-.13,0,-.22,-.08]
+      [238,-.02,-.08,0,-.38,.02],[246,.05,-.14,-.03,-.46,.09],
+      [256,.055,-.28,0,-.52,.025],[265,.04,-.25,.01,-.49,.015],[280,.012,-.21,0,-.41,-.08]
     ]);
+    if(friend){
+      const sign=friend===1?1:-1;
+      lean=-.135+.125*E(188,220)+.037*sin(f*.19);
+      twist=-sign*.2;roll=.05*sin(.22*f);
+      look=-sign*(.35+.29*cos(.15*f));nod=.055+.135*sin(.18*f);
+    }
     const hipZ=lerp(104.2+1.1*sin(.28*f),98+7*bounce,run)-3*strike-5*pulse(200,206,211,219);
     const hipY=.18*run*rock, thorax=rot(lean+.029*run* cos(phase*2)+.025*chestLift,roll+.056*run*cos(phase),twist-hipY*(1-.77*strain));
     const pelvis=rot(-.06*run,-.053*run*cos(phase),hipY-.28*pulse(20,24,26,33));
@@ -142,7 +150,7 @@ window.RC35Runout=(()=>{
       M[leg]=point(leg,P[leg],knee);
       put(leg+1,point(leg+1,knee,foot),knee);
       put(leg+2,rot(ankle*run,0,-sign*(.12-.08*run)),foot);
-      const raise=pulse(51,69,95,104);
+      const raise=friend?0:pulse(51,69,95,104);
       put(arm-1,thorax);
       const shoulder=add(chest,turn(thorax,[sign*(19-1.45*raise),raise*4,raise*5]));
       put(arm,thorax,shoulder);
@@ -160,6 +168,14 @@ window.RC35Runout=(()=>{
       key[2]+=raise*4;
       key[0]+=sign*(3.6*pulse(221,227,238,245)+3*E(249,258));
       w=mix(w,key,E(38,45));
+      if(friend){
+        const inner=friend===1?side===0:side===1;
+        const pace=[sign*(25+5*swing),17-31*swing,-29-9*swing];
+        const high=friend===1?pulse(166,181,203,225):pulse(183,196,210,230);
+        const reach=inner?[sign*46,28,1+4*cos(time*.2)]:[sign*(36+12*high),15,48*high-25*(1-high)];
+        const salute=inner?[sign*34,17,-35]:[sign*50,5,-18];
+        w=mix(pace,mix(reach,salute,E(199,228)),E(164,184));
+      }
       const target=add(chest,turn(thorax,w));
       // Guide the elbows out while the wrists pass the collar, then down when released.
       const pole=turn(thorax,[sign*(.55+1.0*pulse(42,51,86,101)-.44*pulse(141,147,198,204)), -1+1.32*pulse(40,49,92,103),-.62+.78*pulse(48,59,62,72)-.36*raise]);
@@ -168,7 +184,7 @@ window.RC35Runout=(()=>{
       M[arm]=orient(sub(B[arm+1],B[arm]),upper,fore);
       put(arm+1,orient(sub(B[arm+2],B[arm+1]),fore,mul(upper,-1)),elbow);
       const take=pulse(42,48,88,100);
-      const curl=pulse(40,48,side?132:144,side?142:152)+pulse(208,216,238,246)+E(249,256);
+      const curl=friend?.14:pulse(40,48,side?132:144,side?142:152)+pulse(208,216,238,246)+E(249,256);
       const highGrip=E(48,58)-E(88,96);
       const gripDir=turn(thorax,unit([-sign*.38,.54-.36*highGrip,.38+.65*highGrip]));
       const down=turn(thorax,unit([-sign*.25,.49,-.9]));
@@ -185,7 +201,7 @@ window.RC35Runout=(()=>{
         put(first+j,transform(palm,bend));
       }
     }
-    const mouth=.012+roar*.215+.077*pulse(97,102,121,131)+.03*run;
+    const mouth=friend?.12+.095*sin(time*.23):.012+roar*.215+.077*pulse(97,102,121,131)+.03*run;
     put(54,transform(skull,rx(-mouth)));put(55,M[54]);
     const blink=pulse(43,45,46,48)+pulse(91,95,96,99)+pulse(149,151,152,154)+pulse(208,210,212,214);
     for(let i=56;i<67;i++){
@@ -201,7 +217,7 @@ window.RC35Runout=(()=>{
   }
   // Continuous ring meshes. Every vertex is reconstructed from source time, including
   // the released cloth, so reverse scrubbing uses exactly the same folds as playback.
-  const skin=[.632,.388,.282],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
+  const skin=[.631,.384,.278],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
   const gauss=x=>Math.exp(-x*x);
   function geometry(){
     const data=new Float32Array(9*3*22000);
@@ -284,8 +300,11 @@ window.RC35Runout=(()=>{
           const y=c*d*breath+1.55+bump;
           const ao=1-front*(.16*gauss((z+13.3)/1.4)*gauss((ax-9)/8)+.17*groove+.29*gauss(x/1.1)*gauss((z+34)/1.35)+.08*gauss((z+41)/2));
           const point=chestPoint((z+51)/51,x,y);
+          const sternum=.12*front*gauss(x/1.6)*gauss((z+6)/8);
+          const veins=.05*front*gauss((ax-.5*z-16)/.65)*gauss((z+4)/6);
+          const clav=.14*front*gauss((z-ax*.18+1.8)/1.5);
           const collar=step(0,10,z);
-          return [add(point,turn(thorax,[0,0,collar*(3.8*gauss(x/11)-1)])),mul(skin,ao*(1-.13*step(1,10,z)))];
+          return [add(point,turn(thorax,[0,0,collar*(3.8*gauss(x/11)-1)])),mul(skin,(ao-sternum-clav+veins)*(1-.17*step(1,10,z)))];
         });
       }
       // Trapezius slope and taper under the jaw.
@@ -304,7 +323,7 @@ window.RC35Runout=(()=>{
             [mix(b,c,.76),3.12],[mix(b,c,1.08),2.95]],[skin],20);
           ellipsoid(b,I,4.25,4.2,4.4,skin,12);
         }
-        if(k===9)pipe([[mix(b,c,.78),3.46],[mix(b,c,.81),3.5],[mix(b,c,.98),3.23],[c,3.15]],[ivory],14);
+        if(k===9)pipe([[mix(b,c,.78),3.81],[mix(b,c,.81),3.86],[mix(b,c,.98),3.65],[c,3.54]],[ivory],14);
       }
       // A continuous pull from waist to chin, over crown, then forwards and off.
       const [low,high]=curve(f,[[0,-48,8],[45,-48,8],[50,-50,10],[55,-49,21],
@@ -333,7 +352,7 @@ window.RC35Runout=(()=>{
         const cowl=step(2,19,z)*top;
         const dim=1-.63*step(30,max(31,high+1),z);
         const crest=step(0,9,z)*(1-step(9,16,z));
-        const wr=.56*sin(8*a+3*q+bias)+.31*sin(13*a-q*7)+.34*sin(29*q+x*5+phase);
+        const wr=.45*sin(8*a+3*q+bias)+.21*sin(13*a-q*7)+.31*sin(29*q+x*5+phase);
         const folds=wr*(.62+.95*step(0,1,1-q)+.71*top);
         const r=(w+folds+crest*top*9+1.4*cowl)*dim;
         const deep=(d+folds+crest*top*6+3*cowl)*dim;
@@ -351,7 +370,7 @@ window.RC35Runout=(()=>{
         const drop=1-q,drag=sin(phase-3*drop);
         const lag=lerp(1,1.8,rightFree);
         const fling=E(139,150);
-        const span=(1-leftFree)*min(19,hypot(...sub(L,R))*.45);
+        const span=(1-leftFree)*min(23,hypot(...sub(L,R))*.54);
         const out=lerp(-1,1,fling);
         let loose=add(hand,[
           x*(5+drop*9+span*q+2*wr)+drop*(lag*drag*8-24*out*rightFree),
@@ -386,13 +405,16 @@ window.RC35Runout=(()=>{
             let radius=curve(u,[[0,9.3],[.15,9],[.36,7.3],[.49,6.8],[.65,6.5],[.89,5.1],[1,4.2]])[0];
             radius+=loose*1.1;
             pos=mix(pos,add(gr,[0,2,0]),free*(1-v));
-            const tail=add(tube(.71,s*PI/2),[s*10*t+t*7*cos(phase-4*t),4*t,-35*t+7*t*sin(phase-4*t)]);
+            const tail=add(tube(.71,s*PI/2),[s*12*t+t*7*cos(phase-4*t),4*t,-31*t+7*t*sin(phase-4*t)]);
             pos=mix(pos,tail,free);
             path.push([pos,lerp(radius,5.1-1.9*t,free)]);
             colors.push(j===22?[.23,.28,.35]:ivory);
           }
           pipe(path,colors,18,.74);
-          if(f<101)ellipsoid(mix(mix(chest,a,.87),path[4][0],loose),thorax,10.85-loose*5,10.1-loose*5,8.1-loose*5,ivory);
+          if(f<94){
+            const size=1-E(87,94);
+            ellipsoid(mix(mix(chest,a,.87),path[4][0],loose),thorax,10.85*size,10.1*size,8.1*size,ivory);
+          }
         }
       }
       // Optional kinesiology tape visible at the left knee in the source.

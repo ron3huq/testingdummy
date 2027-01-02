@@ -50,7 +50,7 @@ window.RC35Pitch=function(){
   }
   tex.putImageData(noise,0,0);
   const surface=sheet(720,580);
-  function render(view,f,orbit=0,zoom=1){
+  function render(view,f,orbit=0,zoom=1,peer=null){
     const cam=window.RC35Runout.camera(f,orbit,zoom),[yaw,s,center]=cam;
     const c=surface;
     c.setTransform(2,0,0,2,0,0);
@@ -127,6 +127,27 @@ window.RC35Pitch=function(){
           c.beginPath();for(let j=0;j<5;j++)c.lineTo((i?10:0)+3.9*cos(j*PI*.4),3.9*sin(j*PI*.4));c.fill();c.rotate(PI*.4);
         }
         c.restore();
+      }
+    }
+    if(peer&&f>161){
+      // Two runners approach from deeper on the field. Offset their strides,
+      // deceleration and shoulder reach instead of mirroring a single pose.
+      for(const kind of [2,1]){
+        const sign=kind===1?-1:1;
+        const t=f-(kind===1?165:179);
+        if(t<=0)continue;
+        const u=min(1,t/51),w=1-(1-u)**2;
+        const distance=1250*(1-w)+42+max(0,t-61)*5.6;
+        const size=1000/(1000+distance),k=s*size*(kind===1?.978:1.014);
+        const y=100*s*(1-size);
+        const offset=sign*(55+96*(1-w)+max(0,t-60)*1.9);
+        const px=180+k*(offset*cos(orbit)-distance*sin(orbit));
+        if(px<-95||px>455)continue;
+        const body=peer.runout(f,[yaw+sign*.29,k,center-y],kind);
+        shade(px,ground-y,46*k,7*k,.38);
+        c.save();c.globalAlpha=min(1,t/10)*max(0,1-.7*Math.abs(orbit));
+        c.filter="blur("+Math.min(3,1+distance*.002)+"px)";
+        c.drawImage(body,px-180,0,360,290);c.restore();
       }
     }
     const frame=view.runout(f,cam),p=view.joints();

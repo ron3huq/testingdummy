@@ -26,5 +26,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: scene-checks
-          path: f*.jpg
+          path: |
+            f*.jpg
+            s*.jpg
+            CR7-Runout.mp4
           retention-days: 1

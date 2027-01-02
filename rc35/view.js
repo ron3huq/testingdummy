@@ -53,6 +53,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     varying vec3 lightNormal;
     uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint;
     uniform vec3 collar;
+    uniform mediump float companion;
     uniform mediump float sceneMode;
     varying vec3 tint,rest;
 
@@ -78,7 +79,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
         else if(surface<3.5){
           base=vec3(.947,.955,.966)*(.95+.042*cos(rest.x*1.45+rest.z*.13));
           if(abs(rest.x)>20.45&&rest.z<96.)base=vec3(.26,.28,.31);
-          if(rest.y>9.&&rest.x>8.&&rest.x<14.&&rest.z>68.&&rest.z<78. &&
+          if(companion<.5&&rest.y>9.&&rest.x>8.&&rest.x<14.&&rest.z>68.&&rest.z<78. &&
             (rest.z>76.4||abs(rest.x-10.0-(rest.z-68.)*.4)<.85))base=vec3(.08,.105,.17);
         }
         else {
@@ -115,6 +116,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       float spec=pow(max(0.,dot(n,normalize(key+vec3(0.,1.,.1)))),25.);
       vec3 color=base*(.58+.52*sun+.11*n.z)+vec3(.23,.26,.32)*rim+spec*.054;
       if(sceneMode>.5){
+        if(companion>1.5&&base.r>base.b*1.2)base*=vec3(.49,.395,.34);
         // Stadium key, warm bounce off the turf and a cool rim.
         vec3 rimLight=vec3(.22,.29,.4)*pow(max(0.,dot(n,normalize(vec3(.9,-.23,.68)))),3.);
         color=base*(.47+.54*sun+.09*n.z)+rimLight+.08*spec;
@@ -162,20 +164,20 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     bindings.push(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);});
     gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);
   }
-  const sceneMode=uniform("sceneMode");
+  const companion=uniform("companion"),sceneMode=uniform("sceneMode");
   const dynamic=gl.createBuffer();buffers.push(dynamic);
   let fabric;
-  function runout(f,cam){
+  function runout(f,cam,friend=0){
     if(gl.isContextLost())throw Error("WebGL context lost");
     const seq=window.RC35Runout;
     fabric ||= seq.geometry();
-    const state=seq.pose(f,joints,parent);
+    const state=seq.pose(f,joints,parent,friend);
     seq.pack(state,joints,packed);last=state.P;
-    const v=fabric(f,state);
+    const v=fabric(friend?0:f,state);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniform4fv(rig,packed);
     gl.uniform4f(camera,Math.cos(cam[0]),Math.sin(cam[0]),cam[1],cam[2]);
-    gl.uniform1f(sceneMode,1);
+    gl.uniform1f(companion,friend);gl.uniform1f(sceneMode,1);
     gl.drawElements(gl.TRIANGLES,triangles.length/2,gl.UNSIGNED_SHORT,0);
     gl.uniform1f(sceneMode,2);
     try{
@@ -185,7 +187,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
         gl.vertexAttribPointer(gl.getAttribLocation(program,key),3,gl.FLOAT,false,36,i*12);
       }
       gl.drawArrays(gl.TRIANGLES,0,v.length/9);
-    }finally{gl.uniform1f(sceneMode,0);bindings.forEach(bind=>bind());}
+    }finally{gl.uniform1f(sceneMode,0);gl.uniform1f(companion,0);bindings.forEach(bind=>bind());}
     return canvas;
   }
   const triangles=join("tri");
