@@ -129,7 +129,7 @@
       button("Back view",()=>{manual();yaw=baseYaw+Math.PI;dirty=true;});
       const pause=button("Pause",()=>{if(paused&&time>=span)time=0;setPause(!paused);});
       const slow=button("1×",()=>{speed=speed===1?.5:speed===.5?.25:1;slow.textContent=speed+"×";});
-      button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
+      const zoomButton=button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
       const closeup=button("Face",()=>{focus=!focus;closeup.textContent=focus?"Full body":"Face";zoom=1;dirty=true;});
       const step=d=>{if(!span)return;setPause(true);time=Math.min(span,Math.max(0,time+d/30));range.value=Math.round(1000*time/span);};
       button("−1f",()=>step(-1));button("+1f",()=>step(1));
@@ -160,6 +160,7 @@
       }
       function load(id,row,style=""){
         gesture=style;
+        closeup.disabled=zoomButton.disabled=style==="Raise";
         if(style){
           manual();baseYaw=yaw=0;focus=false;zoom=1;closeup.textContent="Face";
         }
@@ -226,7 +227,7 @@
         c.setTransform(2,0,0,2,bodyMode?-210:-80,0);
         const ground=bodyMode?274:258;
         let factor=bodyMode?1.33:230/ceiling*zoom,center=ground-145;
-        if(gesture==="Raise"){factor=1.02;center=118;}
+        if(gesture==="Raise"){factor=.99;center=113;}
         if(bodyMode&&autoCrop&&region){
           const [height,scale]=region.startsWith("neck")?[152,3.35]:
             /calf|thigh|leg/.test(region)?[53,2.35]:

@@ -145,6 +145,8 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         if name=='release-manifest.json' and p not in original:continue
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
 delta = {p for p in files if original.get(p)!=updated[p]}
+from integrity import verify_kit_chain
+delta.update(verify_kit_chain(GW))
 assert delta.issuperset(changes)
 (ROOT/'README-RC35.5-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
 files.add(ROOT/'README-RC35.5-VI.md')

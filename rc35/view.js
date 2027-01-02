@@ -5,6 +5,49 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
   canvas.width=720;canvas.height=580;
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:false});
   if(!gl)throw Error("WebGL unavailable");
+// A separate depth-tested surface, pinned at both wrists. Evaluate from the
+// absolute playhead so seek, pause and replay produce identical folds.
+function raiseShirt(gl,program,upload,buffers,textures,restore){
+  const cloth=document.createElement("canvas");cloth.width=cloth.height=512;
+  const ink=cloth.getContext("2d");
+  ink.fillStyle="#0b667b";
+  ink.beginPath();
+  const outline=[[0,0],[.33,0],[.43,.05],[.57,.05],[.67,0],[1,0],[1,.28],[.82,.28],[.82,1],[.18,1],[.18,.28],[0,.28]];
+  for(const [x,y] of outline)ink.lineTo(x*512,y*512);
+  ink.closePath();ink.fill();
+  ink.fillStyle="#f2fcff";ink.textAlign="center";
+  ink.font="bold 48px sans-serif";ink.fillText("RONALDO",256,123,290);
+  ink.font="bold 324px sans-serif";ink.fillText("7",256,405);
+  const image=gl.createTexture();textures.push(image);upload(cloth,7,"jersey",image);
+  const mode=gl.getUniformLocation(program,"shirtMode");
+  const vbo=gl.createBuffer();buffers.push(vbo);
+  const nx=24,ny=16,verts=new Float32Array((nx+1)*ny*2*5);
+  const pos=gl.getAttribLocation(program,"pos"),uv=gl.getAttribLocation(program,"uv");
+  return (joints,t)=>{
+    let [a,b]=[joints[11],joints[15]];
+    if(a[0]>b[0])[a,b]=[b,a];
+    let cursor=0;
+    for(let j=0;j<ny;j++)for(let i=0;i<=nx;i++)for(let k=0;k<2;k++){
+      const u=i/nx,v=(j+k)/ny,mid=4*u*(1-u);
+      const shift=Math.sin(6.28*t-1.9*v);
+      const fold=2.4*Math.sin(23*u+shift+v)*(.3+v);
+      const lerp=d=>a[d]+u*(b[d]-a[d]);
+      verts[cursor++]=lerp(0)+v*(shift*3+(u-.5)*(64-(b[0]-a[0])));
+      verts[cursor++]=lerp(1)+v*(fold+shift*3)+mid*2;
+      verts[cursor++]=lerp(2)-v*64-mid*(4+v*shift)+v*fold*.38;
+      verts[cursor++]=u;verts[cursor++]=v;
+    }
+    gl.uniform1f(mode,1);
+    for(const name of ["bones","normal","slot","weights"])gl.disableVertexAttribArray(gl.getAttribLocation(program,name));
+    try{
+      gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+      gl.bufferData(gl.ARRAY_BUFFER,verts,gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(pos,3,gl.FLOAT,false,20,0);
+      gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
+      for(let j=0;j<ny;j++)gl.drawArrays(gl.TRIANGLE_STRIP,j*(nx+1)*2,(nx+1)*2);
+    }finally{gl.uniform1f(mode,0);restore();}
+  };
+}
   const program=gl.createProgram();
   function shader(type,source){
     const s=gl.createShader(type);
@@ -19,6 +62,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     attribute float slot;
     uniform vec4 rig[201];
     uniform vec4 camera;
+    uniform float shirtMode;
     varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
@@ -32,10 +76,11 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
                +joint(bones.z)*weights.z+joint(bones.w)*weights.w;
       vec3 p=(skin*vec4(pos*.01,1.)).xyz;
       vec2 depth=vec2(-camera.y,camera.x);
+      if(shirtMode>.5)p=pos;
       float d=dot(p.xy,depth);
       vec3 n=mat3(skin)*normal;
       lightNormal=vec3(dot(n.xy,camera.xy),dot(n.xy,depth),n.z);
-      tex=uv;surface=slot;
+      tex=uv;surface=shirtMode>.5?99.:slot;
       // Project once in the bind pose. The mobile atlas stretches over the
       // shoulders. Skinning the print with the same triangles preserves height.
       printUV=vec2(.5-pos.x/4800.,(152.-pos.z*.01)/48.);
@@ -47,12 +92,18 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
-    uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint;
+    uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint,jersey;
     uniform vec3 collar;
 
     void main(){
       vec3 n=normalize(lightNormal);
       vec3 base;
+      if(surface>98.){
+        vec4 cotton=texture2D(jersey,tex);
+        if(cotton.a<.38)discard;
+        gl_FragColor=vec4(cotton.rgb*(.93+.07*cos(tex.x*23.+tex.y)),1.);
+        return;
+      }
       if(surface>10.5)discard;
       else if(surface>9.5)base=collar*.78;
       else if(surface<.5){
@@ -113,11 +164,13 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     }
     return all;
   }
+  const bindings=[];
   for(const [name,size,type,unit] of [
     ["pos",3,gl.SHORT,false],["normal",3,gl.BYTE,true],["uv",2,gl.UNSIGNED_SHORT,true],
     ["bones",4,gl.UNSIGNED_BYTE,false],["weights",4,gl.UNSIGNED_BYTE,true],["slot",1,gl.UNSIGNED_BYTE,false]]){
-    buffer(gl.ARRAY_BUFFER,join(name));
+    const buf=buffer(gl.ARRAY_BUFFER,join(name));
     const loc=gl.getAttribLocation(program,name);
+    bindings.push(()=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);});
     gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,unit,0,0);
   }
   const triangles=join("tri");
@@ -193,6 +246,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     const img=await readImage("data:image/png;base64,"+data.textures[i===2&&!ronaldo?4:i>=4?i+1:i]);
     upload(img,i,name,tex);
   }));
+  const shirt=raiseShirt(gl,program,upload,buffers,textures,()=>bindings.forEach(bind=>bind()));
   const joints=ronaldo?data.bind.slice(0,54).concat(data.facebind):data.bind;
   const parent=data.parent,mats=new Float32Array(67*16),packed=new Float32Array(67*12);
   // 67 signed quaternion samples, hip height in millimetres, 7 face offsets.
@@ -325,6 +379,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     gl.uniform4f(camera,Math.cos(yaw),Math.sin(yaw),scale,center);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,triangles.length/2,gl.UNSIGNED_SHORT,0);
+    if(gesture==="Raise")shirt(target,u);
     return canvas;
   }
   function dispose(){

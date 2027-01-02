@@ -164,7 +164,7 @@
       const ids=row(btn("‹ Previous",()=>stepId(-1)),idLabel,btn("Next ›",()=>stepId(1)));
       for(const b of ids.querySelectorAll("button"))b.style.cssText="min-height:44px;flex:1;font-size:15px";
       const cr=fold("CR7 · Gesture studies",
-        label("p","3D sketches only · no shirt prop or card changes"),
+        label("p","3D studies · Raise displays the No. 7 shirt · Card unchanged"),
         row(...["Calm","Spread","Raise"].map(style=>btn(style,()=>{
           studio.load("",null,style);link.disabled=true;unlink.disabled=true;
           note.textContent="Gesture study · "+style+" · Card unchanged";

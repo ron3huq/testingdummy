@@ -504,7 +504,7 @@ class Rig:
             feet=points[:,2:]
             if code.startswith("md_"):
                 # Centre the reference on the fastest swing relative to the pelvis.
-                speed=np.linalg.norm(np.diff(feet,axis=0),axis=2).max(axis=1)
+                speed=np.linalg.norm(np.diff(feet-hip[:,None,:],axis=0),axis=2).max(axis=1)
                 peak=int(np.argmax(np.convolve(speed,np.ones(5),mode="same")))
                 a,b=max(0,peak-36),min(self.count-1,peak+30)
             else:

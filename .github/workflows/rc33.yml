@@ -1,4 +1,4 @@
-name: FULL8 RC35.5 national kits, mobile 3D and tuning
+name: RC35 local validation only
 on:
   workflow_dispatch:
   push:
@@ -27,6 +27,11 @@ jobs:
       - name: Download RC32.7 and build from pinned input
         run: |
           curl -fsSL --retry 5 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
+          python test/rc35_integrity.py
+          node test/rc35_geometry.js
+          python test/rc35_shirt.py
+          unzip -p base.zip assets/gateway-release/work/tools/select_team_runtime.py | grep -E "^def |league|competit|menu" | cut -c1-160 | head -90 || true
+          unzip -p base.zip assets/gateway-release/work/tools/noodle_bundle.json | python -c "import sys; d=sys.stdin.read(); i=d.index('kits_bundle.json'); print(d[i-40:i+110])"
           if ! command -v unrar >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y unrar
@@ -56,12 +61,3 @@ jobs:
           if test -s build-error.log; then
             tail -n 12 build-error.log | cut -c1-180 | while read -r line; do echo "::error::$line"; done
           fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RC35.5
-          compression-level: 0
-          path: |
-            build/*.zip
-            build/SHA256SUMS
-            rc35/README.md
-            rc33/squads.json
