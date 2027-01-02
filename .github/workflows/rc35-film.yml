@@ -1,0 +1,30 @@
+name: CR7 gesture footage
+on:
+  push:
+    paths: ['rc35/film.py', '.github/workflows/rc35-film.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 53299895278
+          artifact-ids: 18467276225
+          path: source
+      - run: |
+          unzip -q "$(find source -name FULL8-RC35.5.zip -print -quit)" 'assets/launcher/*' 'assets/gateway-release/work/tools/*'
+          grep -nE 'def |league|menu|competition' assets/gateway-release/work/tools/select_team_runtime.py | cut -c1-150
+          python -m pip install -q playwright
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          CHROMIUM=$(which google-chrome) python rc35/film.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CR7-Celebrations
+          path: CR7-Celebrations.mp4
