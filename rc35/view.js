@@ -5,50 +5,6 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
   canvas.width=720;canvas.height=580;
   const gl=canvas.getContext("webgl",{alpha:true,antialias:true,preserveDrawingBuffer:false});
   if(!gl)throw Error("WebGL unavailable");
-// A separate depth-tested surface, pinned between each index finger and thumb. Evaluate from the
-// absolute playhead so seek, pause and replay produce identical folds.
-function raiseShirt(gl,program,upload,buffers,textures,restore){
-  const cloth=document.createElement("canvas");cloth.width=cloth.height=512;
-  const ink=cloth.getContext("2d");
-  ink.fillStyle="#0b667b";
-  ink.beginPath();
-  const outline=[[0,0],[.33,0],[.43,.05],[.57,.05],[.67,0],[1,0],[1,.28],[.82,.28],[.82,1],[.18,1],[.18,.28],[0,.28]];
-  for(const [x,y] of outline)ink.lineTo(x*512,y*512);
-  ink.closePath();ink.fill();
-  ink.fillStyle="#f2fcff";ink.textAlign="center";
-  ink.font="bold 48px sans-serif";ink.fillText("RONALDO",256,123,290);
-  ink.font="bold 324px sans-serif";ink.fillText("7",256,405);
-  const image=gl.createTexture();textures.push(image);upload(cloth,7,"jersey",image);
-  const mode=gl.getUniformLocation(program,"shirtMode");
-  const vbo=gl.createBuffer();buffers.push(vbo);
-  const nx=24,ny=16,verts=new Float32Array((nx+1)*ny*2*5);
-  const pos=gl.getAttribLocation(program,"pos"),uv=gl.getAttribLocation(program,"uv");
-  return (joints,t)=>{
-    const grip=i=>joints[i].map((x,k)=>.6*x+.4*joints[i+13][k]);
-    let [a,b]=[grip(25),grip(40)];
-    if(a[0]>b[0])[a,b]=[b,a];
-    let cursor=0;
-    for(let j=0;j<ny;j++)for(let i=0;i<=nx;i++)for(let k=0;k<2;k++){
-      const u=i/nx,v=(j+k)/ny,mid=4*u*(1-u);
-      const shift=Math.sin(6.28*t-1.9*v);
-      const fold=2.4*Math.sin(23*u+shift+v)*(.3+v);
-      const lerp=d=>a[d]+u*(b[d]-a[d]);
-      verts[cursor++]=lerp(0)+v*(shift*3+(u-.5)*(64-(b[0]-a[0])));
-      verts[cursor++]=lerp(1)+v*(fold+shift*3)+mid*(2+7*Math.sin(Math.PI*v));
-      verts[cursor++]=lerp(2)-v*64-mid*(4+v*shift)+v*fold*.38;
-      verts[cursor++]=u;verts[cursor++]=v;
-    }
-    gl.uniform1f(mode,1);
-    for(const name of ["bones","normal","slot","weights"])gl.disableVertexAttribArray(gl.getAttribLocation(program,name));
-    try{
-      gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-      gl.bufferData(gl.ARRAY_BUFFER,verts,gl.DYNAMIC_DRAW);
-      gl.vertexAttribPointer(pos,3,gl.FLOAT,false,20,0);
-      gl.vertexAttribPointer(uv,2,gl.FLOAT,false,20,12);
-      for(let j=0;j<ny;j++)gl.drawArrays(gl.TRIANGLE_STRIP,j*(nx+1)*2,(nx+1)*2);
-    }finally{gl.uniform1f(mode,0);restore();}
-  };
-}
   const program=gl.createProgram();
   function shader(type,source){
     const s=gl.createShader(type);
@@ -63,7 +19,6 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
     attribute float slot;
     uniform vec4 rig[201];
     uniform vec4 camera;
-    uniform float shirtMode;
     varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
@@ -77,11 +32,10 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
                +joint(bones.z)*weights.z+joint(bones.w)*weights.w;
       vec3 p=(skin*vec4(pos*.01,1.)).xyz;
       vec2 depth=vec2(-camera.y,camera.x);
-      if(shirtMode>.5)p=pos;
       float d=dot(p.xy,depth);
       vec3 n=mat3(skin)*normal;
       lightNormal=vec3(dot(n.xy,camera.xy),dot(n.xy,depth),n.z);
-      tex=uv;surface=shirtMode>.5?99.:slot;
+      tex=uv;surface=slot;
       // Project once in the bind pose. The mobile atlas stretches over the
       // shoulders. Skinning the print with the same triangles preserves height.
       printUV=vec2(.5-pos.x/4800.,(152.-pos.z*.01)/48.);
@@ -93,18 +47,12 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
     varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
-    uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint,jersey;
+    uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint;
     uniform vec3 collar;
 
     void main(){
       vec3 n=normalize(lightNormal);
       vec3 base;
-      if(surface>98.){
-        vec4 cotton=texture2D(jersey,tex);
-        if(cotton.a<.38)discard;
-        gl_FragColor=vec4(cotton.rgb*(.93+.07*cos(tex.x*23.+tex.y)),1.);
-        return;
-      }
       if(surface>10.5)discard;
       else if(surface>9.5)base=collar*.78;
       else if(surface<.5){
@@ -247,7 +195,6 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
     const img=await readImage("data:image/png;base64,"+data.textures[i===2&&!ronaldo?4:i>=4?i+1:i]);
     upload(img,i,name,tex);
   }));
-  const shirt=raiseShirt(gl,program,upload,buffers,textures,()=>bindings.forEach(bind=>bind()));
   const joints=ronaldo?data.bind.slice(0,54).concat(data.facebind):data.bind;
   const parent=data.parent,mats=new Float32Array(67*16),packed=new Float32Array(67*12);
   // 67 signed quaternion samples, hip height in millimetres, 7 face offsets.
@@ -288,49 +235,9 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
     return 1+(Math.min(14,Math.max(0,values[key]??7))-7)*factor;
   }
   let last;
-  // Preview-only shoulder and elbow rotations on the breathing idle.
-  function gesturePose(kind,t){
-    const ease=(a,b)=>{
-      const x=Math.max(0,Math.min(1,(t-a)/(b-a)));
-      return x*x*x*(10+x*(-15+6*x));
-    };
-    const beat=(a,b,c,d)=>ease(a,b)-ease(c,d);
-    const lift=beat(.04,.32,.73,.98);
-    const pulse=beat(.24,.32,.34,.45)+beat(.48,.56,.58,.69);
-    function spin(i,a,b,angle){
-      const c=Math.cos(angle),s=Math.sin(angle);
-      for(let j=i*16;j<i*16+12;j+=4){
-        const x=mats[j+a],y=mats[j+b];
-        mats[j+a]=c*x-s*y;mats[j+b]=s*x+c*y;
-      }
-    }
-    for(const root of [9,13]){
-      const side=Math.sign(joints[root][0]);
-      for(let i=root;i<67;i++){
-        let ancestor=i;
-        while(ancestor>root)ancestor=parent[ancestor];
-        if(ancestor!==root)continue;
-        const lower=i!==root;
-        let out,forward;
-        if(kind==="Raise"){
-          out=lower?-.18:.32;
-          forward=(lower?2.38:2.23)*lift+(lower?.42:0)*beat(.15,.38,.72,.88);
-        }else if(kind==="Calm"){
-          out=.34;
-          forward=(lower?1.48:1.05)*lift-(lower?.56:.27)*pulse;
-        }else{
-          out=1.09;
-          forward=(lower?.64:.26)*lift;
-        }
-        spin(i,2,0,-side*out*lift);
-        spin(i,1,2,forward);
-      }
-    }
-  }
-  function draw(raw,u,yaw,scale,center,focus,gesture){
+  function draw(raw,u,yaw,scale,center,focus){
     if(gl.isContextLost())throw Error("WebGL context lost");
     const {hip,face}=animate(raw,Math.min(1,Math.max(0,u)));
-    if(gesture)gesturePose(gesture,u);
     const leg=proportion("leg_length",.009),arm=proportion("arm_length",.009);
     const shoulder=proportion("shoulder_width",.022),rise=proportion("shoulder_height",.005);
     const neck=proportion("neck_length",.023);
@@ -380,7 +287,6 @@ function raiseShirt(gl,program,upload,buffers,textures,restore){
     gl.uniform4f(camera,Math.cos(yaw),Math.sin(yaw),scale,center);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.drawElements(gl.TRIANGLES,triangles.length/2,gl.UNSIGNED_SHORT,0);
-    if(gesture==="Raise")shirt(target,u);
     return canvas;
   }
   function dispose(){

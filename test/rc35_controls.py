@@ -138,15 +138,6 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.get_by_label("Reference kit").select_option("8")
     assert capture() != away
     assert not saves
-    tap("CR7 · Gesture studies")
-    for gesture in ("Calm","Spread","Raise"):
-        tap(gesture)
-        wait_clip(gesture)
-        page.get_by_label("Scene timeline").fill("500")
-        assert capture() != away
-    tap("Return to card")
-    wait_clip("0460")
-    assert not saves
     print("Card 4522, Goal 212, kit switching, zoom and frame step passed")
     page.evaluate("""()=>{
         const canvas=document.querySelector('#rsq canvas');

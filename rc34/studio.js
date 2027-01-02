@@ -16,7 +16,7 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
-      let gesture="",duration=0,follow=gallery,firstFrame=0,sourceFrames=0;
+      let duration=0,follow=gallery,firstFrame=0,sourceFrames=0;
       const full=button("Full scene",()=>{
         span=span===duration?97/30:duration;
         full.textContent=span===duration?"Highlight":"Full scene";
@@ -62,7 +62,7 @@
           range.value=0;
         }
         let key=current();
-        if(!key){key=model.moves.Stand[0][0];span=gesture?4:model.moves.Stand[0][1]/30;}
+        if(!key){key=model.moves.Stand[0][0];span=model.moves.Stand[0][1]/30;}
         updateCaption();
         clearTimeout(wait);
         wait=setTimeout(()=>motionBlock(model.index[key]).then(group=>{
@@ -158,14 +158,9 @@
         for(const joint of point)joint[2]+=lift;
         return point;
       }
-      function load(id,row,style=""){
-        gesture=style;
-        closeup.disabled=zoomButton.disabled=style==="Raise";
-        if(style){
-          manual();baseYaw=yaw=0;focus=false;zoom=1;closeup.textContent="Face";
-        }
+      function load(id,row){
         full.hidden=true;duration=0;time=0;code=id||"";clip=null;ceiling=215;span=0;
-        range.disabled=!row&&!gesture;range.value=0;
+        range.disabled=!row;range.value=0;
         if(row){
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
@@ -227,7 +222,6 @@
         c.setTransform(2,0,0,2,bodyMode?-210:-80,0);
         const ground=bodyMode?274:258;
         let factor=bodyMode?1.33:230/ceiling*zoom,center=ground-145;
-        if(gesture==="Raise"){factor=.99;center=113;}
         if(bodyMode&&autoCrop&&region){
           const [height,scale]=region.startsWith("neck")?[152,3.35]:
             /calf|thigh|leg/.test(region)?[53,2.35]:
@@ -252,14 +246,14 @@
         let rendered=false;
         if(raw&&viewer){
           try{
-            const surface=viewer.draw(raw,sourceFrames?(firstFrame+time*30)/sourceFrames:time/(duration||span),yaw,factor,center,focus,gesture);
+            const surface=viewer.draw(raw,sourceFrames?(firstFrame+time*30)/sourceFrames:time/(duration||span),yaw,factor,center,focus);
             const foot=viewer.joints();
             if(!focus&&!(bodyMode&&autoCrop&&region))for(const i of [20,23]){
               const v=project([foot[i][0],foot[i][1],0]);
               ellipse(v[0],v[1],17*factor,3*factor,"rgba(0,0,0,.32)");
             }
             c.drawImage(surface,0,0,360,290);
-            rendered=true;canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=gesture||current()||"Stand";
+            rendered=true;canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=current()||"Stand";
           }catch(e){viewer.dispose();viewer=null;failed=true;updateCaption();}
         }
         if(!rendered){
@@ -313,7 +307,7 @@
         }
         if(bodyMode)return;
         c.font="bold 13px sans-serif";c.fillStyle="#f2deae";
-        c.fillText(gesture|| (clip?"SCENE  "+code:pose.toUpperCase()),48,20);
+        c.fillText((clip?"SCENE  "+code:pose.toUpperCase()),48,20);
         c.font="12px sans-serif";c.fillStyle="#c6d4df";
         c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(firstFrame+time*30)+"f":"Drag to rotate",48,279);
         c.textAlign="right";c.fillText(Math.round(((yaw-baseYaw)*180/Math.PI%360+360)%360)+"°",312,279);
@@ -331,7 +325,7 @@
         // Keep the last complete frame while loading. Never mix the joint diagram into playback.
         if(!raw&&!failed)return;
         if(!dirty&&(paused||(!raw&&!clip&&pose==="Stand")))return;
-        if(!paused&&gallery&&(clip||gesture)&&time+dt*speed>=span){
+        if(!paused&&gallery&&clip&&time+dt*speed>=span){
           time=span;setPause(true);
         }else if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
         if(span)range.value=Math.round(1000*time/span);

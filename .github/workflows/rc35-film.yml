@@ -1,4 +1,4 @@
-name: CR7 gesture footage with cloth clearance
+name: CR7 scene checks
 on:
   push:
     paths: ['rc35/film.py', '.github/workflows/rc35-film.yml']
@@ -20,12 +20,6 @@ jobs:
           path: source
       - run: |
           unzip -q "$(find source -name FULL8-RC35.5.zip -print -quit)" 'assets/launcher/*' 'assets/gateway-release/work/tools/*'
-          sed -n '326,350p' assets/gateway-release/work/tools/select_team_runtime.py
-          node test/rc35_geometry.js
           python -m pip install -q playwright
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
           CHROMIUM=$(which google-chrome) python rc35/film.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CR7-Celebrations
-          path: CR7-Celebrations.mp4

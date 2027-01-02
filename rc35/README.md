@@ -52,7 +52,6 @@ Bồ Đào Nha dùng bộ đỏ, quần đỏ và tất xanh do chủ dự án g
 
 **Gameplay tuning → Full-power shots → Edit speed samples** có hai mốc 40 và 99, mỗi mốc 6 mẫu, mỗi mẫu 3 giá trị theo mức lực. Trong Normal và Finesse, mục Launch height điều khiển hai mốc bổng và hệ số trung gian. Các ngưỡng bóng lắc và các pha bóng chúi nằm trong Shared ball physics. Tác dụng khi chơi cần được đo lại trong trận. Đổi hệ số không đảm bảo mọi cú sút mạnh đều kích hoạt kỹ năng.
 
-**Celebrations → CR7 · Gesture studies** có ba phác thảo tay trên tư thế đứng, riêng Raise có áo số 7 gắn vào hai cổ tay. Dùng **Return to card** để quay lại cảnh của thẻ. Các phác thảo không tạo ID trong trận. Đoạn phim từ cú sút đến bàn thắng không nằm trong dữ liệu chuyển động của một diễn viên.
 
 **Animation** dùng các đoạn tham chiếu cho khâu chuẩn bị sút phạt và phạt đền. Một số ID dùng chung đoạn xem. **Kick** là đoạn trích từ cảnh thẻ, chỉ xem. **Player Model** cho chỉnh từng thanh và tự phóng vùng tương ứng.
 
