@@ -20,6 +20,9 @@ saves = []
 
 def request(msg):
     if msg.get("rc30ed") == "studio":
+        if msg.get("mode")=="motion":
+            return dict(baseline={},values={str(i):0 for i in range(51,59)},
+                        fields=[dict(index=i,name="Field "+str(i),choices=[0,1]) for i in range(51,59)])
         return dict(baseline={}, values={}, fields=[])
     if msg.get("rc30ed") != "call":
         raise ValueError("Unexpected operation")
@@ -138,9 +141,20 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         tap("‹ Previous")
     wait_clip("0077")
     assert page.evaluate("flashes.length")==0
+    page.get_by_label("Scene timeline").fill("1000")
+    page.wait_for_function("document.querySelector('#rsq canvas').dataset.frame==='200'")
     tap("Highlight")
     tap("Full scene")
     player("Animation")
+    for k,name in [('56','Free kick'),('51','Dribble'),('57','Penalty'),('58','Corner'),('kick','Kick'),('54','Run')]:
+        page.get_by_label("Edit field").select_option(k)
+        wait_clip(page.evaluate("n=>RC35Data.moves[n][0][0]",name))
+        if k!='kick':
+            page.get_by_label("Field "+k,exact=True).select_option("1")
+            wait_clip(page.evaluate("n=>RC35Data.moves[n][0][0]",name))
+    tap("Restore opening values")
+    wait_clip(page.evaluate("RC35Data.moves.Run[0][0]"))
+    print("Full 0077, field changes, clip routing and restore passed")
     tap("Playback options")
     actions = page.evaluate("Object.keys(RC35Data.moves)")
     assert len(actions) == 27

@@ -94,6 +94,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             for k,expected in [('56','Free kick'),('51','Dribble'),('57','Penalty'),('58','Corner'),('54','Run')]:
                 page.get_by_label('Edit field').select_option(k)
                 assert page.get_by_label('Reference action').input_value()==expected
+                active=page.locator('#rsq '+control+':visible')
+                assert active.count()==1
+                canvas=page.locator('#rsq canvas').bounding_box()
+                rect=active.bounding_box()
+                assert rect['y']>=canvas['y']+canvas['height'] and rect['x']>=0 and rect['x']+rect['width']<=361
+            tap('Restore opening values')
+            assert page.get_by_label('Edit field').input_value()=='54'
+            assert page.get_by_label('Reference action').input_value()=='Run'
         tap('Pause')
     page.close()
     page=open_tab('tactics')

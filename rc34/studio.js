@@ -323,7 +323,7 @@
             yaw+=Math.max(-2.6*dt,Math.min(2.6*dt,turn*dt*4));
           }
         }
-        draw(points);dirty=false;
+        draw(points);canvas.dataset.frame=String(Math.round(time*30));dirty=false;
       }
       const more=el("details",{},el("summary",{textContent:"Playback options",style:"font-size:12px;padding:6px;text-align:center"}));
       const additional=el("div",{style:nav.style.cssText});
