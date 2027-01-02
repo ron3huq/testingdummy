@@ -683,7 +683,7 @@ class Rig:
             uniforms=wardrobe(kit.parents[1], records),
         )
         path = self.launcher / "rc35-model.js"
-        source = "\n".join(Path(__file__).with_name(script).read_text() for script in ("runout.js", "view.js"))
+        source = "\n".join(Path(__file__).with_name(script).read_text() for script in ("runout.js", "field.js", "view.js"))
         path.write_text(source + "\nwindow.RC35Data=" + compact(data) + ";\n")
         self.paths.add(path)
         return self.paths

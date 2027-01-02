@@ -141,7 +141,9 @@ window.RC35Runout=(()=>{
       const balance=side?[ -39,-27,-22]:[58,29,-8];
       w=mix(w,balance,pulse(7,16,21,27));
       w=mix(w,side?[-52,19,-12]:[45,-18,-21],pulse(19,26,28,36));
-      w=mix(w,hand.slice(side*3,side*3+3),E(38,45));
+      const key=hand.slice(side*3,side*3+3);
+      key[0]*=sign;
+      w=mix(w,key,E(38,45));
       const target=add(chest,turn(thorax,w));
       // Guide the elbows out while the wrists pass the collar, then down when released.
       const pole=turn(thorax,[sign*(.55+1.0*pulse(42,51,86,101)-.44*pulse(141,147,198,204)), -1+1.32*pulse(40,49,92,103),-.62+.78*pulse(48,59,62,72)-.36*raise]);
@@ -150,7 +152,9 @@ window.RC35Runout=(()=>{
       put(arm+1,point(arm+1,elbow,wrist),elbow);
       const take=pulse(42,50,84,93);
       const curl=pulse(40,48,side?132:144,side?142:152)+pulse(208,216,238,246)+E(249,256);
-      const dir=unit(mix(unit(sub(wrist,elbow)),[-sign*.55,.21,.72],take*.92));
+      const highGrip=E(48,58)-E(88,96);
+      const gripDir=unit([-sign*.31,.54-.32*highGrip,.38+.65*highGrip]);
+      const dir=unit(mix(unit(sub(wrist,elbow)),gripDir,take*.96));
       const palm=align(sub(B[arm+16+11*side+2],B[arm+2]),dir);
       put(arm+2,palm,wrist);
       const first=24+side*15;
@@ -160,7 +164,7 @@ window.RC35Runout=(()=>{
         put(first+j,transform(palm,bend));
       }
     }
-    const mouth=.04+roar*.29+.077*pulse(97,102,121,131)+.03*run;
+    const mouth=.024+roar*.23+.077*pulse(97,102,121,131)+.03*run;
     put(54,transform(skull,rx(-mouth)));put(55,M[54]);
     const blink=pulse(43,45,46,48)+pulse(91,95,96,99)+pulse(149,151,152,154)+pulse(208,210,212,214);
     for(let i=56;i<67;i++){
@@ -175,7 +179,7 @@ window.RC35Runout=(()=>{
   }
   // Continuous ring meshes. Every vertex is reconstructed from source time, including
   // the released cloth, so reverse scrubbing uses exactly the same folds as playback.
-  const skin=[.695,.432,.301],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
+  const skin=[.65,.393,.278],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
   const gauss=x=>Math.exp(-x*x);
   function geometry(){
     const data=new Float32Array(9*3*22000);
@@ -241,27 +245,34 @@ window.RC35Runout=(()=>{
       if(skinStart){
         rings(54,52,(t,a)=>{
           const z=t*60-51,front=max(0,cos(a)),s=sin(a),c=cos(a);
-          const [w,d]=curve(z,[[-51,14,9.8],[-39,13.8,10.3],[-31,13.6,9.6],[-20,16.6,10.6],
-            [-12,18.8,11.6],[-6,19.5,12.5],[0,20,11],[4,18,9.8],[7,12,7.4],[9,5,5.2]]);
+          const [w,d]=curve(z,[[-51,16.45,11.65],[-39,14.6,10.3],[-31,13.6,9.6],[-20,16.6,10.6],
+            [-12,18.8,11.6],[-6,19.5,12.5],[0,21,11.2],[4,21,10.1],[7,16.6,8.4],[9,7,6.8]]);
           const x=w*s,ax=abs(x);
-          const pec=1.94*gauss((ax-8.9)/7.9)*gauss((z+7.2)/6.3);
+          const pec=2.6*gauss((ax-8.9)/7.9)*gauss((z+7.4)/6.1);
           const absX=gauss((ax-4.1)/3.9);
           const absZ=[-18,-24.4,-30.2,-36.8].reduce((r,k)=>r+gauss((z-k)/3.22),0);
           const groove=(.45*gauss(x/1.05)+.64*gauss((ax-8.6)/1.6))*gauss((z+23)/16);
           const oblique=.62*gauss((ax-11)/3)*gauss((z+24)/9)*sin(z*.97-ax*.7);
           const clavicle=.71*gauss((z+.6-ax*.23)/1.15);
-          const bump=front*(pec+absX*absZ*.94+oblique+clavicle-groove);
+          const bump=front*(pec+absX*absZ*1.21+oblique+clavicle-groove);
           const y=c*d*breath+1.55+bump;
           const ao=1-front*(.16*gauss((z+13.3)/1.4)*gauss((ax-9)/8)+.17*groove+.29*gauss(x/1.1)*gauss((z+34)/1.35)+.08*gauss((z+41)/2));
-          return [chestPoint((z+51)/51,x,y),mul(skin,ao)];
+          const point=chestPoint((z+51)/51,x,y);
+          const collar=step(0,10,z);
+          return [add(point,turn(thorax,[0,0,collar*(3.8*gauss(x/11)-1)])),mul(skin,ao)];
         });
       }
+      // Trapezius slope and taper under the jaw.
+      if(f>76)pipe([[local([0,.6,3]),16,8.4],[local([0,1.2,6.6]),14,8.5],
+        [local([0,2,10]),9.4,7.5],[P[6],7.4,6.5],[P[7],6,6.4]],
+        [skin,mul(skin,.96),mul(skin,.89),mul(skin,.8),mul(skin,.74)],24);
       // Shoulder cap, upper arm, elbow, lower arm and wrist tape.
       for(const k of [9,13]){
         const a=P[k],b=P[k+1],c=P[k+2];
         if(f>=84){
-          ellipsoid(a,thorax,7.1,8.25,7.95,skin);
-          pipe([[mix(a,b,-.11),4.5],[a,6.6,7.4],[mix(a,b,.16),6.7,7.5],[mix(a,b,.3),6.2,6.9],
+          const shoulder=mix(local([k===9?14:-14,0,.4]),a,.57);
+          ellipsoid(shoulder,thorax,8.7,8.9,7.55,skin);
+          pipe([[mix(a,b,-.22),3.8],[mix(a,b,-.13),6.5,7],[a,7.65,8.1],[mix(a,b,.16),7,7.2],[mix(a,b,.3),6.1,6.6],
             [mix(a,b,.46),5.9,6.6],[mix(a,b,.65),5.35,6.25],[mix(a,b,.85),4.3,4.6],[b,4.05],
             [mix(b,c,.17),4.6,5.1],[mix(b,c,.31),4.6,4.95],[mix(b,c,.50),3.98,4.15],
             [mix(b,c,.76),3.12],[mix(b,c,1.08),2.95]],[skin],20);
@@ -294,11 +305,11 @@ window.RC35Runout=(()=>{
           [15,11.6,13.1],[24,12.4,15.4],[35,11.2,13.4],[42,8.7,9.7]]);
         // The back edge stays lower until the wrists pass over the hair.
         const cowl=step(2,19,z)*top;
-        const dim=1-.55*step(34,46,z);
+        const dim=1-.63*step(30,high+1,z);
         const crest=step(0,9,z)*(1-step(9,16,z));
         const wr=.56*sin(8*a+3*q+bias)+.31*sin(13*a-q*7)+.34*sin(29*q+x*5+phase);
-        const folds=wr*(.58+.65*step(0,1,1-q));
-        const r=(w+folds+crest*top*11.8+2.2*cowl)*dim;
+        const folds=wr*(.62+.95*step(0,1,1-q)+.71*top);
+        const r=(w+folds+crest*top*9+1.4*cowl)*dim;
         const deep=(d+folds+crest*top*6+3*cowl)*dim;
         let p=chestPoint((min(z,0)+51)/51,x*r,1.95+y*deep);
         const lift=cowl*(5.1+9.2*stretch+5*front);
@@ -322,11 +333,16 @@ window.RC35Runout=(()=>{
           -drop*(42+7*drag-18*fling)+3*wr+sin(6*a+drop*3)*drop*2
         ]);
         if(f<111)loose[1]+=max(0,111-f)*drop*2.3;
+        // Pull the collar to the two actual palms, not a fixed cylinder.
+        const edge=mix(L,R,(1-x)*.5);
+        const tuck=E(44,55)*(1-E(94,101))*step(.77,1,q);
+        p=mix(p,add(edge,[x*3.25,5.5*y,1.7*sin(4*a)]),tuck*.91);
         return mix(p,loose,off);
       }
       if(f<171){
         rings(34,40,(q,a,i,j)=>{
-          const color=i===34||i===33&&f<48?trim:(j===2&&i>14&&i<24&&f<54?[.47,.53,.59]:ivory);
+          const seam=(j===10||j===30)&&f<68;
+          const color=i===34||i===33&&f<48?trim:seam?[.6,.62,.66]:ivory;
           return [tube(q,a),color];
         });
         for(const [k,s,free] of [[9,1,leftFree],[13,-1,rightFree]]){
@@ -350,7 +366,7 @@ window.RC35Runout=(()=>{
             colors.push(j===22?[.23,.28,.35]:ivory);
           }
           pipe(path,colors,18,.74);
-          if(f<102)ellipsoid(mix(a,path[4][0],loose),thorax,9.2-loose*4,10.1-loose*4,9.4-loose*4,ivory);
+          if(f<101)ellipsoid(mix(mix(chest,a,.87),path[4][0],loose),thorax,10.85-loose*5,10.1-loose*5,8.1-loose*5,ivory);
         }
       }
       // Optional kinesiology tape visible at the left knee in the source.
@@ -362,11 +378,11 @@ window.RC35Runout=(()=>{
   }
   function camera(f,angle=0,zoom=1){
     // A moving touchline camera, then a head-on approach and a tighter finish.
-    const [yaw,scale,centre]=curve(f,[[0,1.15,1.07,94],[20,1.22,1.03,92],
+    const [yaw,scale,centre]=curve(f,[[0,1.15,1.13,94],[20,1.22,1.03,92],
       [32,1.24,1.10,92],[48,1.18,1.23,96],[71,1.09,1.24,104],[87,.76,1.28,106],
       [104,.36,1.33,103],[130,.16,1.36,101],[157,.08,1.42,101],
-      [196,.02,1.54,112],[206,-.13,1.72,111],[227,-.03,2.01,119],
-      [247,.16,1.99,125],[263,.31,2.16,124],[280,.34,2.08,119]]);
+      [196,.02,1.48,112],[206,-.13,1.72,111],[227,-.03,2.01,119],
+      [247,.16,1.73,119],[263,.31,2.16,124],[280,.34,2.08,119]]);
     return [yaw+angle,scale*zoom,centre*scale*zoom];
   }
   function pack(S,bind,packed){

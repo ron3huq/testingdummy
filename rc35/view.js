@@ -63,6 +63,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
         base=tint;
         if(!gl_FrontFacing && n.y<0.) n=-n;
       }
+      else if(sceneMode>.5 && surface>5.5 && surface<6.5 && rest.z<151.)discard;
       else if(sceneMode>.5 && (surface<5.5 || surface>8.5)){
         if(surface>11.5)base=vec3(.69,.43,.30);
         else if(surface>9.5||surface<.5||abs(surface-4.)<.49)discard;
@@ -76,7 +77,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
         }
         else if(surface<3.5){
           base=vec3(.947,.955,.966)*(.95+.042*cos(rest.x*1.45+rest.z*.13));
-          if(abs(rest.x)>18.3&&rest.z<96.)base=vec3(.26,.28,.31);
+          if(abs(rest.x)>20.45&&rest.z<96.)base=vec3(.26,.28,.31);
           if(rest.y>9.&&rest.x>8.&&rest.x<14.&&rest.z>68.&&rest.z<78. &&
             (rest.z>76.4||abs(rest.x-10.0-(rest.z-68.)*.4)<.85))base=vec3(.08,.105,.17);
         }
@@ -113,6 +114,12 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       float rim=pow(max(0.,dot(n,normalize(vec3(.75,-.50,.65)))),3.);
       float spec=pow(max(0.,dot(n,normalize(key+vec3(0.,1.,.1)))),25.);
       vec3 color=base*(.58+.52*sun+.11*n.z)+vec3(.23,.26,.32)*rim+spec*.054;
+      if(sceneMode>.5){
+        // Stadium key, warm bounce off the turf and a cool rim.
+        vec3 rimLight=vec3(.22,.29,.4)*pow(max(0.,dot(n,normalize(vec3(.9,-.23,.68)))),3.);
+        color=base*(.47+.54*sun+.09*n.z)+rimLight+.08*spec;
+        if(base.r>base.b*1.55)color+=.045*vec3(.98,.56,.33)+.065*pow(sun,9.);
+      }
       gl_FragColor=vec4(color,1.);
     }`);
   gl.linkProgram(program);

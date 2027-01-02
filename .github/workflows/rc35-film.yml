@@ -1,7 +1,7 @@
 name: CR7 scene checks
 on:
   push:
-    paths: ['rc35/film.py', 'rc35/runout.js', 'rc35/view.js', '.github/workflows/rc35-film.yml']
+    paths: ['rc35/film.py', 'rc35/runout.js', 'rc35/field.js', 'rc35/view.js', '.github/workflows/rc35-film.yml']
 permissions:
   contents: read
   actions: read
