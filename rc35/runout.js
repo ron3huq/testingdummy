@@ -228,7 +228,7 @@ window.RC35Runout=(()=>{
   }
   // Continuous ring meshes. Every vertex is reconstructed from source time, including
   // the released cloth, so reverse scrubbing uses exactly the same folds as playback.
-  const skin=[.595,.361,.263],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
+  const skin=[.577,.354,.252],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
   const gauss=x=>Math.exp(-x*x);
   function geometry(){
     const data=new Float32Array(9*3*22000);
@@ -292,7 +292,7 @@ window.RC35Runout=(()=>{
       const skinStart=E(58,74);
       // Elastic waistband overlaps the pelvis throughout the stride.
       const belt=z=>rel(pelvis,P[1],[0,0,z]);
-      pipe([[-18,17.7,14.1],[-13,17.5,13.6],[-9.5,16.65,13.15],[-8.9,16.6,13.13],[-8.4,16.48,13.1],[-8,15.7,12],[-8,12,9]].map(([h,w,d])=>[belt(h),w,d]),
+      pipe([[-18,16.3,12.5],[-13,16.65,13.35],[-9.5,16.35,12.92],[-8.9,16.3,12.91],[-8.4,16.18,12.8],[-8,15.7,12],[-8,12,9]].map(([h,w,d])=>[belt(h),w,d]),
         [ivory,ivory,ivory,[.65,.34,.34],ivory,ivory,ivory],42);
       const chestPoint=(t,x,y)=>add(spine(t),mix(turn(pelvis,[x,y,0]),turn(thorax,[x,y,0]),sat(t*1.6)));
       if(skinStart){
@@ -322,12 +322,25 @@ window.RC35Runout=(()=>{
       if(f>76)pipe([[local([0,.6,3]),16,8.4],[local([0,1.2,6.6]),14,8.5],
         [local([0,2,10]),9.4,7.5],[P[6],7.4,6.5],[P[7],6,6.4]],
         [skin,mul(skin,.96),mul(skin,.89),mul(skin,.8),mul(skin,.74)],24);
+      // Give the jaw a recessed oral cavity when the lips separate. Do not
+      // let the pitch or the inside of the face show through from the side.
+      const opening=hypot(...sub(P[62],P[55]));
+      if(opening>2.12){
+        const cavity=add(mix(P[62],P[55],.5),turn(M[7],[0,-2.52,0]));
+        ellipsoid(cavity,M[7],2.43,1.62,opening*.52,[.118,.042,.043],16);
+        const teeth=add(P[62],turn(M[7],[0,-1.71,-.58]));
+        ellipsoid(teeth,M[7],1.75,.52,.315,[.72,.665,.59],16);
+      }
       // Shoulder cap, upper arm, elbow, lower arm and wrist tape.
       for(const k of [9,13]){
         const a=P[k],b=P[k+1],c=P[k+2];
         if(f>=84){
-          const shoulder=mix(local([k===9?14:-14,0,.4]),a,.67);
-          ellipsoid(shoulder,thorax,8.7,9.55,7.9,skin);
+          const shoulder=mix(local([k===9?14:-14,0,.4]),a,.58);
+          ellipsoid(shoulder,thorax,8.35,9.25,7.8,skin);
+          // Continuously move the visible cuff over the elbow before exposing
+          // the joint. The concave side of a bent sleeve can otherwise clip.
+          const covered=1-E(90,94);
+          if(covered>0)ellipsoid(b,I,6.43*covered,6.37*covered,6.45*covered,ivory,16);
           pipe([[mix(a,b,-.22),3.8],[mix(a,b,-.13),6.5,7],[a,7.65,8.1],[mix(a,b,.16),7,7.2],[mix(a,b,.3),6.1,6.6],
             [mix(a,b,.46),5.9,6.6],[mix(a,b,.65),5.35,6.25],[mix(a,b,.85),4.3,4.6],[b,4.05],
             [mix(b,c,.17),4.6,5.1],[mix(b,c,.31),4.6,4.95],[mix(b,c,.50),3.98,4.15],
@@ -382,17 +395,22 @@ window.RC35Runout=(()=>{
         const lag=lerp(1,1.8,rightFree);
         const fling=E(139,150);
         const span=(1-leftFree)*min(23,hypot(...sub(L,R))*.54);
+        const rumple=wr*(1-.76*q*q);
         const out=lerp(-1,1,fling);
         let loose=add(hand,[
-          x*(5+drop*9+span*q+2*wr)+drop*(lag*drag*8-24*out*rightFree-33*(E(113,123)-E(126,135))+26*(E(129,136)-E(138,144))),
-          4+y*(4.6+2*wr+drop*3.2)+drop*(6+4*drag+8*fling),
-          -drop*(42+6*drag-19*fling-14*(E(115,121)-E(127,132))-17*(E(131,137)-E(140,146)))+3*wr+sin(6*a+drop*3)*drop*2
+          x*(4.4+drop*9+span*q+1.64*rumple)+drop*(lag*drag*8-24*out*rightFree-33*(E(113,123)-E(126,135))+26*(E(129,136)-E(138,144))),
+          2.7+y*(4.6+1.6*rumple+drop*3.2)+drop*(6+4*drag+8*fling),
+          -drop*(42+6*drag-19*fling-14*(E(115,121)-E(127,132))-17*(E(131,137)-E(140,146)))+2.3*rumple+sin(6*a+drop*3)*drop*2
         ]);
         if(f<111)loose[1]+=max(0,111-f)*drop*2.3;
         // Pull the collar to the two actual palms, not a fixed cylinder.
         const edge=mix(L,R,(1-x)*.5);
         const tuck=E(44,55)*(1-E(94,101))*step(.77,1,q);
         p=mix(p,add(edge,[x*3.25,5.5*y,1.7*sin(4*a)]),tuck*.91);
+        // During the hand-off gather the collar directly between thumb and
+        // index. Distant folds still swing freely below this narrow seam.
+        const pinch=E(110,121)*(1-E(145,151))*step(.87,1,q);
+        loose=mix(loose,add(hand,[2.8*x,2.95*y,.9*sin(4*a)]),pinch);
         return mix(p,loose,off);
       }
       if(f<171){
@@ -423,7 +441,7 @@ window.RC35Runout=(()=>{
           }
           pipe(path,colors,18,.74);
           if(f<94){
-            const size=1-E(87,94);
+            const size=1-E(88,94);
             ellipsoid(mix(mix(chest,a,.87),path[4][0],loose),thorax,10.85*size,10.1*size,8.1*size,ivory);
           }
         }

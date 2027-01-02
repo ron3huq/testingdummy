@@ -62,6 +62,7 @@ jobs:
           old=$(find old352 -name 'FULL8-RC35.2.zip' -print -quit)
           test -f "$old"
           python test/rc35_overlay.py build/FULL8-RC35.5.zip build/RC35.5-over-*.zip "$old"
+          python test/rc35_login.py 73efootball-V19.1.apk build/payload "$old"
       - name: Report build exception
         if: failure()
         run: |
