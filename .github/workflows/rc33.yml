@@ -30,26 +30,17 @@ jobs:
           echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
           unzip -q base.zip 'assets/gateway-release/work/tools/*'
           cd assets/gateway-release/work/tools
-          sed -n '808,872p' rc30_tune.py
+          sha256sum libselect_team.so
+          grep -nE 'libselect_team|ENGINE_SHA' select_team_runtime.py | cut -c1-160
+          sed -n '108,120p' rc30_tactics.py
+          grep -nE 'BLITZ_DY_MAX|forceLowLob|isSkillLowLob|def edit_range' rc30_tune.py
+          readelf -lW libselect_team.so | grep LOAD
+          for fn in menu_hook competition_name_hook; do
+            llvm-objdump --no-show-raw-insn -d --disassemble-symbols=$fn libselect_team.so | head -120 || true
+          done
           python - <<'PY'
-          import rc30_tune as t, json
+          import rc30_tune as t
           for table in t.catalogue():
               for field in table['fields']:
-                  if table['key']=='cross' or any(x in field[1] for x in ('spin.','Curve','curve','topSpinRot','control_dy','backOffside','magnusRate')):
-                      print(table['key'],field[:4])
-          x=json.load(open('myleague_custom.json'))
-          print('Leagues',x['league_names'],[(k,v['teams']) for k,v in x['leagues'].items()])
-          import struct
-          blob=open('libselect_team.so','rb').read()
-          for k,v in x['leagues'].items():
-              a=v['teams']
-              for f in ('H','I'):
-                  key=struct.pack('<'+f*len(a),*a)
-                  at=blob.find(key)
-                  if at>=0:print('Roster',k,f,at,blob[at-16:at].hex(),blob[at+len(key):at+len(key)+28].hex())
-              for enc in ('utf-8','utf-16le'):
-                  at=blob.find(v['name'].encode(enc))
-                  if at>=0:print('Label',k,enc,at,blob[at-8:at+48])
+                  if table['key']=='cross' and field[1] in ('centeringCurveBase','forceLowLob','adjustSpeed','centeringCurveAdjustMax','centeringMaxSpeedHigh'): print(field)
           PY
-          grep -inE 'competition|league_names|league_logos' select_team_runtime.py | cut -c1-200
-          grep -nE 'blitz|cross' myleague_worlds.py rc30_tactics.py | head -28
