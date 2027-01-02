@@ -22,6 +22,19 @@ def unpack(raw):
     return rotations/norms[:,:,None],hip
 
 
+def landmarks(data,q,h):
+    xyz=np.zeros((len(q),24,3))
+    xyz[:,1,2]=h
+    bind=np.array(data["bind"])[:24]
+    for i,p in enumerate(data["parent"][:24]):
+        if i<2:continue
+        axis=q[:,p,:3]
+        offset=bind[i]-bind[p]
+        tmp=2*np.cross(axis,offset)
+        xyz[:,i]=xyz[:,p]+offset+q[:,p,3:4]*tmp+np.cross(axis,tmp)
+    return xyz
+
+
 def audit(path):
     data=json.loads((path/"rc35-model.js").read_text().split("window.RC35Data=")[-1].strip(";\n"))
     action={k:group for group,clips in data["moves"].items() for k,_ in clips}
@@ -56,6 +69,11 @@ def audit(path):
             jump=np.abs(np.diff(h[begin:end+1]))
             peak=np.unravel_index(np.argmin(moving),moving.shape)
             angle=2*np.degrees(np.arccos(moving[peak].clip(0,1)))
+            xyz=landmarks(data,q,h[begin:end+1])
+            foot=np.minimum(xyz[:,20,2],xyz[:,23,2])
+            bad=np.flatnonzero((foot<-17)|(xyz[:,7,2]<-9))
+            if len(bad):
+                print("Clipped",key,"frames",len(bad),"range",bad[0],bad[-1],"min",round(foot.min()))
             if angle>110 or jump.max()>40:
                 cut=np.flatnonzero((moving.min(axis=1)<.57)|(jump>40))+1
                 parts=[]
@@ -67,6 +85,10 @@ def audit(path):
                     import hashlib
                     digest=hashlib.sha256(poses[0].tobytes()).hexdigest()[:6]
                     parts.append("%d-%d/%d/%d:%d/%d/%s"%(lo+begin,hi-1+begin,still,height.min(),height.max(),ref,digest))
+                if key in ("0077","9004","0159","0134","0092","0082","0244"):
+                    for i in np.unique(np.clip((cut[:,None]+np.arange(-4,5)).flatten(),0,len(q)-1)):
+                        j=max(i-1,0)
+                        print("Frame",key,i,"hip/head/ankle",*[round(x) for x in [h[i+begin],xyz[i,7,2],foot[i]]],"root xyzw",*(q[i,0]*100).round().astype(int),"large turns",int((moving[j,:]<.8).sum()))
                 print("Take",key," ".join(parts[:20]))
                 issues.append((key,int(begin+peak[0]+1),int(peak[1]+1),round(float(angle)),round(float(jump.max()))))
     assert not sizes and counters["frames"]==961137 and counters["celebrations"]==447
