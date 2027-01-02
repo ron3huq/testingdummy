@@ -40,8 +40,7 @@ jobs:
           from capstone import *
           data=open('libselect_team.so','rb').read()
           md=Cs(CS_ARCH_ARM64,CS_MODE_ARM)
-          for start,end,delta in [(0x2cbb0,0x2cdf0,0x10000),(0x2f208,0x2f24c,0x10000)]:
+          for start,end,delta in [(0x2bfb4,0x2c6e0,0x10000),(0x10c1570,0x10c15ec,0x1060000),(0x10c0000,0x10c0140,0x1060000)]:
               for i in md.disasm(data[start-delta:end-delta],start):print('%x'%i.address,i.mnemonic,i.op_str)
           PY
-          grep -n -E 'libselect_team|select_team.*sha|758d7b59' *.py | cut -c1-160 |head -25
-          sed -n '49,73p' rc30_tune.py
+          grep -n '758d7b59' *.json | cut -c1-98 || true
