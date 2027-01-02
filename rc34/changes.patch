@@ -129,7 +129,7 @@
        const controls=[];
        for(const f of data.fields){
          const key=shape?f:String(f.index);
-@@ -871,7 +810,20 @@
+@@ -871,9 +810,22 @@
          if(!shape)for(const id of [...new Set([base[key],...f.choices])])input.append(el("option",{value:id,textContent:id}));
          input.style.cssText="width:100%;min-height:36px";
          input.setAttribute("aria-label",label);input.value=base[key];
@@ -152,7 +152,9 @@
 +        }
 +        s.body.append(field);
        }
-@@ -920,53 +859,7 @@
+       s.body.append(el("button",{class:"r-btn",textContent:"Restore opening values",onclick:()=>controls.forEach(fn=>fn())}));
+       if(data.owned)s.body.append(saveBar(shape?"Save proportions":"Save motion",async()=>{
+@@ -920,53 +872,7 @@
        watcher.observe(s.root,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
        wrap.append(label,video,file,erase);return {wrap,show};
      }
