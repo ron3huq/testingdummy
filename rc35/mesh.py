@@ -465,6 +465,7 @@ class Rig:
         _, self.bind = compile_model(self.blobs["SK_001a01.uasset"], "body")
         self.groups = {}
         self.moves = {}
+        self.windows = {}
         self.paths = set()
         self.index = {}
         self.library = {}
@@ -490,11 +491,38 @@ class Rig:
         packet[1:] = packet[1:] - packet[:-1]
         self.track = b64(packet.tobytes())
         self.count = len(m)
+        self.landmarks = xyz[:,[1,7,20,23],:].copy()
 
     def save(self, code):
         assert code not in self.groups and code not in self.index
         if code == "0460":
             assert self.count == 211
+        # Clip bounds are in source frames, independent of the editable card ID.
+        if code.startswith(("setplay_FK_", "setplay_CK_", "pk_ready", "md_myclub_cardpack_fp_kick_")) and self.count>=30:
+            points=self.landmarks
+            hip,head=points[:,0],points[:,1]
+            feet=points[:,2:]
+            if code.startswith("md_"):
+                # Centre the reference on the fastest swing relative to the pelvis.
+                speed=np.linalg.norm(np.diff(feet,axis=0),axis=2).max(axis=1)
+                peak=int(np.argmax(np.convolve(speed,np.ones(5),mode="same")))
+                a,b=max(0,peak-36),min(self.count-1,peak+30)
+            else:
+                # Skip placing the ball. Prefer the last sustained upright stance.
+                up=head[:,2]-hip[:,2]
+                stand=(up>max(35,np.percentile(up,90)*.83)) & (hip[:,2]>65)
+                runs=np.flatnonzero(np.diff(np.r_[False,stand,False])).reshape(-1,2)
+                valid=[(int(i),int(j)-1) for i,j in runs if j-i>=30]
+                if not valid:
+                    return self._store_track(code)
+                a,b=valid[-1]
+                a=max(a,b-119)
+            assert 0<=a<b<self.count
+            self.windows[code]=[a,b]
+            print('Playback window',code,a,b,self.count)
+        self._store_track(code)
+
+    def _store_track(self,code):
         self.groups[code] = self.track
         self.sizes[code] = self.count - 1
         if sum(map(len, self.groups.values())) >= 1600000:
@@ -649,6 +677,7 @@ class Rig:
         data.update(
             index=self.index,
             moves=self.moves,
+            windows=self.windows,
             parent=self.parents,
             library=self.library,
             uniforms=wardrobe(kit.parents[1], records),

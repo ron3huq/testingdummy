@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         tap('Rotate')
         if label.startswith('Animation'):
             for k,expected in [('56','Free kick'),('51','Dribble'),('57','Penalty'),('58','Corner'),('54','Run')]:
-                page.get_by_label('Edit field').select_option(k)
+                page.locator(f'#rsq [data-setting="{k}"]').tap()
                 assert page.get_by_label('Reference action').input_value()==expected
                 active=page.locator('#rsq '+control+':visible')
                 assert active.count()==1
@@ -100,9 +100,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
                 rect=active.bounding_box()
                 assert rect['y']>=canvas['y']+canvas['height'] and rect['x']>=0 and rect['x']+rect['width']<=361
             tap('Restore opening values')
-            assert page.get_by_label('Edit field').input_value()=='54'
+            assert page.locator('#rsq [data-setting="54"]').get_attribute('aria-pressed')=='true'
             assert page.get_by_label('Reference action').input_value()=='Run'
-        tap('Pause')
+        if label.startswith('Animation'):tap('Pause')
+        else:
+            assert page.locator('#rsq [data-setting]').count()==11
+            page.locator('#rsq [data-setting="arm_length"]').tap()
+            tap('Full body')
     page.close()
     page=open_tab('tactics')
     page.evaluate('void RC30Teams.open()')

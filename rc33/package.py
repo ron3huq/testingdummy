@@ -146,16 +146,16 @@ for name in ['release-manifest.json','ui6-runtime-manifest.json']:
         assert updated[p]==row['sha256'] and p.stat().st_size==row['bytes'], p
 delta = {p for p in files if original.get(p)!=updated[p]}
 assert delta.issuperset(changes)
-(ROOT/'README-RC35.4-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
-files.add(ROOT/'README-RC35.4-VI.md')
-sums = archive('FULL8-RC35.4',files,ROOT)
-sums += archive('RC35.4-over-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7',delta,ROOT)
+(ROOT/'README-RC35.5-VI.md').write_bytes((MOBILE/'README.md').read_bytes())
+files.add(ROOT/'README-RC35.5-VI.md')
+sums = archive('FULL8-RC35.5',files,ROOT)
+sums += archive('RC35.5-over-RC35.4-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7',delta,ROOT)
 from gallery import publish
 run('../rc35/qa.py',launcher,textures)
 for case in ('controls','preview','flight'):
     run('../test/rc35_'+case+'.py',launcher)
 run('../test/rc35_gateway.py',APK,ROOT,SOURCE)
-run('../test/rc35_overlay.py',OUT/'FULL8-RC35.4.zip',next(OUT.glob('RC35.4-over-*.zip')),SOURCE)
+run('../test/rc35_overlay.py',OUT/'FULL8-RC35.5.zip',next(OUT.glob('RC35.5-over-*.zip')),SOURCE)
 publish(textures,records)
-sums += archive('RC35.4-Kit-Templates',textures.rglob('*'),textures)
+sums += archive('RC35.5-Kit-Templates',textures.rglob('*'),textures)
 (OUT/'SHA256SUMS').write_text(sums)

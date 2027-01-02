@@ -163,7 +163,13 @@
       references.ontoggle=()=>{if(!references.open&&codes.length)showCard();};
       const ids=row(btn("‹ Previous",()=>stepId(-1)),idLabel,btn("Next ›",()=>stepId(1)));
       for(const b of ids.querySelectorAll("button"))b.style.cssText="min-height:44px;flex:1;font-size:15px";
-      s.body.replaceChildren(row(...tabs),studio.panel,ids,save,note,search,references);
+      const cr=fold("CR7 · Gesture studies",
+        label("p","3D sketches only · no shirt prop or card changes"),
+        row(...["Calm","Spread","Raise"].map(style=>btn(style,()=>{
+          studio.load("",null,style);link.disabled=true;unlink.disabled=true;
+          note.textContent="Gesture study · "+style+" · Card unchanged";
+        })),btn("Return to card",showCard)));
+      s.body.replaceChildren(row(...tabs),studio.panel,ids,save,note,cr,search,references);
       redraw(true);showCard();
       try{
         tracks=await library();

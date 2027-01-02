@@ -1,12 +1,20 @@
-# FULL8 RC35.4 · bản xem trước Android
+# FULL8 RC35.5 · bản xem trước Android
 
 Sao lưu APK đang dùng và dữ liệu lưu trước khi thử. Dùng lại khóa ký cũ trong MT Manager. Chọn một trong hai cách.
 
-- Với V19.1 và Resource v9, giải nén **FULL8-RC35.4.zip** và áp assets/ cùng classes5.dex theo quy trình FULL8.
-- Với RC35.3, RC35.2, RC35.1, RC35, RC34, RC33 Preview hoặc RC32.7 Gameplay sạch, áp **RC35.4-over-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7.zip** một lần. Chép đủ các tệp trong assets/launcher. Nếu đã thay kit hoặc dữ liệu khác, dùng bản đầy đủ trên bản sao sạch.
+- Với V19.1 và Resource v9, giải nén **FULL8-RC35.5.zip** và áp assets/ cùng classes5.dex theo quy trình FULL8.
+- Với RC35.4, RC35.3, RC35.2, RC35.1, RC35, RC34, RC33 Preview hoặc RC32.7 Gameplay sạch, áp **RC35.5-over-RC35.4-RC35.3-RC35.2-RC35.1-RC35-RC34-RC33-or-RC32.7.zip** một lần. Chép đủ các tệp trong assets/launcher. Nếu đã thay kit hoặc dữ liệu khác, dùng bản đầy đủ trên bản sao sạch.
 
 ## My League
 Trong Teams → My League · New season, chọn World Cup 2018 hoặc Y17 Champion League, chọn đội và nhấn Use for next season. Khi bắt đầu mùa mới, lựa chọn này thay lựa chọn trong game một lần. Dùng Clear selection để hủy trước khi bắt đầu. Không xóa mùa cũ. Danh sách gốc trong game có thể vẫn hiện tên English League. Y17 có thêm Lyon, Benfica, Porto và Napoli.
+
+## Chỉnh cầu thủ
+Trong Player Model, kéo thanh ở từng dòng bên trái. Chạm tên dòng để phóng gần, kéo ngang model để xoay và chọn Full body để về toàn thân. Mặc định dáng đứng tạm dừng để dễ so sánh. Animation có các nút chọn trực tiếp. Đá phạt và penalty ưu tiên đoạn chuẩn bị đứng thẳng. Kick tập trung vào đoạn vung chân của hoạt ảnh giới thiệu thẻ. Animation library giữ toàn bộ đoạn nguồn.
+
+## Quỹ đạo thử nghiệm
+Mở Gameplay tuning → Full-power shots → Cross & finesse · All players. Chọn Stage curved crosses hoặc Stage fast finesse, kiểm tra các giá trị rồi Save. Có thể bật cả hai. Restore crosses và Restore finesse đưa từng nhóm về mặc định sau khi lưu. Sao lưu trước nếu đã chỉnh các trường này.
+
+Hai thiết lập dùng chung cho cả hai đội. Không thêm skill. Cấu hình tạt thay hệ số cong và tốc độ. Cấu hình cứa lòng dùng các mẫu tốc độ sút thường và giảm độ bổng đầy lực xuống 14. Chưa đo quỹ đạo trong trận. Giữ nguyên trọng tài và replay.
 
 ## Xem 3D
 
@@ -28,7 +36,7 @@ Mở **Gameplay tuning**, sau đó thử **Enter Game** trên bản sao. Đóng 
 
 Trong **Playback options**, chọn đội và **Home** hoặc **Away** để xem thử. Đây là lựa chọn cục bộ cho khung xem. Thẻ đội tuyển có trong danh sách World Cup dùng số áo tương ứng. Thẻ ngoài danh sách có thể không hiện tên hoặc số. Khi không biết đội, trình xem dùng Bồ Đào Nha cho Ronaldo hoặc Pháp cho đầu chung.
 
-Giải nén **RC35.4-Kit-Templates.zip** rồi mở **index.html**. Chọn một trong 20 đội tuyển để xem mặt trước và sau trên model. Mở **UV atlas** để xem từng phần của bộ đấu. Ảnh mẫu dùng số đội trưởng trong danh sách, kể cả khi đội trưởng là thủ môn. Cả hai bộ trong ảnh đều là trang phục cầu thủ sân.
+Giải nén **RC35.5-Kit-Templates.zip** rồi mở **index.html**. Chọn một trong 20 đội tuyển để xem mặt trước và sau trên model. Mở **UV atlas** để xem từng phần của bộ đấu. Ảnh mẫu dùng số đội trưởng trong danh sách, kể cả khi đội trưởng là thủ môn. Cả hai bộ trong ảnh đều là trang phục cầu thủ sân.
 
 Bồ Đào Nha dùng bộ đỏ, quần đỏ và tất xanh do chủ dự án gửi. Bộ trắng sân khách giữ bản dựng trước vì gói gửi lên chỉ có một bộ Bồ Đào Nha. Pháp dùng cả hai bộ được gửi, gồm áo xanh đậm với quần trắng, tất đỏ và áo trắng với quần xanh đậm, tất trắng. Tên, số ngực, số lưng và số quần dùng lớp in riêng. Số 7 đã chỉnh dáng. Chưa xác minh phông chữ và tỷ lệ trên Android.
 
@@ -43,3 +51,9 @@ Bồ Đào Nha dùng bộ đỏ, quần đỏ và tất xanh do chủ dự án g
 **Animation → Animation library** có 2.782 đoạn, bao gồm diễn viên phụ. Trong ô tìm kiếm, thử `goal celebrate 0460`, `jostling`, `offside`, `foul`, `injury` hoặc `coach`. Mỗi đoạn hiển thị một người. Số cảnh không phải ID để gán cho các trường chạy hay sút phạt. Trong **Celebrations**, chọn ID ngay phía trên model để tự phát. **Scene details** chứa các cảnh phụ và liên kết cá nhân.
 
 **Gameplay tuning → Full-power shots → Edit speed samples** có hai mốc 40 và 99, mỗi mốc 6 mẫu, mỗi mẫu 3 giá trị theo mức lực. Trong Normal và Finesse, mục Launch height điều khiển hai mốc bổng và hệ số trung gian. Các ngưỡng bóng lắc và các pha bóng chúi nằm trong Shared ball physics. Tác dụng khi chơi cần được đo lại trong trận. Đổi hệ số không đảm bảo mọi cú sút mạnh đều kích hoạt kỹ năng.
+
+**Celebrations → CR7 · Gesture studies** có ba phác thảo tay trên tư thế đứng, không có đạo cụ áo. Dùng **Return to card** để quay lại cảnh của thẻ. Các phác thảo không tạo ID trong trận. Đoạn phim từ cú sút đến bàn thắng không nằm trong dữ liệu chuyển động của một diễn viên.
+
+**Animation** dùng các đoạn tham chiếu cho khâu chuẩn bị sút phạt và phạt đền. Một số ID dùng chung đoạn xem. **Kick** là đoạn trích từ cảnh thẻ, chỉ xem. **Player Model** cho chỉnh từng thanh và tự phóng vùng tương ứng.
+
+**Full-power shots → Cross & finesse** áp giá trị chờ lưu cho toàn bộ cầu thủ. Kiểm tra rồi lưu trong Gameplay tuning. Chưa đo đường bóng trên điện thoại.

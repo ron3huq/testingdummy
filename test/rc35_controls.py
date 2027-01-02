@@ -23,7 +23,7 @@ def request(msg):
         if msg.get("mode")=="motion":
             return dict(baseline={},values={str(i):0 for i in range(51,59)},
                         fields=[dict(index=i,name="Field "+str(i),choices=[0,1]) for i in range(51,59)])
-        return dict(baseline={}, values={}, fields=[])
+        return dict(baseline=dict(arm_length=7,leg_length=7),values={},fields=["arm_length","leg_length"])
     if msg.get("rc30ed") != "call":
         raise ValueError("Unexpected operation")
     req = msg["req"]
@@ -94,6 +94,20 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             "id=>document.querySelector('#rsq canvas').dataset.track===id", arg=key
         )
 
+    player("Player Model")
+    body=page.locator("#rsq canvas")
+    page.wait_for_timeout(200)
+    front=body.screenshot()
+    arm=page.locator('#rsq [data-setting="arm_length"]')
+    assert arm.bounding_box()['x']+arm.bounding_box()['width']<=body.bounding_box()['x']
+    arm.tap()
+    page.wait_for_timeout(200)
+    assert body.screenshot()!=front
+    page.get_by_label("arm length",exact=True).fill("10")
+    page.locator('#rsq [data-setting="leg_length"]').tap()
+    tap("Full body")
+    assert not saves
+    print("Body split layout, focus, direct edit and full view passed")
     player("Celebrations")
     wait_clip("0460")
     assert page.get_by_label("Celebration ID").input_value() == "212"
@@ -124,6 +138,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.get_by_label("Reference kit").select_option("8")
     assert capture() != away
     assert not saves
+    tap("CR7 · Gesture studies")
+    for gesture in ("Calm","Spread","Raise"):
+        tap(gesture)
+        wait_clip(gesture)
+        page.get_by_label("Scene timeline").fill("500")
+        assert capture() != away
+    tap("Return to card")
+    wait_clip("0460")
+    assert not saves
     print("Card 4522, Goal 212, kit switching, zoom and frame step passed")
     page.evaluate("""()=>{
         const canvas=document.querySelector('#rsq canvas');
@@ -147,7 +170,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     tap("Full scene")
     player("Animation")
     for k,name in [('56','Free kick'),('51','Dribble'),('57','Penalty'),('58','Corner'),('kick','Kick'),('54','Run')]:
-        page.get_by_label("Edit field").select_option(k)
+        page.locator(f'#rsq [data-setting="{k}"]').tap()
         wait_clip(page.evaluate("n=>RC35Data.moves[n][0][0]",name))
         if k!='kick':
             page.get_by_label("Field "+k,exact=True).select_option("1")

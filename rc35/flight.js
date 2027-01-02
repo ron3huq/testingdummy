@@ -31,6 +31,40 @@
     const stageAction=commit.onclick;
     commit.onclick=()=>{stageAction();sampleView();};
     panel.lastChild.addEventListener("click",sampleView);
+    const profile=el("details",{class:"u-it"},el("summary",{textContent:"Cross & finesse · All players",style:"padding:12px 0;color:#f5d473"}));
+    const presetNote=el("div",{class:"u-note"});
+    const buildProfile=kind=>{
+      const rows=[];
+      if(kind==="cross"){
+        for(const [field,v] of [["centeringCurveBase",4.8],["centeringCurveAdjustMax",5.4],["adjustSpeed",12],["centeringMaxSpeedHigh",98],["centeringMaxSpeedLow",94]])
+          rows.push([find("cross",field),v]);
+      }else{
+        for(const rating of [40,99])for(let i=0;i<6;i++){
+          for(const [level,from] of [["Min","Mid"],["Mid","Max"],["Max","Max"]]){
+            const x=find("shoot","controlShootGage"+level+rating+"["+i+"]");
+            const n=find("shoot","normalShootGage"+from+rating+"["+i+"]");
+            rows.push([x,Math.max(x?.g,n?.g)]);
+          }
+        }
+        rows.push([find("shoot","control_dy.gageMax"),14]);
+      }
+      return rows;
+    };
+    function stageProfile(kind,restore){
+      const rows=buildProfile(kind);
+      if(rows.some(([x,v])=>!x?.r||!Number.isFinite(v))){
+        presetNote.textContent="Thiếu bảng gốc. Chưa thay đổi thông số.";return;
+      }
+      for(const [x,v] of rows)put(x,restore?null:v);
+      paint();sampleView();
+      presetNote.textContent=(restore?"Restore":"Draft")+" · "+rows.length+" fields · Review → Save";
+    }
+    profile.append(text("Dùng chung cho hai đội. Không thêm kỹ năng vào thẻ. Cross tăng hệ số cong và tốc độ tạt. Finesse giảm độ bổng và đổi tốc độ cho cả 12 mẫu. Không ép hoạt ảnh kỹ năng. Mỗi nút thay cả nhóm, kể cả giá trị tự chỉnh. Restore đưa nhóm về gốc."),
+      button("Stage curved crosses",()=>stageProfile("cross",false)),
+      button("Restore crosses",()=>stageProfile("cross",true)),
+      button("Stage fast finesse",()=>stageProfile("control",false)),
+      button("Restore finesse",()=>stageProfile("control",true)),presetNote);
+    body.insertBefore(profile,panel);
     function flight(title,help,fields){
       const rows=fields.map(([group,key,label,hint])=>[find(group,key),label,hint]);
       const section=detail(title,help);

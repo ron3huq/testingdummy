@@ -1,9 +1,14 @@
     // Camera coordinates are in centimetres. Left/right refer to the athlete.
     function stage(mode,values){
-      const gallery=mode==="celebrations";
+      const gallery=mode==="celebrations",bodyMode=mode==="body";
+      let region="",autoCrop=true;
       const panel=el("div",{class:"r-card",style:"padding:7px;background:#11181f;overflow:hidden"});
       const canvas=el("canvas",{width:560,height:580,style:`display:block;width:100%;max-height:${gallery?"42":"36"}vh;object-fit:contain;touch-action:pan-y`});
       canvas.setAttribute("aria-label","Player preview · drag sideways to turn");
+      if(bodyMode){
+        canvas.width=300;
+        canvas.style.cssText="display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y";
+      }
       const c=canvas.getContext("2d"),nav=el("div",{style:"display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px"});
       const range=el("input",{type:"range",min:0,max:1000,step:1,value:0,style:"width:100%;margin:0;accent-color:#e8c980"});
       range.setAttribute("aria-label","Scene timeline");
@@ -11,7 +16,7 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
-      let duration=0,follow=gallery;
+      let gesture="",duration=0,follow=gallery,firstFrame=0,sourceFrames=0;
       const full=button("Full scene",()=>{
         span=span===duration?97/30:duration;
         full.textContent=span===duration?"Highlight":"Full scene";
@@ -50,11 +55,14 @@
           if(inspect)variantIndex=0;
           variant.hidden=prev.hidden=!!inspect;
           variant.textContent="Clip "+(variantIndex+1)+" / "+items.length+" ›";
-          span=items[variantIndex][1]/30;
+          const [name,frames]=items[variantIndex];
+          const [start,end]=(!inspect&&model.windows?.[name])||[0,frames];
+          firstFrame=start;sourceFrames=frames;
+          span=(end-start)/30;
           range.value=0;
         }
         let key=current();
-        if(!key){key=model.moves.Stand[0][0];span=model.moves.Stand[0][1]/30;}
+        if(!key){key=model.moves.Stand[0][0];span=gesture?4:model.moves.Stand[0][1]/30;}
         updateCaption();
         clearTimeout(wait);
         wait=setTimeout(()=>motionBlock(model.index[key]).then(group=>{
@@ -150,9 +158,13 @@
         for(const joint of point)joint[2]+=lift;
         return point;
       }
-      function load(id,row){
+      function load(id,row,style=""){
+        gesture=style;
+        if(style){
+          manual();baseYaw=yaw=0;focus=false;zoom=1;closeup.textContent="Face";
+        }
         full.hidden=true;duration=0;time=0;code=id||"";clip=null;ceiling=215;span=0;
-        range.disabled=!row;range.value=0;
+        range.disabled=!row&&!gesture;range.value=0;
         if(row){
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
@@ -211,8 +223,16 @@
       const skin=["#70403b","#e2aa81","#be7958","#744036"],sock=["#9faec4","#f1f6ff","#c2cada","#7c8da8"];
       const shoe=["#735423","#ffdf74","#edac37","#985c21"],hair=["#171623","#443936","#272434","#15121c"];
       function draw(p){
-        c.setTransform(2,0,0,2,-80,0);
-        const ground=258,factor=230/ceiling*zoom;
+        c.setTransform(2,0,0,2,bodyMode?-210:-80,0);
+        const ground=bodyMode?274:258;
+        let factor=bodyMode?1.33:230/ceiling*zoom,center=ground-145;
+        if(gesture==="Raise"){factor=1.02;center=118;}
+        if(bodyMode&&autoCrop&&region){
+          const [height,scale]=region.startsWith("neck")?[152,3.35]:
+            /calf|thigh|leg/.test(region)?[53,2.35]:
+            region.includes("waist")?[100,2.8]:[127,2.05];
+          factor=scale;center=height*scale;
+        }
         const co=Math.cos(yaw),sn=Math.sin(yaw);
         function project(v){
           const x=v[0]*co+v[1]*sn,d=v[1]*co-v[0]*sn;
@@ -231,14 +251,14 @@
         let rendered=false;
         if(raw&&viewer){
           try{
-            const surface=viewer.draw(raw,time/(duration||span),yaw,factor,ground-145,focus);
+            const surface=viewer.draw(raw,sourceFrames?(firstFrame+time*30)/sourceFrames:time/(duration||span),yaw,factor,center,focus,gesture);
             const foot=viewer.joints();
-            if(!focus)for(const i of [20,23]){
+            if(!focus&&!(bodyMode&&autoCrop&&region))for(const i of [20,23]){
               const v=project([foot[i][0],foot[i][1],0]);
               ellipse(v[0],v[1],17*factor,3*factor,"rgba(0,0,0,.32)");
             }
             c.drawImage(surface,0,0,360,290);
-            rendered=true;canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=current()||"Stand";
+            rendered=true;canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=gesture||current()||"Stand";
           }catch(e){viewer.dispose();viewer=null;failed=true;updateCaption();}
         }
         if(!rendered){
@@ -290,10 +310,11 @@
         if(q[20])limb(q[20],add(q[20],3,0,0),10.6,10.6,sock);
         order.sort((a,b)=>a[0]-b[0]);for(const [,paint] of order)paint();
         }
+        if(bodyMode)return;
         c.font="bold 13px sans-serif";c.fillStyle="#f2deae";
-        c.fillText(clip?"SCENE  "+code:pose.toUpperCase(),48,20);
+        c.fillText(gesture|| (clip?"SCENE  "+code:pose.toUpperCase()),48,20);
         c.font="12px sans-serif";c.fillStyle="#c6d4df";
-        c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(time*30)+"f":"Drag to rotate",48,279);
+        c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(firstFrame+time*30)+"f":"Drag to rotate",48,279);
         c.textAlign="right";c.fillText(Math.round(((yaw-baseYaw)*180/Math.PI%360+360)%360)+"°",312,279);
         c.textAlign="left";
       }
@@ -309,7 +330,7 @@
         // Keep the last complete frame while loading. Never mix the joint diagram into playback.
         if(!raw&&!failed)return;
         if(!dirty&&(paused||(!raw&&!clip&&pose==="Stand")))return;
-        if(!paused&&gallery&&clip&&time+dt*speed>=span){
+        if(!paused&&gallery&&(clip||gesture)&&time+dt*speed>=span){
           time=span;setPause(true);
         }else if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
         if(span)range.value=Math.round(1000*time/span);
@@ -323,7 +344,7 @@
             yaw+=Math.max(-2.6*dt,Math.min(2.6*dt,turn*dt*4));
           }
         }
-        draw(points);canvas.dataset.frame=String(Math.round(time*30));dirty=false;
+        draw(points);canvas.dataset.frame=String(firstFrame+Math.round(time*30));dirty=false;
       }
       const more=el("details",{},el("summary",{textContent:"Playback options",style:"font-size:12px;padding:6px;text-align:center"}));
       const additional=el("div",{style:nav.style.cssText});
@@ -332,7 +353,11 @@
       }
       more.append(additional,caption);
       if(!gallery)more.append(extra);
-      panel.append(canvas,range,nav,more);
+      if(bodyMode){
+        panel.style.cssText="margin:0;min-width:0;padding:0;overflow:hidden;background:#101820";
+        panel.append(canvas);
+        setPause(true);
+      }else panel.append(canvas,range,nav,more);
       
       const browser=el("details",{},el("summary",{textContent:"Animation library"}));
       function setupBrowser(){
@@ -371,7 +396,9 @@
         render();
       }
       requestAnimationFrame(frame);
-      return {panel,browser,load,choose,update:key=>{
+      return {panel,browser,load,choose,nav,range,more,
+        framePart:key=>{region=key;autoCrop=!!key;dirty=true;},
+        update:key=>{
         const action=({51:"Dribble",52:"Dribble",53:"Dribble",54:"Run",55:"Run",56:"Free kick",57:"Penalty",58:"Corner"})[key];
         if(action)choose(action,inspect||pose!==action?0:variantIndex);
         dirty=true;updateCaption();
@@ -379,38 +406,71 @@
     }
 
     function fieldEditor(studio,shape,ctx,data){
-      const picker=el("select",{style:"flex:1;min-width:0;height:42px;font-size:15px"});
-      picker.setAttribute("aria-label","Edit field");
-      const list=[],fields=el("div"),wrap=el("div");
-      const step=d=>{picker.selectedIndex=(picker.selectedIndex+d+list.length)%list.length;activate();};
-      const arrow=(label,d)=>el("button",{class:"r-chip",type:"button",textContent:label,style:"width:44px;height:44px",onclick:()=>step(d)});
-      const header=el("div",{style:"display:flex;align-items:center;gap:6px;margin-bottom:6px"},arrow("‹",-1),picker,arrow("›",1));
-      const hint=el("div",{class:"r-hint",style:"text-align:center;padding:4px"});
-      const add=(key,label,node)=>{
-        picker.append(el("option",{value:key,textContent:label}));
-        node.style.display="none";fields.append(node);list.push({key,node});
-      };
-      function activate(){
-        const k=picker.value;
-        for(const {key,node} of list)node.style.display=key===k?"":"none";
-        if(!shape&&k==="kick")studio.choose("Kick",0);
-        else studio.update(shape?null:k);
-        hint.textContent=shape?"Drag to rotate · Adjust with the slider":k==="kick"?"Kick · Reference only":"Reference motion · Save changes the card value";
-        s.body.scrollTop=0;
+      const wrap=el("div",{style:"padding:2px 0 12px"});
+      const list=el("div",{style:"min-width:0;overflow-y:auto;overscroll-behavior:contain;background:#16171c;border-radius:12px"});
+      const items=[],controls=el("div"),hint=el("p",{class:"r-hint",style:"margin:4px 0;text-align:center"});
+      const tools=el("div",{style:"display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap"});
+      const small=(title,fn)=>el("button",{class:"r-chip",type:"button",textContent:title,onclick:fn,style:"min-height:38px"});
+      const grid=el("div",{style:"display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:6px;height:clamp(260px,55vh,540px)"});
+      const labelFor=k=>({51:"Dribble type",52:"Dribble posture",53:"Dribble arm",54:"Run posture",55:"Run arm",56:"Free kick",57:"Penalty",58:"Corner",kick:"Kick"})[k];
+      let active=null;
+      function highlight(row){
+        active=row;
+        for(const item of items){
+          const on=item===row;
+          item.tab.style.background=on?"#42371e":"transparent";
+          item.tab.style.color=on?"#ffdc80":"#eee";
+          item.tab.setAttribute("aria-pressed",String(on));
+          if(!shape)item.node.style.display=on?"":"none";
+        }
       }
-      picker.onchange=activate;
+      function activate(row){
+        highlight(row);
+        if(shape){studio.framePart(row.key);return;}
+        if(row.key==="kick")studio.choose("Kick",0);
+        else studio.update(row.key);
+        hint.textContent=({56:"Free kick · Setup",57:"Penalty · Preparation",58:"Corner · Setup",kick:"Kick · Card animation"})[row.key]||"Movement reference";
+        hint.textContent+=" · Clip independent of saved value";
+      }
+      function add(key,label,node){
+        const tab=el("button",{type:"button",textContent:labelFor(key)||label,style:"display:flex;align-items:center;justify-content:space-between;gap:3px;text-align:left;width:100%;padding:7px 8px;border:0;border-bottom:1px solid #ffffff12;font-size:13px;min-height:40px;text-transform:capitalize"});
+        tab.dataset.setting=key;
+        const row={key,tab,node};items.push(row);
+        tab.onclick=()=>activate(row);
+        const input=node.querySelector("input,select");
+        if(input){
+          const value=el("b",{textContent:input.value});
+          tab.append(value);
+          const change=input.oninput;
+          input.oninput=()=>{change();value.textContent=input.value;};
+        }
+        list.append(tab);
+        if(shape){
+          input.onpointerdown=input.onfocus=()=>activate(row);
+          node.style.cssText="margin:0;padding:0 8px;border:none;background:none";
+          const mark=node.querySelector("b");if(mark)mark.remove();
+          input.style.cssText="margin:0;width:100%;height:26px;accent-color:#e7c574";
+          list.append(node);
+        }else controls.append(node);
+      }
       studio.panel.addEventListener("browse",()=>{
-        for(const {node} of list)node.style.display="none";
-        picker.selectedIndex=-1;
-        hint.textContent="Browsing clips · Select a field above to resume editing";
+        highlight(null);hint.textContent="Library · Pick a setting to edit again";
       });
       function finish(){
         if(!shape)add("kick","Kick",el("div"));
-        wrap.append(header,studio.panel,fields,hint,studio.browser);
-        if(ctx.originalEditor)wrap.append(el("button",{class:"r-chip",textContent:shape?"More body settings":"Copy or edit motion",onclick:()=>{home();ctx.originalEditor();}}));
+        if(shape){
+          grid.append(list,studio.panel);
+          tools.append(small("Full body",()=>{highlight(null);studio.framePart("");}),...Array.from(studio.nav.children).filter(b=>["Rotate","Play"].includes(b.textContent)));
+          wrap.append(grid,tools,el("p",{class:"r-hint",textContent:"Drag the player to turn. Tap a measurement to zoom."}));
+        }else{
+          const box=el("div",{style:"display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px"});
+          box.append(...list.children);
+          wrap.append(box,studio.panel,controls,hint,studio.browser);
+        }
+        if(ctx.originalEditor)wrap.append(small(shape?"More body settings":"Copy or edit motion",()=>{home();ctx.originalEditor();}));
         if(!data.owned)wrap.append(el("p",{class:"r-hint",textContent:"Read only · Select an owned card to save."}));
         s.body.replaceChildren(wrap);
-        if(list.length){picker.selectedIndex=0;activate();}
+        if(shape)highlight(null);else if(items.length)activate(items[0]);
       }
       return {add,finish};
     }

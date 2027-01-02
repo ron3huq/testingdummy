@@ -1,4 +1,4 @@
-name: FULL8 RC35.4 national kits, mobile 3D and tuning
+name: FULL8 RC35.5 national kits, mobile 3D and tuning
 on:
   workflow_dispatch:
   push:
@@ -27,20 +27,41 @@ jobs:
       - name: Download RC32.7 and build from pinned input
         run: |
           curl -fsSL --retry 5 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
-          echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
-          unzip -q base.zip 'assets/gateway-release/work/tools/*'
-          cd assets/gateway-release/work/tools
-          sha256sum libselect_team.so
-          grep -nE 'libselect_team|ENGINE_SHA' select_team_runtime.py | cut -c1-160
-          sed -n '108,120p' rc30_tactics.py
-          grep -nE 'BLITZ_DY_MAX|forceLowLob|isSkillLowLob|def edit_range' rc30_tune.py
-          readelf -lW libselect_team.so | grep LOAD
-          python -m pip install capstone
-          python - <<'PY'
-          from capstone import *
-          data=open('libselect_team.so','rb').read()
-          md=Cs(CS_ARCH_ARM64,CS_MODE_ARM)
-          for start,end,delta in [(0x2bfb4,0x2c6e0,0x10000),(0x10c1570,0x10c15ec,0x1060000),(0x10c0000,0x10c0140,0x1060000)]:
-              for i in md.disasm(data[start-delta:end-delta],start):print('%x'%i.address,i.mnemonic,i.op_str)
-          PY
-          grep -n '758d7b59' *.json | cut -c1-98 || true
+          if ! command -v unrar >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y unrar
+          fi
+          for part in 1 2; do
+            file="73efootball-V19.1.part${part}.rar"
+            curl -fsSL --retry 4 -o "$file" "https://github.com/ron3huq/testingdummy/releases/download/releasee/$file"
+          done
+          echo "20e22d678a453cfca5318ca1f43487290c3fe2be7407ac44c179b4061c813d59  73efootball-V19.1.part1.rar" | sha256sum -c -
+          echo "6c0d1334d41efb4a7f489b566703498c7a69b011b05efc7f0ea15118a52e0c5d  73efootball-V19.1.part2.rar" | sha256sum -c -
+          unrar e -y 73efootball-V19.1.part1.rar '*.apk'
+          rm 73efootball-V19.1.part{1,2}.rar
+          for part in 1 2; do
+            curl -fsSL --retry 4 -o "v9.part${part}.rar" "https://github.com/ron3huq/testingdummy/releases/download/releasee/73efootball-recourse-V9%2B.part${part}.rar"
+          done
+          echo "166cba355bbe2b5c0ac7486cf2265a425873a5460de1cf981b635b836b16eeb8  v9.part1.rar" | sha256sum -c -
+          echo "ea3bf1fb08de3adacfbcfe6740df5a237e2c23041cae9d10d0ae849ff7496eb8  v9.part2.rar" | sha256sum -c -
+          unrar e -y v9.part1.rar '*.apk'
+          rm v9.part{1,2}.rar
+          unzip -p '73efootball-recourse-V9+.apk' assets/resource-bootstrap/resources.zip > resources.zip
+          rm '73efootball-recourse-V9+.apk'
+          python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
+          (cd build && sha256sum -c SHA256SUMS)
+      - name: Report build exception
+        if: failure()
+        run: |
+          if test -s build-error.log; then
+            tail -n 12 build-error.log | cut -c1-180 | while read -r line; do echo "::error::$line"; done
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC35.5
+          compression-level: 0
+          path: |
+            build/*.zip
+            build/SHA256SUMS
+            rc35/README.md
+            rc33/squads.json

@@ -73,4 +73,30 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     print(
         "12 samples x 3, launch, knuckle, dipping, bend: edited and verified persisted values"
     )
+    page.close()
+    tuning.CFG=Path(tmp)/"preset.json"
+    page=open_tab("tune")
+    page.evaluate("RC30Tune.open()")
+    tap("Full-power shots")
+    tap("Cross & finesse · All players")
+    tap("Stage curved crosses")
+    tap("Stage fast finesse")
+    page.locator(".u-bar .p").tap()
+    page.get_by_text("Saved. Check the next match.").first.wait_for()
+    cfg=tuning.config()["raw"]
+    groups={t["key"]:t["vt"] for t in tuning.catalogue()}
+    assert set(cfg)=={groups["shoot"],groups["cross"]}
+    assert cfg[groups["shoot"]]["176"]==14 and abs(cfg[groups["cross"]]["88"]-4.8)<.001
+    print('Shared flight profile saved',[(k,len(v)) for k,v in cfg.items()])
+    page.close()
+    page=open_tab("tune")
+    page.evaluate("RC30Tune.open()")
+    tap("Full-power shots")
+    tap("Cross & finesse · All players")
+    tap("Restore crosses")
+    tap("Restore finesse")
+    page.locator(".u-bar .p").tap()
+    page.get_by_text("Saved. Check the next match.").first.wait_for()
+    assert not tuning.config()["raw"] and not errors
+    print('Shared profile restore passed')
     browser.close()

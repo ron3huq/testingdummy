@@ -233,9 +233,49 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     return 1+(Math.min(14,Math.max(0,values[key]??7))-7)*factor;
   }
   let last;
-  function draw(raw,u,yaw,scale,center,focus){
+  // Preview-only shoulder and elbow rotations on the breathing idle.
+  function gesturePose(kind,t){
+    const ease=(a,b)=>{
+      const x=Math.max(0,Math.min(1,(t-a)/(b-a)));
+      return x*x*x*(10+x*(-15+6*x));
+    };
+    const beat=(a,b,c,d)=>ease(a,b)-ease(c,d);
+    const lift=beat(.04,.32,.73,.98);
+    const pulse=beat(.24,.32,.34,.45)+beat(.48,.56,.58,.69);
+    function spin(i,a,b,angle){
+      const c=Math.cos(angle),s=Math.sin(angle);
+      for(let j=i*16;j<i*16+12;j+=4){
+        const x=mats[j+a],y=mats[j+b];
+        mats[j+a]=c*x-s*y;mats[j+b]=s*x+c*y;
+      }
+    }
+    for(const root of [9,13]){
+      const side=Math.sign(joints[root][0]);
+      for(let i=root;i<67;i++){
+        let ancestor=i;
+        while(ancestor>root)ancestor=parent[ancestor];
+        if(ancestor!==root)continue;
+        const lower=i!==root;
+        let out,forward;
+        if(kind==="Raise"){
+          out=lower?-.18:.32;
+          forward=(lower?2.38:2.23)*lift+(lower?.42:0)*beat(.15,.38,.72,.88);
+        }else if(kind==="Calm"){
+          out=.34;
+          forward=(lower?1.48:1.05)*lift-(lower?.56:.27)*pulse;
+        }else{
+          out=1.09;
+          forward=(lower?.64:.26)*lift;
+        }
+        spin(i,2,0,-side*out*lift);
+        spin(i,1,2,forward);
+      }
+    }
+  }
+  function draw(raw,u,yaw,scale,center,focus,gesture){
     if(gl.isContextLost())throw Error("WebGL context lost");
     const {hip,face}=animate(raw,Math.min(1,Math.max(0,u)));
+    if(gesture)gesturePose(gesture,u);
     const leg=proportion("leg_length",.009),arm=proportion("arm_length",.009);
     const shoulder=proportion("shoulder_width",.022),rise=proportion("shoulder_height",.005);
     const neck=proportion("neck_length",.023);
