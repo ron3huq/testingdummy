@@ -1,0 +1,67 @@
+"""Read every encoded joint in the display rig. No game, renderer, device or save required."""
+import base64
+from collections import Counter
+from pathlib import Path
+import json
+import sys
+
+import numpy as np
+
+
+def unpack(raw):
+    # The unsigned byte recurrence is modulo 256, including the two hip bytes.
+    rows=np.frombuffer(base64.b64decode(raw,validate=True),np.uint8).reshape(-1,291)
+    packet=np.cumsum(rows,axis=0,dtype=np.uint8)
+    rotations=packet[:,:268].view(np.int8).reshape(-1,67,4).astype(np.float32)
+    norms=np.linalg.norm(rotations,axis=2)
+    if not np.all((norms>125.95)&(norms<128.05)):
+        raise ValueError("Degenerate or invalid quantized rotation")
+    hip=packet[:,268:270].copy().view("<i2").ravel()*.1
+    if not np.all((-40<=hip)&(hip<=215)):
+        raise ValueError("Invalid hip coordinate")
+    return rotations/norms[:,:,None],hip
+
+
+def audit(path):
+    data=json.loads((path/"rc35-model.js").read_text().split("window.RC35Data=")[-1].strip(";\n"))
+    action={k:group for group,clips in data["moves"].items() for k,_ in clips}
+    sizes={k:n+1 for clips in data["library"].values() for k,n,_ in clips}
+    galleries=json.loads((path/"rc34-poses.js").read_text().split("window.RC34Tracks=")[-1].strip(";\n"))
+    assert len(galleries)==447
+    counters=Counter()
+    issues=[]
+    for block in sorted(set(data["index"].values())):
+        text=(path/f"rc35-rig-{block}.js").read_text()
+        rows=json.loads(text.split(",",1)[1].removesuffix(");\n"))
+        for key,raw in rows.items():
+            q,h=unpack(raw)
+            assert data["index"][key]==block and sizes.pop(key)==len(h),key
+            counters["frames"]+=len(h)
+            counters["tracks"]+=1
+            if key in galleries:
+                assert galleries[key][0]==len(h)-1,key
+                counters["celebrations"]+=1
+                counters["celebration frames"]+=len(h)
+                begin,end=0,len(h)-1
+            elif key in action:
+                counters["actions"]+=1
+                begin,end=data.get("windows",{}).get(key,(0,len(h)-1))
+                assert 0<=begin<end<len(h),key
+            else:continue
+            # q and -q are the same orientation. Only flag possible edits for
+            # review. A somersault or an intentional camera cut is not a failure.
+            q=q[begin:end+1]
+            dots=np.abs(np.einsum("ijk,ijk->ij",q[:-1],q[1:]))
+            moving=dots[:,1:24]
+            jump=np.abs(np.diff(h[begin:end+1]))
+            peak=np.unravel_index(np.argmin(moving),moving.shape)
+            angle=2*np.degrees(np.arccos(moving[peak].clip(0,1)))
+            if angle>110 or jump.max()>40:
+                issues.append((key,int(begin+peak[0]+1),int(peak[1]+1),round(float(angle)),round(float(jump.max()))))
+    assert not sizes and counters["frames"]==961137 and counters["celebrations"]==447
+    print("All frames decoded",dict(counters))
+    print("Possible cuts (clip, frame, joint, degrees, maximum hip change in cm)",len(issues))
+    for item in issues[:40]:print("Review",*item)
+
+
+if __name__=="__main__":audit(Path(sys.argv[1]))
