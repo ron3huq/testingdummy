@@ -27,37 +27,29 @@ jobs:
       - name: Download RC32.7 and build from pinned input
         run: |
           curl -fsSL --retry 5 -o base.zip https://github.com/ron3huq/testingdummy/releases/download/releasee/FULL8-RC32.7-Gameplay.zip
-          if ! command -v unrar >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y unrar
-          fi
-          for part in 1 2; do
-            file="73efootball-V19.1.part${part}.rar"
-            curl -fsSL --retry 4 -o "$file" "https://github.com/ron3huq/testingdummy/releases/download/releasee/$file"
-          done
-          echo "20e22d678a453cfca5318ca1f43487290c3fe2be7407ac44c179b4061c813d59  73efootball-V19.1.part1.rar" | sha256sum -c -
-          echo "6c0d1334d41efb4a7f489b566703498c7a69b011b05efc7f0ea15118a52e0c5d  73efootball-V19.1.part2.rar" | sha256sum -c -
-          unrar e -y 73efootball-V19.1.part1.rar '*.apk'
-          rm 73efootball-V19.1.part{1,2}.rar
           echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
           unzip -q base.zip 'assets/gateway-release/work/tools/*'
-          git ls-files | grep -Ei '(select.team|myleague|offside|replay|blitz|crossing|league.*cpp)' | head -50 || true
           cd assets/gateway-release/work/tools
-          nm -D --defined-only libselect_team.so | grep -Ei '(comp|league|menu|name|list|config|select)' || true
-          grep -inE 'league|menu|competition|configure_name' select_team_runtime.py | cut -c1-160
-          ls | grep -Ei '(tune|flight|replay|offside|gameplay|shot|skill|cross|ball)'
-          grep -niE 'blitz|edged|offside|replay|crossing' *.py | cut -c1-160 | head -70 || true
+          sed -n '808,872p' rc30_tune.py
           python - <<'PY'
-          from pathlib import Path
-          import zipfile,json,re
-          from rc30_iostore import Toc
-          root=Path('../../../..')
-          with zipfile.ZipFile(root/'73efootball-V19.1.apk') as z:
-              for ext in ['utoc','ucas']:z.extract('assets/pc0010_mobile_and.'+ext,root)
-          toc=Toc(str(root/'assets/pc0010_mobile_and.utoc'))
-          print('MOTION FILES')
-          print(' '.join(sorted(Path(f).stem for f in toc.files if re.search(r'(kick|_fk_|_pk_|penalty|dribbl|_shot|_shoot|goal_celebrate_0077)',Path(f).stem,re.I) and Path(f).suffix=='.uasset' and Path(f).stem.startswith('A_'))))
-          for path in Path('.').glob('*tune*.json'):
-              print(path,sorted(set(re.findall(r'[A-Za-z0-9_.]*(?:[cC]ross|[bB]litz|[oO]ffside|[rR]eplay|[cC]urve|[sS]pin)[A-Za-z0-9_.]*',path.read_text())))[:180])
-          print('motion options',Path('motion_choices.json').read_text()[:1200])
+          import rc30_tune as t, json
+          for table in t.catalogue():
+              for field in table['fields']:
+                  if table['key']=='cross' or any(x in field[1] for x in ('spin.','Curve','curve','topSpinRot','control_dy','backOffside','magnusRate')):
+                      print(table['key'],field[:4])
+          x=json.load(open('myleague_custom.json'))
+          print('Leagues',x['league_names'],[(k,v['teams']) for k,v in x['leagues'].items()])
+          import struct
+          blob=open('libselect_team.so','rb').read()
+          for k,v in x['leagues'].items():
+              a=v['teams']
+              for f in ('H','I'):
+                  key=struct.pack('<'+f*len(a),*a)
+                  at=blob.find(key)
+                  if at>=0:print('Roster',k,f,at,blob[at-16:at].hex(),blob[at+len(key):at+len(key)+28].hex())
+              for enc in ('utf-8','utf-16le'):
+                  at=blob.find(v['name'].encode(enc))
+                  if at>=0:print('Label',k,enc,at,blob[at-8:at+48])
           PY
+          grep -inE 'competition|league_names|league_logos' select_team_runtime.py | cut -c1-200
+          grep -nE 'blitz|cross' myleague_worlds.py rc30_tactics.py | head -28
