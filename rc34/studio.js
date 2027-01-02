@@ -11,7 +11,7 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
-      let duration=0;
+      let duration=0,follow=gallery;
       const full=button("Full scene",()=>{
         span=span===duration?97/30:duration;
         full.textContent=span===duration?"Highlight":"Full scene";
@@ -113,9 +113,12 @@
         if(closed){v.dispose();return;}
         viewer=v;queueTrack();
       }).catch(()=>{failed=true;dirty=true;updateCaption();});
-      button("Rotate",()=>{yaw+=Math.PI/2;dirty=true;});
-      button("Front",()=>{yaw=baseYaw;dirty=true;});
-      button("Back view",()=>{yaw=baseYaw+Math.PI;dirty=true;});
+      const followButton=button("Follow",()=>{follow=!follow;followButton.textContent=follow?"Follow":"Fixed";dirty=true;});
+      followButton.hidden=!gallery;
+      function manual(){follow=false;followButton.textContent="Fixed";}
+      button("Rotate",()=>{manual();yaw+=Math.PI/2;dirty=true;});
+      button("Front",()=>{manual();yaw=baseYaw;dirty=true;});
+      button("Back view",()=>{manual();yaw=baseYaw+Math.PI;dirty=true;});
       const pause=button("Pause",()=>{if(paused&&time>=span)time=0;setPause(!paused);});
       const slow=button("1×",()=>{speed=speed===1?.5:speed===.5?.25:1;slow.textContent=speed+"×";});
       button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
@@ -123,7 +126,7 @@
       const step=d=>{if(!span)return;setPause(true);time=Math.min(span,Math.max(0,time+d/30));range.value=Math.round(1000*time/span);};
       button("−1f",()=>step(-1));button("+1f",()=>step(1));
       canvas.onpointerdown=e=>{pan=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId);};
-      canvas.onpointermove=e=>{if(pan){yaw=pan[1]+(e.clientX-pan[0])*.016;dirty=true;}};
+      canvas.onpointermove=e=>{if(pan){manual();yaw=pan[1]+(e.clientX-pan[0])*.016;dirty=true;}};
       canvas.onpointerup=canvas.onpointercancel=()=>pan=null;
       range.oninput=()=>{time=span*Number(range.value)/1000;setPause(true);};
       const add=(p,x,y,z)=>[p[0]+x,p[1]+y,p[2]+z];
@@ -154,7 +157,8 @@
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
           duration=span=row[0]/30;
-          if(code==="0077"&&row[0]>97){span=97/30;full.hidden=false;full.textContent="Full scene";}clip=new Int16Array(raw.length);
+          if(code==="0077"&&row[0]>97){span=97/30;full.hidden=false;full.textContent="Full scene";}
+          clip=new Int16Array(raw.length);
           for(let i=0;i<raw.length;i++){
             const n=raw.charCodeAt(i);clip[i]=(i%58&&n>=128)?n-256:n;
           }
@@ -162,6 +166,7 @@
           const p=sample(0);
           baseYaw=Math.atan2(p[4][1]-p[7][1],p[4][0]-p[7][0]);
           yaw=baseYaw;
+          follow=true;followButton.textContent="Follow";
           ceiling=200;
           for(let i=0;i<clip.length;i+=58)ceiling=Math.max(ceiling,clip[i]-40+106);
         }
@@ -308,7 +313,17 @@
           time=span;setPause(true);
         }else if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
         if(span)range.value=Math.round(1000*time/span);
-        draw(clip?sample(time):locomotion(time));dirty=false;
+        const points=clip?sample(time):locomotion(time);
+        if(clip&&follow&&!paused&&!focus){
+          // Smoothly follow the shoulders, ignoring unstable angles when tilted.
+          const dx=points[4][0]-points[7][0],dy=points[4][1]-points[7][1];
+          if(Math.hypot(dx,dy)>15){
+            const diff=Math.atan2(dy,dx)-yaw;
+            const turn=Math.atan2(Math.sin(diff),Math.cos(diff));
+            yaw+=Math.max(-2.6*dt,Math.min(2.6*dt,turn*dt*4));
+          }
+        }
+        draw(points);dirty=false;
       }
       const more=el("details",{},el("summary",{textContent:"Playback options",style:"font-size:12px;padding:6px;text-align:center"}));
       const additional=el("div",{style:nav.style.cssText});

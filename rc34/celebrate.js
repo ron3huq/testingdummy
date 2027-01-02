@@ -93,7 +93,7 @@
         const title=names[key]+" celebration #"+cur[key];
         if(title!==activeClip){activeClip=title;video.show(title);}
         if(!codes.length)return;
-        const stored=readLink();
+        const stored=references.open?readLink():null;
         selectScene(tracks[stored]?stored:mapped()?.clips[0]||"");
       }
       const link=btn("Link preview",()=>{
@@ -158,7 +158,9 @@
       link.disabled=unlink.disabled=true;
       const fold=(title,...nodes)=>el("details",{class:"r-card"},el("summary",{textContent:title}),...nodes);
       const search=fold("Find a player or ID",query,row(count,restore),hits,owner);
+      search.ontoggle=()=>{if(!search.open&&query.value){query.value="";redraw(false);}};
       const references=fold("Scene details",chooser,variants,row(link,unlink),help,clipBox);
+      references.ontoggle=()=>{if(!references.open&&codes.length)showCard();};
       const ids=row(btn("‹ Previous",()=>stepId(-1)),idLabel,btn("Next ›",()=>stepId(1)));
       for(const b of ids.querySelectorAll("button"))b.style.cssText="min-height:44px;flex:1;font-size:15px";
       s.body.replaceChildren(row(...tabs),studio.panel,ids,save,note,search,references);
