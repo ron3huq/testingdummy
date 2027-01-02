@@ -20,6 +20,10 @@ sizes = {
     key: frames + 1 for rows in model["library"].values() for key, frames, _ in rows
 }
 assert sizes["0460"] == 211 and len(sizes) == 2782 and sum(sizes.values()) == 961137
+assert len(model["moves"]) == 27
+for action, variants in model["moves"].items():
+    assert variants and len({k for k, _ in variants}) == len(variants), action
+    assert all(sizes[k] == n + 1 for k, n in variants), action
 for key in sorted(set(model["index"].values())):
     js = (src / f"rc35-rig-{key}.js").read_text()
     rows = json.loads(js.split(",", 1)[1].removesuffix(");\n"))

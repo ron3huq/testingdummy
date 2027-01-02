@@ -365,8 +365,9 @@ def mobile_files(resources):
                     ) as dest:
                         shutil.copyfileobj(src, dest)
                 toc = Toc(str(Path(tmp) / (key + ".utoc")))
-                if group in ("0101","1000"):
+                if group in ("0101", "1000"):
                     import national
+
                     national.collect(toc, blobs, group)
                 if group == "0103":
                     import printing
@@ -592,9 +593,57 @@ class Rig:
             "RC35 rig", len(self.index), "tracks,", len(self.paths), "on-demand files"
         )
 
+    def action_groups(self):
+        """Reuse decoded scene references without duplicating any 3D packets."""
+        actions = {
+            "Kit poses": "md_Uniform_Set_set",
+            "Hands on hips": "md_idle_akimbo_",
+            "Tired walk": "cmn_walk_tired",
+            "Jog": "ent_kickoff02_jogging",
+            "Warm-up": "ent_kickoff02_stretch",
+            "Kick": "md_myclub_cardpack_fp_kick_",
+            "Kick-off pass": "ent_kickoff02_center05_passer",
+            "Goal kick": "ent_fastestgoal_goalkick_",
+            "Throw-in": "ent_fastestgoal_thrower_",
+            "Wall": "setplay_wall_",
+            "Jostling": "setplay_jostling_",
+            "Pick up ball": "goal_pickBall_",
+            "Offside reaction": "goal_offside_pl_",
+            "After a penalty": "pk_afterkick_",
+            "After conceding": "goal_df_lost_",
+            "Sent off": "foul_sentoff_pl_",
+            "Injury": "foul_injury_pl_",
+            "Coach": "coach_",
+        }
+        rows = sorted(row for items in self.library.values() for row in items)
+        for title, stem in actions.items():
+            clips = [
+                [key, frames]
+                for key, frames, name in rows
+                if name.startswith(stem) and "_sub" not in name
+            ]
+            assert clips and all(k in self.index and n > 0 for k, n in clips), title
+            self.moves[title] = clips
+        for title, stem in [("Free kick", "setplay_FK_"), ("Corner", "setplay_CK_")]:
+            for key, frames, name in rows:
+                if (
+                    name.startswith(stem)
+                    and name.endswith("_flip")
+                    and [key, frames] not in self.moves[title]
+                ):
+                    self.moves[title].append([key, frames])
+        print(
+            "Motion preview",
+            len(self.moves),
+            "groups",
+            sum(map(len, self.moves.values())),
+            "references",
+        )
+
     def finish(self, kit, records):
         import printing
 
+        self.action_groups()
         data, _ = preview_assets(self.blobs, kit.read_bytes())
         data["letters"] = printing.build(self.blobs, kit.parents[2], records)
         data.update(
@@ -635,7 +684,7 @@ def wardrobe(folder, records):
                 im.save(stream, format="WEBP", quality=94, method=3)
             team[side] = dict(
                 source=colors["source"],
-                proxy=colors.get("menu")=="f",
+                proxy=colors.get("menu") == "f",
                 image=b64(stream.getvalue()),
                 numbers=colors["numbers"],
                 leg=colors["leg_numbers"],

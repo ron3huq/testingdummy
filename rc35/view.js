@@ -19,7 +19,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     attribute float slot;
     uniform vec4 rig[201];
     uniform vec4 camera;
-    varying vec2 tex;
+    varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
     mat4 joint(float bone){
@@ -36,15 +36,18 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       vec3 n=mat3(skin)*normal;
       lightNormal=vec3(dot(n.xy,camera.xy),dot(n.xy,depth),n.z);
       tex=uv;surface=slot;
+      // Project once in the bind pose. The mobile atlas stretches over the
+      // shoulders. Skinning the print with the same triangles preserves height.
+      printUV=vec2(.5-pos.x/4800.,(152.-pos.z*.01)/48.);
       gl_Position=vec4(dot(p.xy,camera.xy)*camera.z/180.,
         ((p.z-.10*d)*camera.z-camera.w)/145.,-d/340.,1.);
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
-    varying vec2 tex;
+    varying vec2 tex,printUV;
     varying float surface;
     varying vec3 lightNormal;
-    uniform sampler2D kit,boot,face,hair,lashes,rightBoot;
+    uniform sampler2D kit,boot,face,hair,lashes,rightBoot,backPrint;
     uniform vec3 collar;
 
     void main(){
@@ -52,7 +55,13 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       vec3 base;
       if(surface>10.5)discard;
       else if(surface>9.5)base=collar*.78;
-      else if(surface<.5)base=texture2D(kit,tex).rgb;
+      else if(surface<.5){
+        base=texture2D(kit,tex).rgb;
+        if(tex.y<.45){
+          vec4 ink=texture2D(backPrint,printUV);
+          base=mix(base,ink.rgb,ink.a);
+        }
+      }
       else if(surface<1.5)base=vec3(.69,.46,.34);
       else if(surface<4.5)base=texture2D(kit,tex).rgb;
       else if(surface<5.5)base=texture2D(boot,tex).rgb;
@@ -114,6 +123,7 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
   const triangles=join("tri");
   buffer(gl.ELEMENT_ARRAY_BUFFER,triangles);
   let outfitId=0,kitTexture;
+  const backTexture=gl.createTexture();textures.push(backTexture);
   function upload(source,i,name,tex){
     gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
@@ -138,13 +148,15 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
     if(revision!==outfitId)return;
     const source=document.createElement("canvas");source.width=source.height=1024;
     const ink=source.getContext("2d");ink.drawImage(img,0,0);
+    const back=document.createElement("canvas");back.width=back.height=512;
+    const reverse=back.getContext("2d");
     const label=String(number??team.shirts[String(playerId)]??(ronaldo?7:""));
-    function stamp(text,x,y,height,maxWidth,angle,color,name=false){
+    function stamp(text,x,y,height,maxWidth,angle,color,name=false,dest=ink){
       const glyph=name?letters:digits;
       const boxes=(name?glyphs.FontName:glyphs.FontBack)[1];
       const parts=[...text].map(c=>boxes[name?c.charCodeAt(0)-65:Number(c)]);
-      const gap=height*(name?.14:.075);
-      const widths=parts.map(([l,t,r,b])=>height*(r-l)/(b-t)*(name?1.04:.94));
+      const gap=height*(name?.17:.075);
+      const widths=parts.map(([l,t,r,b])=>height*(r-l)/(b-t)*(name?1.24:dest===reverse?1.02:.94));
       const width=widths.reduce((a,b)=>a+b,0)+gap*(parts.length-1);
       const tile=document.createElement("canvas");
       tile.width=Math.ceil(width*2);tile.height=height*2;
@@ -156,21 +168,24 @@ window.RC35View=async function(data,ronaldo,values,initialTeam="6",playerId=rona
       ctx.globalCompositeOperation="source-in";ctx.fillStyle=color;
       ctx.fillRect(0,0,tile.width,tile.height);
       const w=Math.min(width,maxWidth);
-      ink.save();ink.translate(x,y);ink.rotate(angle);
-      ink.drawImage(tile,-w/2,-height/2,w,height);ink.restore();
+      dest.save();dest.translate(x,y);dest.rotate(angle);
+      dest.drawImage(tile,-w/2,-height/2,w,height);dest.restore();
     }
     if(label){
       stamp(label,512,id==="9"?727:["52","14"].includes(id)?706:665,70,79,0,strip.numbers);
       const idOnBack=number!=null?team.captain:String(playerId);
       const surname=(ronaldo?"RONALDO":team.surnames?.[idOnBack]||"").toUpperCase()
           .replace(/Æ/g,"AE").replace(/Ø/g,"O").normalize("NFD").replace(/[^A-Z]/g,"");
-      if(surname)stamp(surname,512,348,34,180,Math.PI,strip.numbers,true);
-      stamp(label,512,212,181,161,Math.PI,strip.numbers);
+      // Positions are in centimetres on SK_001a01, before card proportions.
+      const printY=z=>(152-z)*512/48;
+      if(surname)stamp(surname,256,printY(143.75),52,268,0,strip.numbers,true,reverse);
+      stamp(label,256,printY(125.4),268,248,0,strip.numbers,false,reverse);
       stamp(label,897,895,65,74,-Math.PI/2,strip.leg);
     }
     const rgb=strip.collar.slice(1).match(/../g).map(k=>parseInt(k,16)/255);
     gl.uniform3fv(uniform("collar"),rgb);
     upload(source,0,"kit",kitTexture);
+    upload(back,6,"backPrint",backTexture);
   }
   await Promise.all(["kit","boot","face","hair","lashes","rightBoot"].map(async(name,i)=>{
     const tex=gl.createTexture();textures.push(tex);

@@ -51,6 +51,8 @@
           if(revision!==version||closed)return;
           raw=group?.[key];
           if(!raw)throw Error("Missing scene");
+          // A cold load can take longer than the first gesture.
+          if(!paused){time=0;last=performance.now();range.value=0;}
           failed=false;dirty=true;updateCaption();
         }).catch(()=>{if(revision===version){failed=true;dirty=true;updateCaption();}}),55);
       }
@@ -73,7 +75,13 @@
       else modelLibrary().then(async data=>{
         if(closed)return;
         model=data;
-        if(!gallery)setupBrowser();
+        if(!gallery){
+          for(const name of Object.keys(data.moves)){
+            if(!Array.from(select.options).some(o=>o.value===name))
+              select.append(el("option",{value:name,textContent:name}));
+          }
+          setupBrowser();
+        }
         const id=String(ctx.team?.id);
         teamKey=data.uniforms[id]?id:isRonaldo?"6":"8";
         const kitTeam=el("select",{"aria-label":"Reference kit",style:"max-width:56%;height:36px"});
@@ -96,6 +104,7 @@
       }).catch(()=>{failed=true;dirty=true;updateCaption();});
       button("Rotate",()=>{yaw+=Math.PI/2;dirty=true;});
       button("Front",()=>{yaw=baseYaw;dirty=true;});
+      button("Back view",()=>{yaw=baseYaw+Math.PI;dirty=true;});
       const pause=button("Pause",()=>setPause(!paused));
       const slow=button("1×",()=>{speed=speed===1?.5:speed===.5?.25:1;slow.textContent=speed+"×";});
       button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
@@ -287,7 +296,7 @@
       const more=el("details",{},el("summary",{textContent:"Playback options",style:"font-size:12px;padding:6px;text-align:center"}));
       const additional=el("div",{style:nav.style.cssText});
       for(const b of [...nav.children]){
-        if(["Front","Face","Zoom","−1f","+1f"].includes(b.textContent))additional.append(b);
+        if(["Front","Back view","Face","Zoom","−1f","+1f"].includes(b.textContent))additional.append(b);
       }
       more.append(additional,caption);
       if(!gallery)panel.append(extra);

@@ -1,4 +1,4 @@
-name: FULL8 RC35.1 national kits, mobile 3D and tuning
+name: FULL8 RC35.2 national kits, mobile 3D and tuning
 on:
   workflow_dispatch:
   push:
@@ -58,7 +58,7 @@ jobs:
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: RC35.1
+          name: RC35.2
           compression-level: 0
           path: |
             build/*.zip

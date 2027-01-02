@@ -72,13 +72,21 @@ def cut(data, face, tid):
             )
             pen.line([(14, 10), (210, 10), (229, 29)], fill=146, width=3)
         scale = LAYERS[face]
-        # Keep each original baseline and cell centre. Never resize the
-        # entire strip, which would move the adjacent digits.
+        # Work inside each mobile glyph cell. Lifting the whole alphabet
+        # texture would feed the bottom row into the top row.
         w = max(1, round(width * scale))
         h = max(1, round(height * scale))
+        top = (y + b - h) // 2
+        if tid in (6, 8) and face in ("FontName", "FontBack"):
+            # Only these two teams use custom WC match slots. Keep one
+            # transparent texel at the top and retain the original cap height.
+            first = (y // 32) * 32 if face == "FontName" else 0
+            top -= min(max(0, top - first - 1), 3 if face == "FontName" else 6)
+            assert first <= top and top + h <= first + (
+                32 if face == "FontName" else size[1]
+            )
         out.paste(
-            layer.resize((w, h), Image.Resampling.LANCZOS),
-            ((x + r - w) // 2, (y + b - h) // 2),
+            layer.resize((w, h), Image.Resampling.LANCZOS), ((x + r - w) // 2, top)
         )
     return np.asarray(out)
 
