@@ -57,6 +57,17 @@ def audit(path):
             peak=np.unravel_index(np.argmin(moving),moving.shape)
             angle=2*np.degrees(np.arccos(moving[peak].clip(0,1)))
             if angle>110 or jump.max()>40:
+                cut=np.flatnonzero((moving.min(axis=1)<.57)|(jump>40))+1
+                parts=[]
+                for lo,hi in zip([0,*cut],[*cut,len(q)]):
+                    poses=np.rint(q[lo:hi,1:24]*127).astype("i1")
+                    still=len(np.unique(poses.reshape(len(poses),-1),axis=0))
+                    height=h[begin+lo:begin+hi]
+                    ref=int((np.abs(q[lo,1:24,3])>.9999).sum())
+                    import hashlib
+                    digest=hashlib.sha256(poses[0].tobytes()).hexdigest()[:6]
+                    parts.append("%d-%d/%d/%d:%d/%d/%s"%(lo+begin,hi-1+begin,still,height.min(),height.max(),ref,digest))
+                print("Take",key," ".join(parts[:20]))
                 issues.append((key,int(begin+peak[0]+1),int(peak[1]+1),round(float(angle)),round(float(jump.max()))))
     assert not sizes and counters["frames"]==961137 and counters["celebrations"]==447
     print("All frames decoded",dict(counters))
