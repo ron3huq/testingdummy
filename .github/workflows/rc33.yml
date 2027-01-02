@@ -39,29 +39,25 @@ jobs:
           echo "6c0d1334d41efb4a7f489b566703498c7a69b011b05efc7f0ea15118a52e0c5d  73efootball-V19.1.part2.rar" | sha256sum -c -
           unrar e -y 73efootball-V19.1.part1.rar '*.apk'
           rm 73efootball-V19.1.part{1,2}.rar
-          for part in 1 2; do
-            curl -fsSL --retry 4 -o "v9.part${part}.rar" "https://github.com/ron3huq/testingdummy/releases/download/releasee/73efootball-recourse-V9%2B.part${part}.rar"
-          done
-          echo "166cba355bbe2b5c0ac7486cf2265a425873a5460de1cf981b635b836b16eeb8  v9.part1.rar" | sha256sum -c -
-          echo "ea3bf1fb08de3adacfbcfe6740df5a237e2c23041cae9d10d0ae849ff7496eb8  v9.part2.rar" | sha256sum -c -
-          unrar e -y v9.part1.rar '*.apk'
-          rm v9.part{1,2}.rar
-          unzip -p '73efootball-recourse-V9+.apk' assets/resource-bootstrap/resources.zip > resources.zip
-          rm '73efootball-recourse-V9+.apk'
-          python -Bu rc33/package.py base.zip build 73efootball-V19.1.apk resources.zip 2> >(tee build-error.log >&2)
-          (cd build && sha256sum -c SHA256SUMS)
-      - name: Report build exception
-        if: failure()
-        run: |
-          if test -s build-error.log; then
-            tail -n 12 build-error.log | cut -c1-180 | while read -r line; do echo "::error::$line"; done
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RC35.4
-          compression-level: 0
-          path: |
-            build/*.zip
-            build/SHA256SUMS
-            rc35/README.md
-            rc33/squads.json
+          echo "2ef8255d649985062827728d8e85980a282e2e841dd0a1b2bef77ba2028847d7  base.zip" | sha256sum -c -
+          unzip -q base.zip 'assets/gateway-release/work/tools/*'
+          git ls-files | grep -Ei '(select.team|myleague|offside|replay|blitz|crossing|league.*cpp)' | head -50 || true
+          cd assets/gateway-release/work/tools
+          nm -D --defined-only libselect_team.so | grep -Ei '(comp|league|menu|name|list|config|select)' || true
+          grep -inE 'league|menu|competition|configure_name' select_team_runtime.py | cut -c1-160
+          ls | grep -Ei '(tune|flight|replay|offside|gameplay|shot|skill|cross|ball)'
+          grep -niE 'blitz|edged|offside|replay|crossing' *.py | cut -c1-160 | head -70 || true
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile,json,re
+          from rc30_iostore import Toc
+          root=Path('../../../..')
+          with zipfile.ZipFile(root/'73efootball-V19.1.apk') as z:
+              for ext in ['utoc','ucas']:z.extract('assets/pc0010_mobile_and.'+ext,root)
+          toc=Toc(str(root/'assets/pc0010_mobile_and.utoc'))
+          print('MOTION FILES')
+          print(' '.join(sorted(Path(f).stem for f in toc.files if re.search(r'(kick|_fk_|_pk_|penalty|dribbl|_shot|_shoot|goal_celebrate_0077)',Path(f).stem,re.I) and Path(f).suffix=='.uasset' and Path(f).stem.startswith('A_'))))
+          for path in Path('.').glob('*tune*.json'):
+              print(path,sorted(set(re.findall(r'[A-Za-z0-9_.]*(?:[cC]ross|[bB]litz|[oO]ffside|[rR]eplay|[cC]urve|[sS]pin)[A-Za-z0-9_.]*',path.read_text())))[:180])
+          print('motion options',Path('motion_choices.json').read_text()[:1200])
+          PY
