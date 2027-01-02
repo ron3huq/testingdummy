@@ -89,8 +89,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     chosen=pick.input_value()
     assert chosen!='0002' and not saves
     tap('Link preview')
-    tap('ID ›')
-    tap('‹ ID')
+    tap('Next ›')
+    tap('‹ Previous')
     assert pick.input_value()==chosen
     tap('Unlink')
     assert pick.input_value()=='0002'
@@ -118,7 +118,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     page.wait_for_function("document.querySelector('#rsq canvas').dataset.track==='0460'")
     tap('Special #0')
     assert not pick.input_value()
-    tap('ID ›')
+    tap('Next ›')
     assert pick.input_value()=='0369' and not saves
     tap('Save celebrations')
     page.get_by_text('Saved and read back. Reopen before playing.').wait_for()

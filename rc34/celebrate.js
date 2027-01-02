@@ -56,9 +56,9 @@
       }));
       const query=el("input",{type:"search",placeholder:"Name, card ID or #code",style:"width:100%"});
       const hits=el("div",{class:"r-hits",style:"max-height:196px"}),count=el("small");
-      const idLabel=el("select",{style:"height:40px;max-width:50%;min-width:114px"});
+      const idLabel=el("input",{style:"height:40px;max-width:50%;min-width:114px"});
       idLabel.setAttribute("aria-label","Celebration ID");
-      idLabel.onchange=()=>choose(Number(idLabel.value));
+      idLabel.readOnly=true;idLabel.hidden=true;
       const choices=()=>r.celebration_choices[key]||[];
       const storageKey=()=>"rc34.preview."+key+"."+cur[key];
       const readLink=()=>{try{return localStorage.getItem(storageKey());}catch{return null;}};
@@ -128,10 +128,6 @@
           b.textContent=names[k]+" #"+cur[k]+(saved[k]!==cur[k]?" *":"");
           b.setAttribute("aria-pressed",String(key===k));b.style.color=key===k?"#ffd779":"";
         });
-        if(idLabel.dataset.key!==key){
-          idLabel.replaceChildren();idLabel.dataset.key=key;
-          for(const o of list)idLabel.append(el("option",{value:o.id,textContent:names[key]+" #"+o.id}));
-        }
         idLabel.value=cur[key];owner.textContent=entry?.label||"No named reference";
         count.textContent=shown.length+" / "+list.length;
         const pos=hits.scrollTop;
@@ -163,8 +159,9 @@
       const fold=(title,...nodes)=>el("details",{class:"r-card"},el("summary",{textContent:title}),...nodes);
       const search=fold("Find a player or ID",query,row(count,restore),hits,owner);
       const references=fold("Scene details",chooser,variants,row(link,unlink),help,clipBox);
-      const ids=row(btn("‹ ID",()=>stepId(-1)),idLabel,btn("ID ›",()=>stepId(1)));
-      s.body.replaceChildren(row(...tabs),ids,studio.panel,save,note,search,references);
+      const ids=row(btn("‹ Previous",()=>stepId(-1)),idLabel,btn("Next ›",()=>stepId(1)));
+      for(const b of ids.querySelectorAll("button"))b.style.cssText="min-height:44px;flex:1;font-size:15px";
+      s.body.replaceChildren(row(...tabs),studio.panel,ids,save,note,search,references);
       redraw(true);showCard();
       try{
         tracks=await library();

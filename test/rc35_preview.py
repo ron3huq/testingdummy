@@ -44,6 +44,10 @@ def check(src):
             for(const [code,raw] of Object.entries(rows)){
               if(!all.has(code))continue;
               if(block!==data.index[code]||got.has(code))throw Error("Packet mismatch "+code);
+              for(const t of [0,.25,.75,1]){
+                view.draw(raw,t,.19,1.05,110);
+                if(!view.joints().flat().every(Number.isFinite))throw Error("Invalid joint "+code+" @ "+t);
+              }
               const canvas=view.draw(raw,.42,.19,1.05,110);
               if(!view.joints().flat().every(Number.isFinite))throw Error("Invalid joint "+code);
               c.clearRect(0,0,90,72);c.drawImage(canvas,0,0,90,72);

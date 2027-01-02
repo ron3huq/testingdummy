@@ -114,7 +114,7 @@
 +    /* RC34_STAGE */
      async function poseStudio(mode){
        const shape=mode==="body";
-       head(shape?"Body proportions":"Running & dribbling",true);clear();loading();
+       head(shape?"Body proportions":"Animation",true);clear();loading();
 @@ -860,7 +794,12 @@
        let data;try{data=await read({});}catch(e){if(revision===s.revision)s.body.textContent=e.message;return;}
        if(revision!==s.revision)return;
@@ -124,8 +124,8 @@
 +      if(revision!==s.revision)return;
 +      const display={...other?.baseline,...other?.values,...draft};
 +      const studio=stage(mode,display);
-+      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2;max-height:57vh;overflow:auto";
-+      s.body.replaceChildren(studio.panel,studio.browser,el("p",{class:"r-hint",textContent:"Select a V19.1 reference clip above. Motion IDs edit the card independently. Clips do not predict in-match selection. Body scaling is approximate. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
++      studio.panel.style.cssText+=";position:sticky;top:0;z-index:2;max-height:62vh;overflow:auto";
++      s.body.replaceChildren(studio.panel,studio.browser,...(ctx.originalEditor?[el("button",{class:"r-chip",textContent:shape?"More body settings":"Copy or edit motion",onclick:()=>{home();ctx.originalEditor();}})]:[]),el("p",{class:"r-hint",textContent:"Reference clips and card settings are independent. "+(data.owned?"Saves apply to all copies of this card.":"Preview only · save requires this exact card in My Team.")}));
        const controls=[];
        for(const f of data.fields){
          const key=shape?f:String(f.index);
@@ -134,7 +134,7 @@
          input.style.cssText="width:100%;min-height:36px";
          input.setAttribute("aria-label",label);input.value=base[key];
 -        input.oninput=()=>{draft[key]=+input.value;mark.textContent=input.value;};
-+        input.oninput=()=>{display[key]=draft[key]=+input.value;mark.textContent=input.value;studio.update();};
++        input.oninput=()=>{display[key]=draft[key]=+input.value;mark.textContent=input.value;studio.update(shape?null:key);};
          controls.push(()=>{input.value=base[key];input.oninput()});
          s.body.append(el("div",{class:"r-card"},label+" · ",mark,input));
        }
@@ -204,16 +204,16 @@
 
 --- a/assets/launcher/editor-private.js
 +++ b/assets/launcher/editor-private.js
-@@ -85,7 +85,12 @@
+@@ -85,7 +85,11 @@
    const el=h("div",{class:"private-tools rc30-look"});
-   const T=(icon,label,desc,run)=>({icon,label,desc,run});
+-  const T=(icon,label,desc,run)=>({icon,label,desc,run});
++  const T=(icon,label,desc,run)=>{
++    const mode=({"Player Model":"body",Animation:"motion",Celebrations:"celebrations"})[label];
++    if(!mode)return {icon,label,desc,run};
++    return {icon,label,desc:({body:"Rotate and adjust proportions",motion:"Movement and set pieces",celebrations:"Browse and assign"})[mode],run:()=>window.RC30Squad.player({...who(player),name:player.name,ownedPreview:mode,originalEditor:run})};
++  };
    const nat=(tool,section,label)=>()=>U.run("Opening "+label+"…",()=>open(tool,player,section));
-+  const preview=mode=>()=>window.RC30Squad.player({...who(player),name:player.name,ownedPreview:mode});
    const groups=[
-+   ["Preview","rotate, play and edit",[
-+     T("model","Body preview","11 proportions",preview("body")),
-+     T("run","Motion preview","Running and dribbling",preview("motion")),
-+     T("star","Celebration preview","Scenes, Goal and Special IDs",preview("celebrations"))]],
     ["Body","build and skin",[T("model","Player Model","Body shape and proportions",nat("model",null,"Player Model")),
       T("ruler","Height & Weight","140–220 cm · 40–130 kg",nat("measurements",null,"Height & Weight")),
       T("skin","Skin Colour","Palette with colour swatches",()=>skinPanel(player))]],

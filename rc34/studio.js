@@ -2,7 +2,7 @@
     function stage(mode,values){
       const gallery=mode==="celebrations";
       const panel=el("div",{class:"r-card",style:"padding:7px;background:#11181f;overflow:hidden"});
-      const canvas=el("canvas",{width:720,height:580,style:"display:block;width:100%;max-height:33vh;object-fit:contain;touch-action:pan-y"});
+      const canvas=el("canvas",{width:560,height:580,style:"display:block;width:100%;max-height:44vh;object-fit:contain;touch-action:pan-y"});
       canvas.setAttribute("aria-label","Player preview · drag sideways to turn");
       const c=canvas.getContext("2d"),nav=el("div",{style:"display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px"});
       const range=el("input",{type:"range",min:0,max:1000,step:1,value:0,style:"width:100%;margin:0;accent-color:#e8c980"});
@@ -11,6 +11,13 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
+      let duration=0;
+      const full=button("Full scene",()=>{
+        span=span===duration?97/30:duration;
+        full.textContent=span===duration?"Highlight":"Full scene";
+        time=0;range.value=0;setPause(false);
+      });
+      full.hidden=true;
       let pose=mode==="motion"?"Run":"Stand",time=0,last=0,yaw=mode==="motion"?1.16:.18,speed=1;
       let paused=false,clip=null,span=0,code="",pan=null,dirty=true,zoom=1,baseYaw=0,ceiling=215;
       const setPause=v=>{paused=v;pause.textContent=v?"Play":"Pause";dirty=true;};
@@ -19,6 +26,7 @@
       const extra=el("div",{style:"display:flex;gap:6px;justify-content:center;align-items:center"});
       const select=el("select",{style:"max-width:48%;min-height:34px"});
       select.setAttribute("aria-label","Reference action");
+      const prev=el("button",{class:"r-chip",type:"button",textContent:"‹ Prev"});
       const variant=el("button",{class:"r-chip",type:"button"});
       let viewer=null,model=null,raw=null,version=0,variantIndex=0,closed=false,failed=false,focus=false;
       let inspect=null,wait=0,teamKey="6",side="home";
@@ -33,12 +41,14 @@
         caption.textContent=identity+" · "+(raw?"3D":"Loading…")+(gallery?" · "+model.uniforms[teamKey].team+" · "+side:note+" · Reference only");
       }
       function queueTrack(){
-        version++;raw=null;dirty=true;
+        version++;raw=null;dirty=true;canvas.dataset.track="";
+        canvas.setAttribute("aria-busy","true");
         const revision=version;
         if(!model||!viewer)return;
         if(!gallery){
           const items=inspect?[inspect]:model.moves[pose];
-          variant.hidden=!!inspect;
+          if(inspect)variantIndex=0;
+          variant.hidden=prev.hidden=!!inspect;
           variant.textContent="Clip "+(variantIndex+1)+" / "+items.length+" ›";
           span=items[variantIndex][1]/30;
           range.value=0;
@@ -53,8 +63,8 @@
           if(!raw)throw Error("Missing scene");
           // A cold load can take longer than the first gesture.
           if(!paused){time=0;last=performance.now();range.value=0;}
-          failed=false;dirty=true;updateCaption();
-        }).catch(()=>{if(revision===version){failed=true;dirty=true;updateCaption();}}),55);
+          failed=false;dirty=true;canvas.setAttribute("aria-busy","false");updateCaption();
+        }).catch(()=>{if(!closed&&revision===version){canvas.setAttribute("aria-busy","false");failed=true;dirty=true;updateCaption();}}),55);
       }
       function choose(name,index){
         inspect=null;pose=name;variantIndex=index;select.value=name;time=0;setPause(false);queueTrack();
@@ -65,7 +75,8 @@
           select.append(el("option",{value:name,textContent:name}));
         select.value=pose;select.onchange=()=>choose(select.value,0);
         variant.onclick=()=>{if(model)choose(pose,(variantIndex+1)%model.moves[pose].length);};
-        extra.append(select,variant);
+        prev.onclick=()=>{if(model){const n=model.moves[pose].length;choose(pose,(variantIndex+n-1)%n);}};
+        extra.append(select,prev,variant);
       }
       function dispose(){
         if(closed)return;
@@ -105,7 +116,7 @@
       button("Rotate",()=>{yaw+=Math.PI/2;dirty=true;});
       button("Front",()=>{yaw=baseYaw;dirty=true;});
       button("Back view",()=>{yaw=baseYaw+Math.PI;dirty=true;});
-      const pause=button("Pause",()=>setPause(!paused));
+      const pause=button("Pause",()=>{if(paused&&time>=span)time=0;setPause(!paused);});
       const slow=button("1×",()=>{speed=speed===1?.5:speed===.5?.25:1;slow.textContent=speed+"×";});
       button("Zoom",()=>{focus=false;zoom=zoom===1?1.18:zoom>1?.84:1;dirty=true;});
       const closeup=button("Face",()=>{focus=!focus;closeup.textContent=focus?"Full body":"Face";zoom=1;dirty=true;});
@@ -121,7 +132,7 @@
       // Decode just one track. No full pose arrays retained across switches.
       const chain=[0,0,1,2,2,4,5,2,7,8,0,10,11,0,13,14,12,15,6,9];
       function sample(sec){
-        const x=Math.min(clip.length/58-1,sec/span*(clip.length/58-1)),i=Math.floor(x),k=x-i;
+        const x=Math.min(clip.length/58-1,sec/duration*(clip.length/58-1)),i=Math.floor(x),k=x-i;
         const a=i*58,b=Math.min(a+58,clip.length-58);
         const get=o=>(1-k)*clip[a+o]+k*clip[b+o];
         const point=[[0,0,get(0)-40]];
@@ -137,12 +148,13 @@
         return point;
       }
       function load(id,row){
-        time=0;code=id||"";clip=null;ceiling=215;span=0;
+        full.hidden=true;duration=0;time=0;code=id||"";clip=null;ceiling=215;span=0;
         range.disabled=!row;range.value=0;
         if(row){
           const raw=atob(row[1]);
           if(!row[0]||!raw.length||raw.length%58)throw Error("Invalid preview data.");
-          span=row[0]/30;clip=new Int16Array(raw.length);
+          duration=span=row[0]/30;
+          if(code==="0077"&&row[0]>97){span=97/30;full.hidden=false;full.textContent="Full scene";}clip=new Int16Array(raw.length);
           for(let i=0;i<raw.length;i++){
             const n=raw.charCodeAt(i);clip[i]=(i%58&&n>=128)?n-256:n;
           }
@@ -150,7 +162,8 @@
           const p=sample(0);
           baseYaw=Math.atan2(p[4][1]-p[7][1],p[4][0]-p[7][0]);
           yaw=baseYaw;
-          for(let i=0;i<clip.length;i+=58)ceiling=Math.max(ceiling,clip[i]-40+115);
+          ceiling=200;
+          for(let i=0;i<clip.length;i+=58)ceiling=Math.max(ceiling,clip[i]-40+106);
         }
         queueTrack();setPause(false);dirty=true;
       }
@@ -193,7 +206,7 @@
       const skin=["#70403b","#e2aa81","#be7958","#744036"],sock=["#9faec4","#f1f6ff","#c2cada","#7c8da8"];
       const shoe=["#735423","#ffdf74","#edac37","#985c21"],hair=["#171623","#443936","#272434","#15121c"];
       function draw(p){
-        c.setTransform(2,0,0,2,0,0);
+        c.setTransform(2,0,0,2,-80,0);
         const ground=258,factor=230/ceiling*zoom;
         const co=Math.cos(yaw),sn=Math.sin(yaw);
         function project(v){
@@ -213,7 +226,7 @@
         let rendered=false;
         if(raw&&viewer){
           try{
-            const surface=viewer.draw(raw,time/span,yaw,factor,ground-145,focus);
+            const surface=viewer.draw(raw,time/(duration||span),yaw,factor,ground-145,focus);
             const foot=viewer.joints();
             if(!focus)for(const i of [20,23]){
               const v=project([foot[i][0],foot[i][1],0]);
@@ -273,10 +286,10 @@
         order.sort((a,b)=>a[0]-b[0]);for(const [,paint] of order)paint();
         }
         c.font="bold 13px sans-serif";c.fillStyle="#f2deae";
-        c.fillText(clip?"SCENE  "+code:pose.toUpperCase(),13,20);
+        c.fillText(clip?"SCENE  "+code:pose.toUpperCase(),48,20);
         c.font="12px sans-serif";c.fillStyle="#c6d4df";
-        c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(time*30)+"f":"Drag to rotate",13,279);
-        c.textAlign="right";c.fillText(Math.round(((yaw-baseYaw)*180/Math.PI%360+360)%360)+"°",346,279);
+        c.fillText(span?time.toFixed(2)+" / "+span.toFixed(2)+" s   ·   "+Math.round(time*30)+"f":"Drag to rotate",48,279);
+        c.textAlign="right";c.fillText(Math.round(((yaw-baseYaw)*180/Math.PI%360+360)%360)+"°",312,279);
         c.textAlign="left";
       }
       const observer=new MutationObserver(()=>{
@@ -288,8 +301,12 @@
         requestAnimationFrame(frame);
         if(document.hidden||now-last<33)return;
         const dt=Math.min(.06,(now-last)*.001);last=now;
+        // Keep the last complete frame while loading. Never mix the joint diagram into playback.
+        if(!raw&&!failed)return;
         if(!dirty&&(paused||(!raw&&!clip&&pose==="Stand")))return;
-        if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
+        if(!paused&&gallery&&clip&&time+dt*speed>=span){
+          time=span;setPause(true);
+        }else if(!paused)time=span?(time+dt*speed)%span:time+dt*speed;
         if(span)range.value=Math.round(1000*time/span);
         draw(clip?sample(time):locomotion(time));dirty=false;
       }
@@ -339,5 +356,9 @@
         render();
       }
       requestAnimationFrame(frame);
-      return {panel,browser,load,update:()=>{dirty=true;updateCaption();}};
+      return {panel,browser,load,update:key=>{
+        const action=({51:"Dribble",52:"Dribble",53:"Dribble",54:"Run",55:"Run",56:"Free kick",57:"Penalty",58:"Corner"})[key];
+        if(action&&(inspect||pose!==action))choose(action,0);
+        dirty=true;updateCaption();
+      }};
     }

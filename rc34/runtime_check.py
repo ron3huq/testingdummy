@@ -16,6 +16,10 @@ V327 = '38a69fc0c015beb2d6a0930a088e38058bad92de15b7acf0feb9fe8605389ebb'
 
 def verify(root):
     meta = json.loads((root/'work/tools/kits_bundle.json').read_text())['files'][CPK]
+    tools = root/'work/tools'
+    appearance = (tools/'noodle_bundle.json').read_text()
+    kit_hash = hashlib.sha256((tools/'kits_bundle.json').read_bytes()).hexdigest()
+    assert kit_hash in appearance, 'stale kits_bundle.json in noodle_bundle.json'
     paths = [LEGEND,'livedata/'+CPK,'livedata/dt870_ui74_mobile_and.cpk']
     for p in paths:
         data = (root/p).read_bytes()

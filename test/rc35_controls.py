@@ -122,7 +122,25 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert capture() != away
     assert not saves
     print("Card 4522, Goal 212, kit switching, zoom and frame step passed")
-    player("Motion preview")
+    page.evaluate("""()=>{
+        const canvas=document.querySelector('#rsq canvas');
+        window.flashes=[];
+        new MutationObserver(()=>{if(canvas.dataset.model==='diagram')flashes.push(1)})
+          .observe(canvas,{attributes:true,attributeFilter:['data-model']});
+    }""")
+    tap("Find a player or ID")
+    page.get_by_placeholder("Name, card ID or #code").fill("#57")
+    page.locator("#rsq .r-hits button").first.tap()
+    wait_clip("0077")
+    for _ in range(3):
+        tap("Next ›")
+    for _ in range(3):
+        tap("‹ Previous")
+    wait_clip("0077")
+    assert page.evaluate("flashes.length")==0
+    tap("Full scene")
+    tap("Highlight")
+    player("Animation")
     actions = page.evaluate("Object.keys(RC35Data.moves)")
     assert len(actions) == 27
     for name in actions:

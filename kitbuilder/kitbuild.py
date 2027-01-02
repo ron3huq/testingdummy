@@ -204,7 +204,7 @@ def repin(gw, changed):
         shared = {}
         for man in MANIFESTS:
             for r in json.loads((gw / man).read_text(encoding='utf-8')).get('files', []):
-                shared[r.get('sha256')] = shared.get(r.get('sha256'), 0) + 1
+                shared.setdefault(r.get('sha256'), set()).add(r['path'])
         next_changed = {}
         for p in sorted(gw.rglob('*.json')):
             if 'kitbuilder-original' in p.parts:
@@ -228,7 +228,7 @@ def repin(gw, changed):
             else:
                 for crel, (old, data) in changed.items():
                     o = sha(old)
-                    if shared.get(o, 0) <= 1 and o in new:
+                    if len(shared.get(o, ())) <= 1 and o in new:
                         new = new.replace(o, sha(data))
             if new != text:
                 p.write_text(new, encoding='utf-8'); next_changed[rel] = (text.encode('utf-8'), new.encode('utf-8'))
