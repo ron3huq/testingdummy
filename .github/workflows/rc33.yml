@@ -2,7 +2,7 @@ name: RC35 local validation only
 on:
   workflow_dispatch:
   push:
-    paths: [rc33/**, rc34/**, test/rc35_controls.py, test/rc35_runout.js, .github/workflows/rc33.yml]
+    paths: [rc33/**, rc34/**, rc35/**, test/rc35_*, .github/workflows/rc33.yml]
 permissions:
   contents: read
   actions: read

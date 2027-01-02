@@ -8,7 +8,7 @@ const seq=RC35Runout,bind=data.bind.slice(0,54).concat(data.facebind),mesh=seq.g
 const {abs,hypot,min,max,acos,PI}=Math;
 function dist(a,b){return hypot(...a.map((x,i)=>x-b[i]));}
 const buf=new Float32Array(804);
-let previous,peak=0,nearest=Infinity;
+let previous,peak=0,nearest=Infinity,closestDigit=Infinity;
 for(let n=0;n<=4*seq.last;n++){
   const f=n/4,s=seq.pose(f,bind,data.parent);
   seq.pack(s,bind,buf);
@@ -25,6 +25,13 @@ for(let n=0;n<=4*seq.last;n++){
     peak=max(peak,acos(min(1,max(-1,(trace-1)*.5)))*180/PI);
   });
   for(let i=24;i<39;i++)for(let j=39;j<54;j++)nearest=min(nearest,dist(s.P[i],s.P[j]));
+  for(const offset of [24,39]){
+    for(let i=0;i<15;i++)for(let j=i+1;j<15;j++){
+      if(Math.floor(i/3)===Math.floor(j/3))continue;
+      closestDigit=min(closestDigit,dist(s.P[i+offset],s.P[j+offset]));
+    }
+    if(f===230||f===260)assert(dist(s.P[offset+14],s.P[offset+5])<3,"thumb outside fist "+f);
+  }
   if(f>=51&&f<114)for(const i of [26,41])assert(dist(s.P[i],s.P[i+12])<3,"grip "+f);
   if(f>=155&&f<197)assert(s.P[11][0]>50&&s.P[15][0]<-50,"spread "+f);
   if(n%4===0){
@@ -33,5 +40,5 @@ for(let n=0;n<=4*seq.last;n++){
   }
   previous=s;
 }
-assert(peak<18&&nearest>2.2,JSON.stringify({peak,nearest}));
-console.log("CR7 scene",4*seq.last+1,"samples, peak degrees per quarter frame",peak,"min opposite hand joint distance",nearest);
+assert(peak<18&&nearest>2.2&&closestDigit>1.6,JSON.stringify({peak,nearest,closestDigit}));
+console.log("CR7 scene",4*seq.last+1,"samples, peak degrees per quarter frame",peak,"min opposite hand joint distance",nearest,"min different digit joint distance",closestDigit);

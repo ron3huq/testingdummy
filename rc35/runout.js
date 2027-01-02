@@ -92,7 +92,7 @@ window.RC35Runout=(()=>{
     const cycles=(f-20)/14.6-.075*min(0,f-10)/10;
     const phase=TAU*cycles,rock=sin(phase),bounce=sin(phase)**2;
     const chestLift=pulse(150,160,192,204)+pulse(222,230,233,240)+E(244,253);
-    const strain=pulse(49,56,92,100),roar=pulse(133,145,194,205)+pulse(221,229,236,241)+pulse(241,250,262,280);
+    const strain=pulse(49,56,92,100),roar=pulse(131,141,143,149)+pulse(149,159,194,205)+pulse(221,229,236,241)+pulse(241,250,262,280);
     const P=Array(67),M=Array(67);
     const put=(i,m=I,p)=>{
       M[i]=m;
@@ -107,10 +107,10 @@ window.RC35Runout=(()=>{
       [66,.04,0,0,0,-.48],[81,.03,.05,.03,0,-.36],
       [90,-.16,0,0,0,-.54],[95,-.23,0,-.02,0,-.55],
       [101,-.15,-.06,0,-.12,-.13],[114,-.14,.04,0,-.12,.01],
-      [132,-.09,-.03,0,0,0],[146,-.21,-.06,-.09,.06,.04],
+      [130,-.165,-.12,.04,0,.045],[138,-.2,-.22,.055,.06,.06],[146,-.325,.18,-.105,.06,.03],
       [154,-.16,.02,.06,.06,.06],[178,-.08,.04,0,.21,.06],
-      [199,-.12,0,-.06,.13,.01],[208,-.31,.07,.04,-.1,-.69],
-      [218,-.22,-.1,.08,-.17,-.5],[229,.02,-.08,.02,-.17,-.19],
+      [199,-.12,0,-.06,.13,.01],[208,-.46,.07,.04,-.1,-1.04],
+      [216,-.42,-.1,.08,-.17,-.86],[221,-.26,-.13,.07,-.1,-.49],[230,.02,-.08,.02,-.17,-.18],
       [238,-.02,-.08,0,-.38,.02],[246,.05,-.14,-.03,-.46,.09],
       [256,.055,-.28,0,-.52,.025],[265,.04,-.25,.01,-.49,.015],[280,.012,-.21,0,-.41,-.08]
     ]);
@@ -166,6 +166,10 @@ window.RC35Runout=(()=>{
       key[0]=sign*lerp(abs(key[0]),max(13.25,abs(key[0])),grasp);
       key[1]+=grasp*2;
       key[2]+=raise*4;
+      if(side===1){
+        key[1]+=6*pulse(107,112,134,139);
+        key[2]+=8*pulse(117,123,137,142);
+      }
       key[0]+=sign*(3.6*pulse(221,227,238,245)+3*E(249,258));
       w=mix(w,key,E(38,45));
       if(friend){
@@ -196,8 +200,15 @@ window.RC35Runout=(()=>{
       put(arm+2,palm,wrist);
       const first=24+side*15;
       for(let j=0;j<15;j++){
-        const digit=Math.floor(j/3),angle=(.07+.12*run+.89*curl)*[1.31,2.93,3.87][j%3];
-        const bend=digit===4?rot(-.423*curl,sign*curl*.18,sign*.104*curl):rot(-.07*curl,sign*(angle+digit*.035*curl),sign*(digit-1.5)*.10*curl);
+        const digit=Math.floor(j/3),joint=j%3;
+        // Keep a pinch on the collar. In the last two clenches the thumb
+        // instead folds over the index and middle finger, distal joint last.
+        const fist=friend?0:curl*E(204,213);
+        const angle=(.068+.12*run+.855*curl)*[1.36,2.91,3.71][joint];
+        const bend=digit===4
+          ?rot(-[.29,.36,.56][joint]*curl-[.165,.78,.95][joint]*fist,
+              sign*([.395,.42,.395][joint]*curl-[0,.27,.265][joint]*fist),sign*.1*curl)
+          :rot(-.07*curl,sign*(angle+digit*.033*curl),sign*(digit-1.5)*.075*curl);
         put(first+j,transform(palm,bend));
       }
     }
@@ -217,7 +228,7 @@ window.RC35Runout=(()=>{
   }
   // Continuous ring meshes. Every vertex is reconstructed from source time, including
   // the released cloth, so reverse scrubbing uses exactly the same folds as playback.
-  const skin=[.631,.384,.278],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
+  const skin=[.595,.361,.263],ivory=[.95,.955,.987],trim=[.135,.16,.23],band=[.12,.55,.78];
   const gauss=x=>Math.exp(-x*x);
   function geometry(){
     const data=new Float32Array(9*3*22000);
@@ -281,22 +292,22 @@ window.RC35Runout=(()=>{
       const skinStart=E(58,74);
       // Elastic waistband overlaps the pelvis throughout the stride.
       const belt=z=>rel(pelvis,P[1],[0,0,z]);
-      pipe([[-17,17.4,13.7],[-13,17.5,13.6],[-9.5,17.7,13.35],[-8.9,17.65,13.35],[-8.4,17.48,13.1],[-8,16,12],[-8,12,9]].map(([h,w,d])=>[belt(h),w,d]),
+      pipe([[-18,17.7,14.1],[-13,17.5,13.6],[-9.5,16.65,13.15],[-8.9,16.6,13.13],[-8.4,16.48,13.1],[-8,15.7,12],[-8,12,9]].map(([h,w,d])=>[belt(h),w,d]),
         [ivory,ivory,ivory,[.65,.34,.34],ivory,ivory,ivory],42);
       const chestPoint=(t,x,y)=>add(spine(t),mix(turn(pelvis,[x,y,0]),turn(thorax,[x,y,0]),sat(t*1.6)));
       if(skinStart){
         rings(54,52,(t,a)=>{
           const z=t*60-51,front=max(0,cos(a)),s=sin(a),c=cos(a);
-          const [w,d]=curve(z,[[-51,14.8,10.25],[-39,14.6,10.3],[-31,13.6,9.6],[-20,16.6,10.6],
+          const [w,d]=curve(z,[[-51,15.4,10.25],[-39,14.9,10.3],[-31,14.9,9.6],[-20,16.1,10.6],
             [-12,18.8,11.6],[-6,20.5,13.2],[0,21,11.2],[4,21,10.1],[7,16.6,8.4],[9,7,6.8]]);
           const x=w*s,ax=abs(x);
-          const pec=2.6*gauss((ax-8.9)/7.9)*gauss((z+7.4)/6.1);
-          const absX=gauss((ax-4.1)/3.9);
-          const absZ=[-18,-24.4,-30.2,-36.8].reduce((r,k)=>r+gauss((z-k)/3.22),0);
+          const pec=2.72*gauss((ax-8.9)/8.3)*gauss((z+7.8-ax*.09)/6.1);
+          const absX=gauss((ax-4.35)/3.85);
+          const absZ=[-18,-24.4,-30.2,-36.8].reduce((r,k)=>r+gauss((z-k-.28*s-.035*ax)/3.04),0);
           const groove=(.45*gauss(x/1.05)+.64*gauss((ax-8.6)/1.6))*gauss((z+23)/16);
           const oblique=.62*gauss((ax-11)/3)*gauss((z+24)/9)*sin(z*.97-ax*.7);
           const clavicle=.71*gauss((z+.6-ax*.23)/1.15);
-          const bump=front*(pec+absX*absZ*1.21+oblique+clavicle-groove);
+          const bump=front*(pec+absX*absZ*1.45+oblique+clavicle-groove);
           const y=c*d*breath+1.55+bump;
           const ao=1-front*(.16*gauss((z+13.3)/1.4)*gauss((ax-9)/8)+.17*groove+.29*gauss(x/1.1)*gauss((z+34)/1.35)+.08*gauss((z+41)/2));
           const point=chestPoint((z+51)/51,x,y);
@@ -304,7 +315,7 @@ window.RC35Runout=(()=>{
           const veins=.05*front*gauss((ax-.5*z-16)/.65)*gauss((z+4)/6);
           const clav=.14*front*gauss((z-ax*.18+1.8)/1.5);
           const collar=step(0,10,z);
-          return [add(point,turn(thorax,[0,0,collar*(3.8*gauss(x/11)-1)])),mul(skin,(ao-sternum-clav+veins)*(1-.17*step(1,10,z)))];
+          return [add(point,turn(thorax,[0,0,collar*(3.8*gauss(x/11)-1)])),mul(skin,(ao-sternum-clav+veins-.18*front*gauss((ax-11.8)/1.26)*gauss((z+9.7)/1.18))*(1-.17*step(1,10,z)))];
         });
       }
       // Trapezius slope and taper under the jaw.
@@ -315,12 +326,12 @@ window.RC35Runout=(()=>{
       for(const k of [9,13]){
         const a=P[k],b=P[k+1],c=P[k+2];
         if(f>=84){
-          const shoulder=mix(local([k===9?14:-14,0,.4]),a,.62);
-          ellipsoid(shoulder,thorax,8.7,8.9,7.55,skin);
+          const shoulder=mix(local([k===9?14:-14,0,.4]),a,.67);
+          ellipsoid(shoulder,thorax,8.7,9.55,7.9,skin);
           pipe([[mix(a,b,-.22),3.8],[mix(a,b,-.13),6.5,7],[a,7.65,8.1],[mix(a,b,.16),7,7.2],[mix(a,b,.3),6.1,6.6],
             [mix(a,b,.46),5.9,6.6],[mix(a,b,.65),5.35,6.25],[mix(a,b,.85),4.3,4.6],[b,4.05],
             [mix(b,c,.17),4.6,5.1],[mix(b,c,.31),4.6,4.95],[mix(b,c,.50),3.98,4.15],
-            [mix(b,c,.76),3.12],[mix(b,c,1.08),2.95]],[skin],20);
+            [mix(b,c,.76),3.23],[mix(b,c,.95),2.9],[mix(b,c,1.015),2.66],[mix(b,c,1.07),2.1]],[skin],20);
           ellipsoid(b,I,4.25,4.2,4.4,skin,12);
         }
         if(k===9)pipe([[mix(b,c,.78),3.81],[mix(b,c,.81),3.86],[mix(b,c,.98),3.65],[c,3.54]],[ivory],14);
@@ -331,9 +342,9 @@ window.RC35Runout=(()=>{
         [91,-12,43],[93,3,43],[95,30,42],[97,39,43],[99,41,44]]);
       const grip=k=>mix(P[k+1],P[k+13],.5);
       const L=grip(25),R=grip(40);
-      const leftFree=E(112,124),rightFree=E(133,143),fly=E(142,149);
+      const leftFree=E(114,123),rightFree=E(130,139),fly=E(142,149);
       const lead=mix(mix(L,R,.5),R,leftFree);
-      const hold=mix(lead,L,rightFree);
+      const hold=mix(lead,L,E(129,135));
       const flight=max(0,(f-148)/30);
       const throwPos=[75+305*flight,5-535*flight,128+121*flight-490*flight*flight];
       const hand=mix(hold,throwPos,fly);
@@ -373,9 +384,9 @@ window.RC35Runout=(()=>{
         const span=(1-leftFree)*min(23,hypot(...sub(L,R))*.54);
         const out=lerp(-1,1,fling);
         let loose=add(hand,[
-          x*(5+drop*9+span*q+2*wr)+drop*(lag*drag*8-24*out*rightFree),
+          x*(5+drop*9+span*q+2*wr)+drop*(lag*drag*8-24*out*rightFree-33*(E(113,123)-E(126,135))+26*(E(129,136)-E(138,144))),
           4+y*(4.6+2*wr+drop*3.2)+drop*(6+4*drag+8*fling),
-          -drop*(42+7*drag-18*fling)+3*wr+sin(6*a+drop*3)*drop*2
+          -drop*(42+6*drag-19*fling-14*(E(115,121)-E(127,132))-17*(E(131,137)-E(140,146)))+3*wr+sin(6*a+drop*3)*drop*2
         ]);
         if(f<111)loose[1]+=max(0,111-f)*drop*2.3;
         // Pull the collar to the two actual palms, not a fixed cylinder.

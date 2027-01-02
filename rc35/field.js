@@ -23,7 +23,8 @@ window.RC35Pitch=function(){
       fans.beginPath();fans.arc(xx,yy,3+random()*1.8,0,PI*2);fans.fill();
       fans.fillStyle="#282630";fans.fillRect(xx-4,yy-4,8,3);
       fans.fillStyle=clothes[Math.floor(random()*clothes.length)];
-      fans.beginPath();fans.roundRect(xx-6,yy+4,13,17,4);fans.fill();
+      if(fans.roundRect){fans.beginPath();fans.roundRect(xx-6,yy+4,13,17,4);fans.fill();}
+      else fans.fillRect(xx-6,yy+4,13,17);
       if(random()<.32){
         fans.lineWidth=3;fans.strokeStyle=fans.fillStyle;
         for(const side of [-1,1]){
