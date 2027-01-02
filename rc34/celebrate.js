@@ -146,6 +146,7 @@
       const help=el("details",{},el("summary",{textContent:"How preview links work"}),
         label("p","3D uses V19.1 main tracks and V9 meshes. The kit, lighting and body scale are previews. Teammates, props and effects are omitted. Scene controls never edit your card. Link preview stores a personal reference for this ID on this device. To change a card, select a valid Goal or Special ID and save."));
       const save=saveBar("Save celebrations",async()=>{
+        if(playingRun)return "Return to Goal or Special first.";
         const changes=Object.fromEntries(Object.entries(cur).filter(([k,v])=>saved[k]!==v));
         if(!Object.keys(changes).length)return "Nothing changed.";
         const before=(await read()).values.celebrations;
@@ -175,6 +176,14 @@
       function sceneMode(enabled){
         playingRun=enabled;
         actions.hidden=options.hidden=enabled;
+        // The fixed Done/Save bar is a sibling of the scrolling editor.
+        // Preserve Done and the unsaved values while hiding the write action.
+        for(const button of s.bar.querySelectorAll("button")){
+          if(button.textContent.trim()==="Save celebrations"||button.dataset.cr7Save){
+            button.dataset.cr7Save="1";
+            button.style.display=enabled?"none":"";
+          }
+        }
         sprint.setAttribute("aria-pressed",String(enabled));
         sprint.style.color=enabled?"#ffd779":"";
         tabs.forEach((tab,i)=>{

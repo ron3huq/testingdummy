@@ -16,7 +16,7 @@
         const b=el("button",{type:"button",class:"r-chip",textContent:label,onclick});
         nav.append(b);return b;
       };
-      let pitch=null,runout=false,kitBox=null;
+      let companion=null,companionLoad=null,pitch=null,runout=false,kitBox=null;
       let duration=0,follow=gallery,firstFrame=0,sourceFrames=0;
       const full=button("Full scene",()=>{
         span=span===duration?97/30:duration;
@@ -56,6 +56,11 @@
           clearTimeout(wait);
           if(!window.RC35Pitch||!window.RC35Runout){failed=true;updateCaption();return;}
           pitch ||= window.RC35Pitch();
+          if(!companionLoad){
+            companionLoad=window.RC35View(model,false,{}).then(v=>{
+              if(closed)v.dispose();else{companion=v;dirty=true;}
+            }).catch(()=>{companionLoad=null;});
+          }
           raw="CR7-RUNOUT";failed=false;last=performance.now();
           canvas.setAttribute("aria-busy","false");updateCaption();return;
         }
@@ -97,7 +102,7 @@
       }
       function dispose(){
         if(closed)return;
-        closed=true;clearTimeout(wait);version++;raw=null;viewer?.dispose();viewer=null;
+        closed=true;clearTimeout(wait);version++;raw=null;viewer?.dispose();viewer=null;companion?.dispose();companion=null;
       }
       if(location.protocol==="about:"){failed=true;updateCaption();}
       else modelLibrary().then(async data=>{
@@ -352,7 +357,7 @@
         if(runout){
           if(!viewer||!raw||failed)return;
           try{
-            const rendered=pitch(viewer,time*30,yaw,zoom);
+            const rendered=pitch(viewer,time*30,yaw,zoom,companion);
             c.setTransform(1,0,0,1,0,0);
             c.drawImage(rendered,-80,0);
             canvas.dataset.model=isRonaldo?"4522":"base";canvas.dataset.track=code;

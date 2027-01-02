@@ -154,6 +154,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     tap("Goal #212")
     wait_clip("0460")
     assert page.get_by_label("Celebration ID").input_value()=="212"
+    assert page.get_by_text("Save celebrations",exact=True).is_visible()
     assert not saves
     print("CR7 start, pull, throw, finish, seek, rotate and card isolation passed")
     print("Card 4522, Goal 212, kit switching, zoom and frame step passed")

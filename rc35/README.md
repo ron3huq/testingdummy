@@ -56,3 +56,9 @@ Bồ Đào Nha dùng bộ đỏ, quần đỏ và tất xanh do chủ dự án g
 **Animation** dùng các đoạn tham chiếu cho khâu chuẩn bị sút phạt và phạt đền. Một số ID dùng chung đoạn xem. **Kick** là đoạn trích từ cảnh thẻ, chỉ xem. **Player Model** cho chỉnh từng thanh và tự phóng vùng tương ứng.
 
 **Full-power shots → Cross & finesse** áp giá trị chờ lưu cho toàn bộ cầu thủ. Kiểm tra rồi lưu trong Gameplay tuning. Chưa đo đường bóng trên điện thoại.
+
+### Cảnh chạy ra góc sân
+
+Mở **Players → Celebrations** trên thẻ CR7 đã nhận diện. **CR7 · Shirt off** phát một lượt từ bước chạy lấy đà tới lúc dừng ở góc cờ. Kéo dòng thời gian, xoay ngang hoặc dùng các nút từng khung. Dùng **Goal** hoặc **Special** để quay về thẻ. Trong lúc xem không có nút lưu ID. Cảnh này được dựng riêng bằng WebGL trong editor, không thay thế dữ liệu động tác của trận đấu và không cấp ID mới.
+
+Mốc ở 30 khung/giây theo đoạn đầu video 55444: 21 chạm bóng, 47 nắm cổ áo, 57 áo che mặt, 96 thoát đầu, 119–143 rút tay, 150 vung áo, 154–198 dang tay. Đoạn tụ lại ở góc sân tham khảo 55443. Tư thế bị khuất, chuyển cảnh sau khung 198, khán đài và đồng đội được dựng lại. Chưa xác nhận trên Android.
