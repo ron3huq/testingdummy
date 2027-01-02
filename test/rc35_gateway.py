@@ -50,6 +50,10 @@ def start(app, root):
     print('New season slots',[(c['id'],c['name'],len(c['teams'])) for c in info['leagues']],flush=True)
     reg=ziru_data.competition_registry()['competitions']
     print('Registry',[(k,reg.get(k,{}).get('name'),len(reg.get(k,{}).get('team_ids',[]))) for k in ('113','518')],flush=True)
+    for league in info["leagues"]:
+        row=reg[str(league["id"])]
+        assert row["name"]==league["name"]
+        assert set(row["team_ids"])=={t["id"] for t in league["teams"]}
     assert info['selection'] is None
     for c in info['leagues']:
         cid=c['id']
