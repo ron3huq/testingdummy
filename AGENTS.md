@@ -6,7 +6,7 @@
 Người chơi dùng MT Manager để áp mod lên V19.1 với Resource v9, chỉnh cầu thủ, My League và gameplay trong launcher.
 Đích bàn giao là ZIP đầy đủ và ZIP cập nhật từ RC30, có kiểm tra toàn vẹn, vào được trận và giữ mùa đang chơi.
 
-## RC35.1 · nhánh codex/rc35
+## RC35.2 · nhánh codex/rc35
 
 Đọc rc35/README.md để cài, xem đội và thử launcher. Các phần RC34, RC33, RC32 bên dưới ghi quy trình của những bản cũ. Bản mới dùng rc33/package.py và .github/workflows/rc33.yml trên nhánh codex/rc35. Dùng hướng dẫn RC34 tới bước giải nén V19.1, sau đó chạy các lệnh dưới đây trong cùng thư mục và môi trường.
 
@@ -16,13 +16,21 @@ for part in 1 2; do
 done
 (cd "$work" && unrar e -y v9.part1.rar '*.apk')
 unzip -p "$work/73efootball-recourse-V9+.apk" assets/resource-bootstrap/resources.zip > "$work/resources.zip"
-python3 -Bu rc33/package.py "$work/FULL8-RC32.7-Gameplay.zip" "$work/out351" "$work/73efootball-V19.1.apk" "$work/resources.zip"
-(cd "$work/out351" && sha256sum -c SHA256SUMS)
+python3 -Bu rc33/package.py "$work/FULL8-RC32.7-Gameplay.zip" "$work/out352" "$work/73efootball-V19.1.apk" "$work/resources.zip"
+(cd "$work/out352" && sha256sum -c SHA256SUMS)
+for tool in preview controls flight; do
+  python3 -B "test/rc35_$tool.py" "$work/out352/payload/assets/launcher"
+done
+python3 -B test/rc35_overlay.py "$work/out352/FULL8-RC35.2.zip" "$work/out352"/RC35.2-over-*.zip "$work/FULL8-RC32.7-Gameplay.zip"
+python3 -B test/rc35_gateway.py "$work/73efootball-V19.1.apk" "$work/out352/payload" "$work/FULL8-RC32.7-Gameplay.zip"
 ```
 
 - rc35/national.py đọc ba tệp gốc trong rc35/kits và chuyển từng mảnh sang ảnh 1024 × 1024. rc33/squads.json giữ số thư mục cố định cho ảnh. Hàm routes gán mã đội thật khi chèn dữ liệu vào myleague_worlds.RETRO của 18 tuyển còn lại. Giữ lựa chọn đã lưu của người dùng. Ví dụ Brazil 45 dùng 737280 và 737281. Bồ Đào Nha dùng 5160 × 16384 = 84541440 và 84541441. Đừng đổi số thư mục để sửa mã trong trận.
 - rc35/printing.py tạo lớp in cho bộ tùy chỉnh. rc33/uniforms.py giải mã lại sau đóng gói. Đối chiếu bài thử ở rc33/check.py và ảnh trong textures/index.html. Với ảnh menu dạng _f, ghi rõ mô hình 3D chỉ là ước lượng. Không gán bộ của câu lạc bộ theo tên texture tìm được trong bin.
 - rc35/mesh.py đọc lưới và khớp, rc35/view.js vẽ WebGL, rc35/loader.js nạp chuyển động khi chọn, rc35/qa.py kiểm tra gói và dựng ảnh so sánh. Nếu thay lưới, kiểm tra vùng cổ, hai bên tay, đường ráp quần, bắp chân và nhãn in trước sau.
+- rc35/mesh.py → Rig.action_groups gom các tham chiếu của 27 nhóm. ID cầu thủ đi qua bảng tra trong rc34/motion.py. Kiểm tra Goal 212 → 0460 và Special 14 → 0401. Không dùng ID clip thay các trường 51–58. Các đoạn 3D là tham khảo khi sửa dáng.
+- rc35/view.js chiếu chữ và số lưng trước chuyển động. Trên lưới gốc, printY(z) = (152 − z) × 512 / 48. Tâm tên tại z = 143,75 cho y = 88. Vị trí lớp chữ trong game do rc35/printing.py xử lý riêng theo giới hạn từng ô. Đối chiếu ảnh đứng, chạy và xoay vai khi sửa.
+- Các bài thử test/rc35_*.py chạy sau khi dựng. preview kiểm tra một khung mỗi đoạn, controls kiểm tra thao tác trên thẻ thử, flight kiểm tra lưu hệ số, overlay so từng tệp cài đặt khi áp ZIP nhỏ và gateway đọc ghi trên thư mục tạm dùng dữ liệu V19.1.
 - rc35/flight.js ghép vào rc30-tune.js khi dựng. Kiểm tra cả rc33/tune_check.py và rc33/ui_check.py qua lệnh đóng gói. Tách kết quả lưu mô phỏng với hiệu quả vật lý trong trận.
 - Mốc máy dựng gồm kiểm tra dữ liệu, giao diện, gateway, mã kit chọn mặc định và ZIP. Mốc Android cần ảnh hoặc video thật từ thiết bị, gồm vào trận, bảng thành tích hai đội, tỷ lệ in và mở lại mùa.
 

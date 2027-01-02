@@ -1,5 +1,35 @@
 # Bàn giao 73eFootball Android
 
+## RC35.2 · 02/01/2027, 02:29 UTC theo đồng hồ môi trường
+
+Nhánh `codex/rc35`, mã dựng `a17c62d`. [GitHub Actions 53235364669](https://github.com/ron3huq/testingdummy/actions/runs/53235364669) · [Tải RC35.2](https://github.com/ron3huq/testingdummy/actions/runs/53235364669/artifacts/18441035263). Cách cài trong [rc35/README.md](rc35/README.md). Các bản RC34 và RC35.1 xuất hiện trong lịch sử là mốc so sánh trước khi chỉnh chiều cao in ở lưng.
+
+[Xem Bồ Đào Nha](docs/rc35/portugal.png) · [Xem Pháp](docs/rc35/france.png) · [Goal 212](docs/rc35/goal212.mp4) · [Sáu ID khác](docs/rc35/celebrations.mp4) · [Sáu tư thế](docs/rc35/motion.mp4)
+
+### Đã kiểm tra
+
+- rc35/national.py đọc đúng ba ảnh từ Downloads.rar. Pháp có hai bộ, Bồ Đào Nha có bộ sân nhà. Bộ sân khách Bồ Đào Nha giữ ảnh dựng trắng của bản trước. Với 18 tuyển khác, đã đối chiếu 36 tệp mô tả dt200 và 36 ảnh menu V9. Tất cả 20 cặp mã trong gateway trùng lựa chọn của trình sửa đội. Bản dựng vẫn giữ các số bộ 5151–5174 cho bộ tùy chỉnh hoặc cấu hình cũ.
+- rc35/view.js chiếu tên và số lên lưng SK_001a01. rc35/printing.py nâng mặt chữ trong vùng trong suốt khả dụng của ô in Pháp và Bồ Đào Nha. Vị trí trong trận chưa xác minh. rc33/uniforms.py đọc lại cả 48 bộ đóng gói. Chín tuyển có ảnh menu _f dùng bản xem 3D ước lượng. Trong trận chọn mã đội gốc. Chỉ Ronaldo có lưới đầu riêng trong trình xem.
+- rc34/motion.py giải bảng liên kết của V19.1. 284 mã Goal, 31 mã Special có đoạn xem, tính cả trường hợp chung cảnh. 447 đoạn chính trong 422 cảnh. rc35/qa.py kiểm tra 2.782 đoạn diễn viên trong 223 gói, 961.137 khung. test/rc35_preview.py dựng một khung và kiểm tra tọa độ khớp ở mỗi đoạn ăn mừng cùng 151 đoạn của Rig.action_groups. test/rc35_controls.py thử đổi áo, chọn tư thế và tìm diễn viên phụ ở 360 px.
+- rc33/check.py xác nhận 38 vòng giải 113 và 57 vòng giải 518. Có 325 định danh cầu thủ tuyển. Bảy đội khớp đủ số áo của 11 người ra sân theo trận mẫu. Thử đối thủ hai bên sân, bàn và kiến tạo, sự kiện gửi lại, sửa và hoàn tác trên SQLite tạm. Trang xem lịch sử nằm trong launcher, không thay bảng kết quả gốc của game.
+- rc33/tune_check.py kiểm tra 941 trường trên bộ nhớ mô phỏng. test/rc35_flight.py hiển thị 12 mẫu × 3 mức lực của Normal và lưu thử năm giá trị liên quan tốc độ, độ bổng, bóng lắc, bóng chúi và độ cong. Chưa đo tác động vật lý.
+- rc34/runtime_check.py mở gateway từ app.imy với lớp Java giả lập. Cache RC32.7, mở lại và thiếu cache đều trả 56 nhóm, 19 bảng. test/rc35_gateway.py ghi rồi đọc lại 11 tỷ lệ cơ thể và 6 trường chuyển động có nhiều giá trị trên thẻ thử. My Team ghi Goal 212 và Special 14 rồi khôi phục. Bồ Đào Nha số 7 giải 113, player_id 4522, đọc lại 212 → 109 → 212.
+- Ba tệp ZIP qua SHA256SUMS trong bản dựng Linux. FULL8 629.588.100 byte, gói cập nhật 194.891.949 byte và thư viện áo 21.608.735 byte. Kiểm tra 24 trang đội ở 360 px và 36 ảnh chọn áo V9. test/rc35_overlay.py đối chiếu 250 tệp cập nhật trên RC32.7, RC33, RC34, RC35 và RC35.1, cả năm khớp toàn bộ 1.287 tệp cài đặt của bản đầy đủ, bỏ qua README. Dung lượng có thể khác ở máy dựng Actions.
+
+### Đang dở và giới hạn
+
+- rc34/motion.py → scene_links. Goal 128 trỏ 9500 có bản đồ, camera và LS_goal_celebrate_9500_pl. Tìm trong pc0010 không thấy tệp A_dml_goal_celebrate_9500 của diễn viên chính. Mã 0 giữ mặc định. Các clip tư thế là tham khảo. Chưa xác minh quan hệ một đối một giữa ID động tác trong trận và đoạn demo. Khung xem chưa có bóng, đồng đội, vải hay hiệu ứng.
+- Lần thử ghi tám giá trị khác nhau trong test/rc35_gateway.py dừng ở StopIteration. Trong 46.623 hàng motion_defaults.zlib, cả Dribbling Arm (53) và Running Arm (55) chỉ có 0. Tệp motion_choices.json xác nhận. Bài thử mới giữ nguyên hai mục và đổi sáu mục có lựa chọn.
+- Chưa có thiết bị Android hay trận thực trong môi trường. Chưa xác minh hiệu ứng, hành vi AI, độ chính xác chân yếu, các công tắc chỉ biết tên, bù giờ, trọng tài, replay và cutscene. Mục tiêu còn lại của các phiên trước được ghi bên dưới.
+
+### Ba bước tiếp theo
+
+1. Trên bản sao Android thử nâng cấp từ nền cũ, Gameplay tuning, Enter Game, mở lại và so chẩn đoán dt870 với rc34/runtime_check.py.
+2. Đối chiếu mặt sau và số ngực của hai tuyển ở tư thế đứng, chạy, Goal 212. Kiểm tra đội có bộ _f và một đội có bộ _r. So sánh ID thẻ 51–58 trước và sau lưu.
+3. Đá My League hai sân, xác nhận người ghi bàn, kiến tạo sau mở lại trong Goals và Assists. Nếu vẫn thiếu, so cấu trúc bản tin với myleague_73.recover_opponent. Đo từng nhóm Gameplay tuning ở cùng thẻ, chân và mức lực.
+
+Hiện không có quyết định chờ người dùng.
+
 ## RC34 · 01/01/2027, 12:44 UTC theo đồng hồ môi trường
 
 Nhánh codex/rc34, mã đóng gói 54c06fa. [Xem Goal 212 hai góc](docs/rc34/goal212.gif). Đây là hình nhân, cùng 11 tỷ lệ cơ thể của ba thẻ Ronaldo có Goal 212, dùng khớp trong APK V19.1. Hai cảnh 0279 và 0508 ở commit 43abfea là hình so sánh. 0279 ứng với Goal 109. Lần chạy trước 53139248766 thiếu bảng tra, không phải bản cuối.
